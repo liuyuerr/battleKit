@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": "fireball",
+  "name": "追焰火球",
+  "icon": "fireball",
+  "element": "fire",
+  "description": "向前发射追踪火球。接触目标或飞行结束时爆炸，对范围内敌人造成伤害并附加灼烧。出手后可接焰影突斩叠层，再用烈焰引爆结算。",
+  "category": "状态与结算",
+  "design": "追踪弹体在首次触碰或寿命结束时从弹体位置爆炸。只由爆炸范围产生实际伤害，避免重复结算。火球脱手后不依赖原动作，适合作为公共灼烧的远程起手。 掌心火焰向内卷，离手时喷出小段火尾。爆心和冲击波跟随火球实际终点，只有烧到目标才短震，不依赖施法者仍在动作中。",
+  "duration": 36,
+  "cooldown": 84,
+  "buffRefs": [
+    "burn"
+  ],
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "凝聚火球",
+      "start": 0,
+      "endExclusive": 36,
+      "pose": "cast",
+      "accentAt": 20,
+      "poseHold": 2
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "聚焰",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 21,
+      "scale": 0.63,
+      "bindCast": true
+    },
+    "throw": {
+      "op": "SpawnProjectile",
+      "label": "追踪火球",
+      "start": 20,
+      "projectile": "orb",
+      "forward": 0.6
+    },
+    "blast": {
+      "op": "AreaQuery",
+      "label": "落点爆炸",
+      "on": "throw.expire",
+      "shape": "circle",
+      "radius": 2.05,
+      "anchor": "hit"
+    },
+    "boom": {
+      "op": "PlayCue",
+      "label": "爆燃",
+      "on": "throw.expire",
+      "cue": "burst",
+      "ticks": 20,
+      "scale": 1.05,
+      "anchor": "hit"
+    },
+    "sear": {
+      "op": "HitEvent",
+      "label": "范围灼伤",
+      "on": "blast.hit",
+      "power": 1.57
+    },
+    "scorch": {
+      "op": "AddBuff",
+      "label": "附加灼烧",
+      "on": "sear.applied",
+      "buff": "burn"
+    },
+    "push": {
+      "op": "Knockback",
+      "label": "爆破击退",
+      "on": "blast.hit",
+      "force": 0.48
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 20,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "core": {
+      "op": "PlayCue",
+      "label": "火核凝聚",
+      "start": 8,
+      "cue": "focus",
+      "ticks": 14,
+      "scale": 0.63,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.45
+    },
+    "vent": {
+      "op": "PlayCue",
+      "label": "离手焰尾",
+      "start": 20,
+      "cue": "pierce",
+      "ticks": 11,
+      "scale": 0.53,
+      "sound": false,
+      "forward": 0.47
+    },
+    "whoosh": {
+      "op": "PlaySound",
+      "label": "离手",
+      "start": 20,
+      "soundId": "projectile",
+      "gain": 0.72,
+      "minGap": 6
+    },
+    "heat": {
+      "op": "PlayCue",
+      "label": "热浪",
+      "on": "throw.expire",
+      "cue": "shockwave",
+      "ticks": 21,
+      "scale": 0.98,
+      "sound": false,
+      "anchor": "hit",
+      "forward": 0
+    },
+    "burn_view": {
+      "op": "CameraShake",
+      "label": "火球命中",
+      "on": "sear.applied",
+      "strength": 0.2,
+      "axis": "both",
+      "ticks": 9,
+      "punch": 0.01,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 33,
+    "distance": 4.1,
+    "targets": 4
+  }
+}

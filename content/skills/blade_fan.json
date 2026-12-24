@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "blade_fan",
+  "name": "千刃散射",
+  "icon": "blade_fan",
+  "element": "wind",
+  "description": "向前方 62° 范围同时发射 7 道剑气。每道剑气可额外穿透一个目标。",
+  "category": "选敌与弹道",
+  "design": "用一条发射命令控制数量与夹角。多枚弹体独立做扫掠判定，近身可同时吃到多枚。F21 前受击会中断起手，之后剑气继续飞行。 从指尖收束到七刃展开，扇面只在放箭时出现。每柄命中有细火星，发射后只给一次短后坐。",
+  "duration": 76,
+  "cooldown": 76,
+  "steps": {
+    "prepare": {
+      "op": "Pose",
+      "label": "引气",
+      "start": 0,
+      "endExclusive": 16,
+      "pose": "charge"
+    },
+    "attack": {
+      "op": "Pose",
+      "label": "发射",
+      "start": 16,
+      "endExclusive": 41,
+      "pose": "thrust",
+      "accentAt": 5,
+      "poseHold": 1
+    },
+    "charge": {
+      "op": "PlayCue",
+      "label": "风之力",
+      "start": 2,
+      "cue": "charge",
+      "ticks": 19,
+      "scale": 0.64,
+      "bindCast": true
+    },
+    "fan": {
+      "op": "SpawnProjectile",
+      "label": "扇形剑气",
+      "start": 21,
+      "projectile": "blade",
+      "forward": 0.55,
+      "count": 7,
+      "spread": 62
+    },
+    "wave": {
+      "op": "PlayCue",
+      "label": "剑阵展开",
+      "start": 21,
+      "cue": "fan",
+      "ticks": 16,
+      "scale": 1.05,
+      "forward": 0.5,
+      "sound": false
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "剑气伤害",
+      "on": "fan.hit",
+      "power": 0.68
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "fan.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.51,
+      "anchor": "hit",
+      "sound": false
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 21,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "nock": {
+      "op": "PlayCue",
+      "label": "指尖收光",
+      "start": 10,
+      "cue": "focus",
+      "ticks": 12,
+      "scale": 0.56,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.45
+    },
+    "loose": {
+      "op": "PlaySound",
+      "label": "齐射",
+      "start": 21,
+      "soundId": "projectile",
+      "gain": 0.93,
+      "minGap": 6
+    },
+    "recoil": {
+      "op": "CameraShake",
+      "label": "齐射后坐",
+      "start": 21,
+      "strength": 0.1,
+      "axis": "horizontal",
+      "ticks": 7,
+      "punch": 0,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 32,
+    "distance": 4.6,
+    "targets": 5
+  }
+}

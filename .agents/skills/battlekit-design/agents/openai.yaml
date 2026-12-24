@@ -1,0 +1,4 @@
+interface:
+  display_name: "BattleKit 技能设计"
+  short_description: "制作可导入的 BattleKit 技能或补丁，验证命中、状态和输入分支"
+  default_prompt: "请用 $battlekit-design 按我的玩法目标独立设计技能，说明反馈取舍，交付可导入的 JSON，并核对正常操作和失败分支。"

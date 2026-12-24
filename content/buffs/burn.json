@@ -1,0 +1,14 @@
+{
+  "name": "灼烧",
+  "kind": "mark",
+  "scope": "caster",
+  "element": "fire",
+  "tag": "dot",
+  "category": "burn",
+  "duration": 60,
+  "interval": 15,
+  "maxStacks": 3,
+  "refresh": "refresh",
+  "dotPower": 0.18,
+  "tickCue": "spark"
+}

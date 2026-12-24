@@ -1,0 +1,11 @@
+{
+  "name": "重伤",
+  "kind": "stats",
+  "scope": "target",
+  "element": "fire",
+  "tag": "debuff",
+  "duration": 180,
+  "maxStacks": 1,
+  "refresh": "refresh",
+  "healRate": -0.5
+}

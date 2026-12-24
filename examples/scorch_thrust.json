@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "scorch_thrust",
+  "name": "灼锋突刺",
+  "icon": "ember_dash",
+  "element": "fire",
+  "description": "向前突进 2.1 米，直刺前方敌人。命中即在目标处亮起刀光。首击扣血后，给存活目标附加一层公共灼烧。",
+  "duration": 38,
+  "cooldown": 42,
+  "buffRefs": ["burn"],
+  "steps": {
+    "ready": { "op": "Pose", "label": "蓄势", "start": 0, "endExclusive": 8, "pose": "charge" },
+    "dash": { "op": "Pose", "label": "突进", "start": 8, "endExclusive": 12, "pose": "dash" },
+    "thrust": { "op": "Pose", "label": "直刺", "start": 12, "endExclusive": 32, "pose": "thrust" },
+    "back": { "op": "Pose", "label": "收刀", "start": 32, "endExclusive": 38, "pose": "guard" },
+    "step": { "op": "Move", "label": "向前突进", "start": 7, "endExclusive": 17, "distance": 2.1 },
+    "cut": {
+      "op": "HitWindow", "label": "第一段直刺判定", "start": 17, "endExclusive": 24,
+      "shape": "box", "forward": 1.35, "width": 2.7, "depth": 1.2, "rehit": 0
+    },
+    "arc": {
+      "op": "PlayCue", "label": "命中刀光", "on": "cut.hit", "order": 0,
+      "anchor": "hit", "cue": "slash", "ticks": 14, "scale": 0.85
+    },
+    "strike": { "op": "HitEvent", "label": "第一段火伤", "on": "cut.hit", "order": 1, "power": 1.86 },
+    "scorch": { "op": "AddBuff", "label": "扣血后灼烧", "on": "strike.applied", "buff": "burn", "stacks": 1 }
+  },
+  "demo": { "frame": 20, "distance": 4.1, "targets": 1 }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "stripInternal": true,
+    "outDir": "dist/runtime/types",
+    "rootDir": "packages"
+  },
+  "include": [
+    "packages/runtime/index.ts"
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "id": "triple_slash",
+  "name": "破空三连",
+  "icon": "triple_slash",
+  "element": "physical",
+  "description": "破空三击依次为横斩、突刺、裂空。点按攻击起手，看到提示再按两次续招。每刀先踏步出剑，再恢复走路。",
+  "category": "近战与连段",
+  "design": "三段起于 F0、24、51，接其他招从段内 F12、14、17 开放，自由移动晚到 F16、18、20。两次续招输入窗口为 F12～22、37～50，可提前 4 帧缓存。接续确认后锁住走路直到下一段。 首段横切轻快，二段突刺把风压送远。只有接进第三段才压暗，抡剑下劈并回弹。收招定姿不延长接招窗口。",
+  "duration": 96,
+  "cooldown": 50,
+  "steps": {
+    "horizontal": {
+      "op": "BeginStage",
+      "label": "一式 · 横斩",
+      "start": 0
+    },
+    "step_in": {
+      "op": "Move",
+      "label": "进步",
+      "start": 0,
+      "endExclusive": 9,
+      "distance": 0.82
+    },
+    "first": {
+      "op": "Pose",
+      "label": "一式·横斩",
+      "start": 0,
+      "endExclusive": 21,
+      "pose": "sweep",
+      "accentAt": 8
+    },
+    "a": {
+      "op": "HitWindow",
+      "label": "第一斩",
+      "start": 8,
+      "endExclusive": 13,
+      "shape": "sector",
+      "radius": 2.45,
+      "angle": 104
+    },
+    "blade_a": {
+      "op": "PlayCue",
+      "label": "横斩刀光",
+      "start": 7,
+      "cue": "slash",
+      "ticks": 11,
+      "scale": 0.91
+    },
+    "one": {
+      "op": "HitEvent",
+      "label": "第一段",
+      "on": "a.hit",
+      "power": 0.72
+    },
+    "a_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "a.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.48,
+      "anchor": "hit",
+      "sound": false
+    },
+    "follow": {
+      "op": "InputWindow",
+      "label": "再次按键接续",
+      "start": 12,
+      "endExclusive": 23,
+      "input": "attack",
+      "mode": "press",
+      "bufferTicks": 4
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "横斩可换招",
+      "start": 12,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "thrust": {
+      "op": "BeginStage",
+      "label": "二式 · 突刺",
+      "start": 24,
+      "when": "follow.accept"
+    },
+    "second": {
+      "op": "Pose",
+      "label": "二式·突刺",
+      "start": 24,
+      "endExclusive": 46,
+      "pose": "thrust",
+      "accentAt": 8,
+      "poseHold": 1
+    },
+    "step_mid": {
+      "op": "Move",
+      "label": "突刺进步",
+      "start": 26,
+      "endExclusive": 33,
+      "distance": 0.32
+    },
+    "b": {
+      "op": "HitWindow",
+      "label": "第二斩",
+      "start": 32,
+      "endExclusive": 39,
+      "shape": "box",
+      "forward": 1.65,
+      "width": 3.35,
+      "depth": 1.8
+    },
+    "two": {
+      "op": "HitEvent",
+      "label": "第二段",
+      "on": "b.hit",
+      "power": 0.94
+    },
+    "blade_b": {
+      "op": "PlayCue",
+      "label": "突刺剑气",
+      "start": 30,
+      "cue": "pierce",
+      "ticks": 14,
+      "scale": 1.02,
+      "sound": false
+    },
+    "b_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "b.hit",
+      "cue": "impact",
+      "ticks": 11,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "finish": {
+      "op": "InputWindow",
+      "label": "再次按键终结",
+      "start": 37,
+      "endExclusive": 51,
+      "input": "attack",
+      "mode": "press",
+      "bufferTicks": 4
+    },
+    "cancel_two": {
+      "op": "AddCancelPoint",
+      "label": "突刺可换招",
+      "start": 38,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "finisher": {
+      "op": "BeginStage",
+      "label": "三式 · 裂空",
+      "start": 51,
+      "when": "finish.accept"
+    },
+    "third": {
+      "op": "Pose",
+      "label": "三式·裂空",
+      "start": 51,
+      "endExclusive": 80,
+      "pose": "slam",
+      "accentAt": 11,
+      "poseHold": 2
+    },
+    "c": {
+      "op": "HitWindow",
+      "label": "终结判定",
+      "start": 62,
+      "endExclusive": 69,
+      "shape": "sector",
+      "radius": 3.55,
+      "angle": 160
+    },
+    "three": {
+      "op": "HitEvent",
+      "label": "第三段",
+      "on": "c.hit",
+      "power": 1.65
+    },
+    "blade_c": {
+      "op": "PlayCue",
+      "label": "裂空刀光",
+      "start": 55,
+      "cue": "cleave",
+      "ticks": 18,
+      "scale": 1.14,
+      "element": "wind",
+      "bindCast": true,
+      "sound": false
+    },
+    "launch": {
+      "op": "Knockback",
+      "label": "强力击退",
+      "on": "c.hit",
+      "force": 1.2
+    },
+    "c_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "c.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.64,
+      "anchor": "hit",
+      "sound": false
+    },
+    "cancel_three": {
+      "op": "AddCancelPoint",
+      "label": "裂空可换招",
+      "start": 68,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_walk": {
+      "op": "AddCancelPoint",
+      "start": 16,
+      "label": "横斩可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10,
+      "when": "!follow.accept"
+    },
+    "follow_lock": {
+      "op": "AddCancelPoint",
+      "on": "follow.accept",
+      "label": "接续锁定走路",
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_two_walk": {
+      "op": "AddCancelPoint",
+      "start": 42,
+      "label": "突刺可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10,
+      "when": "!finish.accept"
+    },
+    "finish_lock": {
+      "op": "AddCancelPoint",
+      "on": "finish.accept",
+      "label": "接续锁定走路",
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_three_walk": {
+      "op": "AddCancelPoint",
+      "start": 71,
+      "label": "裂空可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10
+    },
+    "thrust_sound": {
+      "op": "PlaySound",
+      "label": "刺出破风",
+      "start": 31,
+      "soundId": "dash",
+      "gain": 0.75,
+      "minGap": 6
+    },
+    "pierce_view": {
+      "op": "CameraShake",
+      "label": "突刺 · 短推",
+      "on": "two.applied",
+      "strength": 0.1,
+      "axis": "horizontal",
+      "ticks": 6,
+      "punch": 0,
+      "minGap": 10
+    },
+    "final_dim": {
+      "op": "SceneDim",
+      "label": "终段压暗",
+      "start": 51,
+      "ticks": 23,
+      "opacity": 0.46,
+      "fadeIn": 5,
+      "fadeOut": 10,
+      "bindCast": true
+    },
+    "finish_wind": {
+      "op": "PlaySound",
+      "label": "终段挥落",
+      "start": 59,
+      "soundId": "slash",
+      "gain": 1,
+      "minGap": 6
+    },
+    "ending": {
+      "op": "PlayCue",
+      "label": "终段破甲",
+      "on": "three.applied",
+      "cue": "impact",
+      "ticks": 15,
+      "scale": 0.82,
+      "sound": false,
+      "anchor": "hit",
+      "element": "wind"
+    },
+    "finish_view": {
+      "op": "CameraShake",
+      "label": "终段 · 落震",
+      "on": "three.applied",
+      "strength": 0.3,
+      "axis": "vertical",
+      "ticks": 11,
+      "punch": 0.015,
+      "minGap": 10
+    },
+    "finish_hit": {
+      "op": "PlaySound",
+      "label": "终段重音",
+      "on": "three.applied",
+      "soundId": "impact",
+      "gain": 0.88,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 35,
+    "distance": 3,
+    "targets": 3,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 16,
+        "endExclusive": 18
+      },
+      {
+        "key": "attack",
+        "start": 42,
+        "endExclusive": 44
+      }
+    ]
+  },
+  "actionType": "basic"
+}

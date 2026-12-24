@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "keys": "1234~",
+      "skills": [
+        "fireball",
+        "ember_dash",
+        "detonate",
+        "meteor_rain",
+        "frost_nova"
+      ],
+      "color": "#ffc477"
+    },
+    {
+      "keys": "QEF",
+      "skills": [
+        "orbit_blades",
+        "triple_slash",
+        "heavy_strike"
+      ],
+      "color": "#92d7ff"
+    },
+    {
+      "keys": "ZXCV",
+      "skills": [
+        "pulse_ring",
+        "lightning_storm",
+        "chain_lightning",
+        "poison_mist"
+      ],
+      "color": "#ccafff"
+    }
+  ],
+  "controls": {
+    "counter": "J",
+    "dodge": "K",
+    "combo": "G",
+    "incoming": "H",
+    "cycleEnemies": "I",
+    "boxes": "B"
+  },
+  "chains": [
+    [
+      "fireball",
+      "ember_dash",
+      "detonate"
+    ],
+    [
+      "orbit_blades",
+      "triple_slash",
+      "heavy_strike"
+    ],
+    [
+      "returning_sword",
+      "marked_blades",
+      "blade_fan"
+    ],
+    [
+      "meteor_rain",
+      "frost_nova",
+      "poison_mist"
+    ],
+    [
+      "pulse_ring",
+      "lightning_storm",
+      "chain_lightning"
+    ]
+  ],
+  "demo": "fireball"
+}

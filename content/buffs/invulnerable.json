@@ -1,0 +1,10 @@
+{
+  "name": "无敌",
+  "kind": "invulnerable",
+  "scope": "target",
+  "element": "shadow",
+  "tag": "buff",
+  "duration": 45,
+  "maxStacks": 1,
+  "refresh": "refresh"
+}

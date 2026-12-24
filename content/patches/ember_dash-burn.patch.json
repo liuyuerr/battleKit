@@ -1,0 +1,15 @@
+[
+  { "op": "test", "path": "/id", "value": "ember_dash" },
+  { "op": "test", "path": "/duration", "value": 78 },
+  { "op": "test", "path": "/cooldown", "value": 90 },
+  { "op": "test", "path": "/steps/back/endExclusive", "value": 50 },
+  { "op": "test", "path": "/steps/push/force", "value": 0.32 },
+  { "op": "test", "path": "/buffs/burn", "value": { "name": "灼烧", "kind": "mark", "duration": 46, "interval": 15, "maxStacks": 1 } },
+  { "op": "replace", "path": "/duration", "value": 38 },
+  { "op": "replace", "path": "/cooldown", "value": 42 },
+  { "op": "replace", "path": "/steps/back/endExclusive", "value": 38 },
+  { "op": "replace", "path": "/steps/push/force", "value": 1.25 },
+  { "op": "replace", "path": "/buffs/burn/duration", "value": 60 },
+  { "op": "replace", "path": "/buffs/burn/maxStacks", "value": 3 },
+  { "op": "add", "path": "/buffs/burn/refresh", "value": "refresh" }
+]

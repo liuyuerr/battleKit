@@ -1,0 +1,15 @@
+{
+  "name": "中毒",
+  "kind": "mark",
+  "scope": "caster",
+  "tag": "dot",
+  "category": "poison",
+  "duration": 90,
+  "interval": 15,
+  "maxStacks": 5,
+  "refresh": "independent",
+  "timing": "perLayer",
+  "dotPower": 0.1,
+  "element": "poison",
+  "tickCue": "spark"
+}

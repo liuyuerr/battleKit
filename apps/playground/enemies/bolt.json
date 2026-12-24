@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "sparring_bolt",
+  "name": "定点落雷",
+  "element": "lightning",
+  "icon": "lightning_storm",
+  "description": "锁定对手当时的脚下位置，42 帧后落雷。移动离开预警圈或及时打断即可避开。",
+  "actionType": "skill",
+  "duration": 65,
+  "cooldown": 265,
+  "steps": {
+    "charge": {
+      "op": "Pose",
+      "label": "引雷",
+      "pose": "cast",
+      "start": 0,
+      "endExclusive": 58
+    },
+    "focus": {
+      "op": "PlayCue",
+      "label": "蓄雷",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 42,
+      "bindCast": true,
+      "scale": 0.86
+    },
+    "aim": {
+      "op": "CapturePoint",
+      "label": "记录落点",
+      "start": 0,
+      "slot": "impact",
+      "anchor": "nearest"
+    },
+    "area": {
+      "op": "AreaQuery",
+      "label": "雷击范围",
+      "start": 42,
+      "anchor": "point",
+      "point": "impact",
+      "shape": "circle",
+      "radius": 1.28
+    },
+    "bolt": {
+      "op": "PlayCue",
+      "label": "雷击",
+      "start": 42,
+      "anchor": "point",
+      "point": "impact",
+      "cue": "lightning",
+      "ticks": 20,
+      "scale": 1.02
+    },
+    "blast": {
+      "op": "PlayCue",
+      "label": "落点冲击",
+      "start": 42,
+      "anchor": "point",
+      "point": "impact",
+      "cue": "shockwave",
+      "ticks": 15,
+      "scale": 0.68
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "落雷伤害",
+      "on": "area.hit",
+      "power": 1.25
+    },
+    "release": {
+      "op": "AddCancelPoint",
+      "label": "允许接闪避",
+      "start": 0,
+      "allowMove": false,
+      "allowSkill": true
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": "ignition",
+  "name": "三重烬印",
+  "icon": "ignition",
+  "element": "fire",
+  "description": "持续施法期间发出三次脉冲，给范围内的敌人叠加烬印。烬印每层都会造成周期火焰伤害。同一敌人叠满 3 层立即爆炸并清空。",
+  "category": "状态与结算",
+  "design": "F16、34、52 各施印一次，每次以最近敌人为中心。烬印是这招的专属状态，每 10 帧按层数扣血。移动、接招或受击会中断后续施印，已有层数从最后一次施加起保留 39 帧。烬印和灼烧分开计算。 三次抬手各对齐一次施印，波纹由小到大。火印跟随上印，只有同一目标叠满三层才爆开并触发镜头重音，周期跳伤保持安静。",
+  "duration": 102,
+  "cooldown": 120,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "第一次施印",
+      "start": 0,
+      "endExclusive": 26,
+      "pose": "cast",
+      "accentAt": 16,
+      "poseHold": 1
+    },
+    "mark": {
+      "op": "AreaQuery",
+      "label": "三次波动",
+      "start": 16,
+      "shape": "circle",
+      "radius": 2.05,
+      "anchor": "nearest",
+      "repeat": 3,
+      "every": 18
+    },
+    "pulse": {
+      "op": "PlayCue",
+      "label": "首印波纹",
+      "start": 16,
+      "cue": "pulse",
+      "ticks": 14,
+      "scale": 0.76,
+      "anchor": "nearest",
+      "sound": false
+    },
+    "burn": {
+      "op": "AddBuff",
+      "label": "叠加烬印",
+      "on": "mark.hit",
+      "buff": "ember"
+    },
+    "tick": {
+      "op": "HitEvent",
+      "label": "烬印周期伤害",
+      "on": "buff.ember.tick",
+      "power": 0.12
+    },
+    "explode": {
+      "op": "HitEvent",
+      "label": "三层引爆",
+      "on": "buff.ember.full",
+      "power": 0.65,
+      "order": 0
+    },
+    "burst": {
+      "op": "PlayCue",
+      "label": "满层爆炸",
+      "on": "buff.ember.full",
+      "cue": "burst",
+      "ticks": 18,
+      "scale": 0.9,
+      "anchor": "hit",
+      "order": 1,
+      "sound": false
+    },
+    "cleanse": {
+      "op": "RemoveBuff",
+      "label": "清空印记",
+      "on": "buff.ember.full",
+      "buff": "ember",
+      "order": 2
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 16,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "cast_two": {
+      "op": "Pose",
+      "label": "第二次施印",
+      "start": 26,
+      "endExclusive": 44,
+      "pose": "cast",
+      "accentAt": 8,
+      "poseHold": 1
+    },
+    "cast_three": {
+      "op": "Pose",
+      "label": "第三次施印",
+      "start": 44,
+      "endExclusive": 69,
+      "pose": "cast",
+      "accentAt": 8,
+      "poseHold": 3
+    },
+    "pulse_two": {
+      "op": "PlayCue",
+      "label": "叠印波纹",
+      "start": 34,
+      "cue": "pulse",
+      "ticks": 15,
+      "scale": 0.9,
+      "sound": false,
+      "anchor": "nearest"
+    },
+    "pulse_three": {
+      "op": "PlayCue",
+      "label": "末印波纹",
+      "start": 52,
+      "cue": "pulse",
+      "ticks": 16,
+      "scale": 1.02,
+      "sound": false,
+      "anchor": "nearest"
+    },
+    "brand": {
+      "op": "PlayCue",
+      "label": "烙下烬印",
+      "on": "burn.applied",
+      "cue": "sigil",
+      "ticks": 17,
+      "scale": 0.68,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "ink": {
+      "op": "PlaySound",
+      "label": "落印",
+      "on": "burn.applied",
+      "soundId": "cast",
+      "gain": 0.48,
+      "minGap": 12
+    },
+    "blaze": {
+      "op": "SceneDim",
+      "label": "叠满 · 火光反差",
+      "on": "buff.ember.full",
+      "ticks": 17,
+      "opacity": 0.42,
+      "fadeIn": 2,
+      "fadeOut": 11
+    },
+    "explode_view": {
+      "op": "CameraShake",
+      "label": "满层引爆",
+      "on": "explode.applied",
+      "strength": 0.26,
+      "axis": "both",
+      "ticks": 11,
+      "punch": 0.015,
+      "minGap": 10
+    },
+    "boom": {
+      "op": "PlaySound",
+      "label": "爆燃",
+      "on": "explode.applied",
+      "soundId": "flame",
+      "gain": 0.94,
+      "minGap": 6
+    }
+  },
+  "buffs": {
+    "ember": {
+      "name": "烬印",
+      "kind": "mark",
+      "duration": 39,
+      "interval": 10,
+      "maxStacks": 3,
+      "refresh": "refresh"
+    }
+  },
+  "demo": {
+    "frame": 57,
+    "distance": 3.55,
+    "targets": 3
+  }
+}

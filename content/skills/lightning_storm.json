@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "id": "lightning_storm",
+  "name": "闪电风暴",
+  "icon": "lightning_storm",
+  "element": "lightning",
+  "description": "放出一团缓慢前移的雷云。雷云每 18 帧在自身附近重新选择至多两名敌人，连续落雷六次。出手后能转身、移动或接其他技能。",
+  "category": "独立飞行物",
+  "design": "雷云独立移动 108 帧，关闭触碰伤害。弹体 F17 首次落雷，此后每 18 帧从自身位置重新查询 2.35 米圆形范围，优先打最近两人。F15 前被打断不会出云，出云后即使施法者受击也继续放电。 脚下起风，雷云离手后自行游走。每轮点亮云下落雷范围，落雷才有雷声，镜头按间隔限制，不随目标数放大。",
+  "duration": 38,
+  "cooldown": 125,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "引雷",
+      "start": 0,
+      "endExclusive": 27,
+      "pose": "cast",
+      "accentAt": 15,
+      "poseHold": 2
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "聚电",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 15,
+      "bindCast": true,
+      "scale": 0.68
+    },
+    "cloud": {
+      "op": "SpawnProjectile",
+      "label": "放出雷云",
+      "start": 15,
+      "projectile": "Storm_Cloud",
+      "forward": 1.5,
+      "offsetY": 2.65
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "雷云脱手",
+      "start": 15,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "scan": {
+      "op": "AreaQuery",
+      "label": "雷云每跳重新索敌",
+      "on": "cloud.strike",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.35,
+      "maxTargets": 2,
+      "sort": "nearest"
+    },
+    "bolt": {
+      "op": "PlayCue",
+      "label": "落雷",
+      "on": "scan.hit",
+      "anchor": "hit",
+      "cue": "lightning",
+      "ticks": 11,
+      "scale": 0.78,
+      "sound": false
+    },
+    "strike": {
+      "op": "HitEvent",
+      "label": "雷击",
+      "on": "scan.hit",
+      "power": 0.46
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "电流迸发",
+      "on": "strike.applied",
+      "anchor": "hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.49,
+      "sound": false
+    },
+    "clear": {
+      "op": "PlayCue",
+      "label": "云散",
+      "on": "cloud.expire",
+      "anchor": "hit",
+      "cue": "pulse",
+      "ticks": 19,
+      "sound": false,
+      "scale": 1.02
+    },
+    "cloud_lift": {
+      "op": "PlayCue",
+      "label": "送云",
+      "start": 15,
+      "cue": "crescent",
+      "ticks": 17,
+      "scale": 0.75,
+      "sound": false,
+      "forward": 0.55
+    },
+    "start_cloud": {
+      "op": "PlaySound",
+      "label": "唤云",
+      "start": 15,
+      "soundId": "cast",
+      "gain": 0.69,
+      "minGap": 6
+    },
+    "storm_field": {
+      "op": "PlayCue",
+      "label": "云下电纹",
+      "on": "cloud.strike",
+      "cue": "pulse",
+      "ticks": 12,
+      "scale": 0.91,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "storm_view": {
+      "op": "CameraShake",
+      "label": "落雷 · 间隔短震",
+      "on": "strike.applied",
+      "strength": 0.1,
+      "axis": "vertical",
+      "ticks": 6,
+      "punch": 0,
+      "minGap": 84
+    },
+    "rumble": {
+      "op": "PlaySound",
+      "label": "落雷声",
+      "on": "scan.hit",
+      "soundId": "thunder",
+      "gain": 0.58,
+      "minGap": 16
+    }
+  },
+  "demo": {
+    "frame": 36,
+    "distance": 2.7,
+    "targets": 5
+  }
+}

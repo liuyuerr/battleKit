@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="fro-bg" cx="0.51" cy="0.66" r="0.65"><stop offset="0" stop-color="#affff5"/><stop offset="0.25" stop-color="#0baced"/><stop offset="0.5" stop-color="#2155be"/><stop offset="0.75" stop-color="#151f6a"/><stop offset="1" stop-color="#0b1028"/></radialGradient>
+<radialGradient id="fro-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#eaffff"/><stop offset="0.33" stop-color="#81eefa" stop-opacity=".96"/><stop offset="0.67" stop-color="#26eaff" stop-opacity=".51"/><stop offset="1" stop-color="#1b73ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fro-rim" x1="0.02" y1="1" x2="0.8" y2="0.35"><stop offset="0" stop-color="#0753c3"/><stop offset="0.33" stop-color="#1fd4f7"/><stop offset="0.67" stop-color="#e2ffff"/><stop offset="1" stop-color="#73c6ff"/></linearGradient>
+<linearGradient id="fro-shard" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#efffff"/><stop offset="0.33" stop-color="#62efff"/><stop offset="0.67" stop-color="#166cf8"/><stop offset="1" stop-color="#234ddd"/></linearGradient>
+<linearGradient id="fro-dark" x1="0" y1="0" x2="0.24" y2="1"><stop offset="0" stop-color="#0f48bb"/><stop offset="0.5" stop-color="#5086ff"/><stop offset="1" stop-color="#2fdcf3"/></linearGradient>
+<g id="fro-crystal"><path fill="url(#fro-shard)" d="M0 -80L16 -44L10 -12L0 0L-12 -26L-15 -40Z"/><path fill="#deffff" d="M0 -80L6 -38L0 0L-6 -34Z"/><path fill="url(#fro-dark)" d="M0 -80L16 -44L10 -12L6 -37Z"/><path fill="#81f4fc" d="M-14 -40L-8 -50L-2 -64L-5 -34L0 0Z"/><path fill="#f1ffff" d="M0 -80L-14 -40L-8 -24L-11 -40L0 -66Z M0 -80L16 -44L12 -27L12 -41Z M0 -8L-5 -35L1 -52Z"/><path fill="#64eaff" d="M13 -40L8 -15L6 -34L3 -49Z"/><path fill="#1881eb" d="M-11 -35L-5 -30L0 -42L-5 -27Z"/></g>
+<g id="fro-snow"><path fill="#ebffff" d="M0 -19L2 -4L11 -8L3 0L15 5L4 4L9 17L0 7L-7 16L-4 3L-15 6L-6 -2L-13 -12L-3 -8Z"/></g>
+</defs>
+<rect width="128" height="128" fill="url(#fro-bg)"/>
+<path fill="#176cd7" opacity="0.7" d="M-2 6L53 55L8 32L45 69L0 42L25 83L0 100L45 108L32 124L83 95L127 70L75 67L114 39L85 47L108 -14L84 14L73 42L41 0L43 41Z"/>
+<path fill="#a2ebff" d="M63 124L5 71L45 95L30 53L59 87L89 45L86 75L112 56L93 89L132 82Z"/>
+<circle cx="69" cy="86" r="62" fill="url(#fro-g)"/>
+<path fill="none" stroke="#10e7ff" stroke-width="2.4" d="M2 80C3 53 123 56 127 85C132 97 105 111 74 110C34 116 0 98 2 80Z"/>
+<g transform="translate(64 96)"><use href="#fro-crystal" transform="rotate(-40) scale(.73 1.04)"/><use href="#fro-crystal" transform="rotate(37) scale(.72 1.12)"/><use href="#fro-crystal" transform="rotate(5) scale(1.18 1.16)"/><use href="#fro-crystal" transform="rotate(-70) scale(.62 .8)"/><use href="#fro-crystal" transform="rotate(63) scale(.77 .89)"/><use href="#fro-crystal" transform="translate(-5 7) rotate(-26) scale(.76 .78)"/></g>
+<path fill="url(#fro-rim)" d="M0 75C8 107 99 119 124 84Q97 121 30 103L42 111L15 100L2 90Z"/>
+<path fill="url(#fro-dark)" d="M0 85C24 109 103 118 128 81L120 105L115 98L99 119L100 109L84 116L71 125L52 115L16 117L19 109L4 100L27 104Z"/>
+<path fill="#92fbff" d="M52 86L34 64L62 84L72 49L70 87L97 78L85 90L127 83L82 101L91 114L72 104L63 122L48 103L9 97L35 93L8 82Z"/>
+<circle cx="63" cy="92" r="40" fill="url(#fro-g)"/>
+<use href="#fro-snow" transform="translate(63 91) scale(1.55 1.35)"/>
+<g transform="translate(67 40) rotate(10) scale(1.2)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<g transform="translate(25 59) rotate(-26) scale(1)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<g transform="translate(99 72) rotate(29) scale(1.4)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<g transform="translate(62 91) rotate(-8) scale(2.6)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<path fill="#5ae4ff" d="M17 21L23 4L26 17L25 27Z M3 53L11 39L12 56Z M111 53L122 34L120 52Z M94 28L90 13L100 5L98 18Z M24 112L33 113L23 124Z M94 105L107 108L115 122Z"/>
+<path fill="#e8ffff" d="M37 16l2.6 4 -2.6 4 -2.6 -4zM48 4l3.25 5 -3.25 5 -3.25 -5zM107 12l1.95 3 -1.95 3 -1.95 -3zM116 60l1.95 3 -1.95 3 -1.95 -3zM120 97l1.95 3 -1.95 3 -1.95 -3zM50 113l1.95 3 -1.95 3 -1.95 -3zM26 99l2.6 4 -2.6 4 -2.6 -4z"/>
+</svg>

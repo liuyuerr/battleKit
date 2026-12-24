@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "id": "counter",
+  "name": "影遁反击",
+  "icon": "counter",
+  "element": "shadow",
+  "description": "按下当帧进入格挡，持续半秒。挡住敌方直击后立即反斩攻击者，无人攻击时正常收招。",
+  "category": "近战与连段",
+  "design": "F0～29 可格挡，只在第一次真实格挡时反击原攻击者。F30 开始收招，落空可马上移动。编辑器预设 F18 来袭，演武场木桩模式可按 H 测试。单独施放不会扣血。 格挡成功后原地留守势残像，本体闪到敌侧。暗场和交错锋线只在格挡后出现，实伤才触发侧震。",
+  "duration": 50,
+  "cooldown": 84,
+  "steps": {
+    "guard": {
+      "op": "Pose",
+      "label": "防守架势",
+      "start": 0,
+      "endExclusive": 30,
+      "pose": "guard"
+    },
+    "parry": {
+      "op": "GuardWindow",
+      "label": "迎击格挡",
+      "start": 0,
+      "endExclusive": 30
+    },
+    "ward": {
+      "op": "PlayCue",
+      "label": "格挡准备",
+      "start": 0,
+      "cue": "guard",
+      "ticks": 30,
+      "scale": 0.76,
+      "bindCast": true
+    },
+    "turn": {
+      "op": "FaceTarget",
+      "label": "面向攻击者",
+      "on": "parry.block",
+      "target": "hit",
+      "order": 0
+    },
+    "surprise": {
+      "op": "Teleport",
+      "label": "瞬身",
+      "on": "parry.block",
+      "distance": 1.68,
+      "order": 1
+    },
+    "trail": {
+      "op": "PlayCue",
+      "label": "影步",
+      "on": "parry.block",
+      "cue": "dash",
+      "ticks": 14,
+      "scale": 0.98,
+      "forward": -1.68,
+      "order": 2
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "影斩",
+      "cue": "pierce",
+      "ticks": 14,
+      "scale": 1.03,
+      "anchor": "hit",
+      "on": "parry.block",
+      "order": 3,
+      "forward": -1.4,
+      "sound": false
+    },
+    "cut": {
+      "op": "AreaQuery",
+      "label": "反斩攻击者",
+      "on": "parry.block",
+      "order": 4,
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 0.6,
+      "side": "all",
+      "excludeSelf": true,
+      "onlyEventTarget": true,
+      "maxTargets": 1
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "反击伤害",
+      "on": "cut.hit",
+      "power": 2.48
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "cut.hit",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.55,
+      "anchor": "hit",
+      "sound": false
+    },
+    "signal": {
+      "op": "EmitSignal",
+      "label": "完美反击",
+      "on": "hit.applied",
+      "signal": "perfect_counter"
+    },
+    "retaliate": {
+      "op": "Transition",
+      "label": "转入反击动作",
+      "on": "parry.block",
+      "to": 30,
+      "order": 5
+    },
+    "strike": {
+      "op": "Pose",
+      "label": "格挡成功反斩",
+      "start": 30,
+      "endExclusive": 43,
+      "pose": "slash",
+      "when": "parry.block",
+      "accentAt": 2,
+      "poseHold": 2
+    },
+    "unwind": {
+      "op": "AddCancelPoint",
+      "label": "无人来袭收势",
+      "start": 30,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true,
+      "when": "!parry.block"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "反斩收招",
+      "start": 38,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true,
+      "when": "parry.block"
+    },
+    "ghost": {
+      "op": "PlayCue",
+      "label": "旧位留影",
+      "on": "parry.block",
+      "cue": "afterimage",
+      "ticks": 16,
+      "scale": 1,
+      "sound": false,
+      "order": 0
+    },
+    "parry_dim": {
+      "op": "SceneDim",
+      "label": "弹反 · 瞬间压暗",
+      "on": "parry.block",
+      "ticks": 16,
+      "opacity": 0.61,
+      "fadeIn": 1,
+      "fadeOut": 9
+    },
+    "deflect": {
+      "op": "PlaySound",
+      "label": "格挡确认",
+      "on": "parry.block",
+      "soundId": "guard",
+      "gain": 0.84,
+      "minGap": 6
+    },
+    "sever": {
+      "op": "PlayCue",
+      "label": "回身 · 交叉裂斩",
+      "on": "hit.applied",
+      "cue": "impact",
+      "ticks": 17,
+      "scale": 1.22,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "counter_view": {
+      "op": "CameraShake",
+      "label": "反击 · 横震",
+      "on": "hit.applied",
+      "strength": 0.34,
+      "axis": "horizontal",
+      "ticks": 12,
+      "punch": 0.02,
+      "minGap": 10
+    },
+    "riposte": {
+      "op": "PlaySound",
+      "label": "回斩",
+      "on": "hit.applied",
+      "soundId": "slash",
+      "gain": 1,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 23,
+    "distance": 3.65,
+    "targets": 2,
+    "incomingAt": 18
+  }
+}

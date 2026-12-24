@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "id": "triple_slash_finisher",
+  "name": "破空三连 · 三式 · 裂空",
+  "icon": "triple_slash",
+  "element": "physical",
+  "description": "从「破空三连」提取三式 · 裂空，可单独施放。",
+  "category": "我的技能",
+  "design": "原动作 F51～95。独立技能从 F0 开始，可自定义前摇和收招。",
+  "duration": 45,
+  "cooldown": 50,
+  "steps": {
+    "finisher": {
+      "op": "BeginStage",
+      "label": "三式 · 裂空",
+      "start": 0
+    },
+    "third": {
+      "op": "Pose",
+      "label": "三式·裂空",
+      "start": 0,
+      "endExclusive": 29,
+      "pose": "slam",
+      "accentAt": 11,
+      "poseHold": 2
+    },
+    "c": {
+      "op": "HitWindow",
+      "label": "终结判定",
+      "start": 11,
+      "endExclusive": 18,
+      "shape": "sector",
+      "radius": 3.55,
+      "angle": 160
+    },
+    "blade_c": {
+      "op": "PlayCue",
+      "label": "裂空刀光",
+      "start": 4,
+      "cue": "cleave",
+      "ticks": 18,
+      "scale": 1.14,
+      "element": "wind",
+      "bindCast": true,
+      "sound": false
+    },
+    "cancel_three": {
+      "op": "AddCancelPoint",
+      "label": "裂空可换招",
+      "start": 17,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_three_walk": {
+      "op": "AddCancelPoint",
+      "start": 20,
+      "label": "裂空可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10
+    },
+    "final_dim": {
+      "op": "SceneDim",
+      "label": "终段压暗",
+      "start": 0,
+      "ticks": 23,
+      "opacity": 0.46,
+      "fadeIn": 5,
+      "fadeOut": 10,
+      "bindCast": true
+    },
+    "finish_wind": {
+      "op": "PlaySound",
+      "label": "终段挥落",
+      "start": 8,
+      "soundId": "slash",
+      "gain": 1,
+      "minGap": 6
+    },
+    "three": {
+      "op": "HitEvent",
+      "label": "第三段",
+      "on": "c.hit",
+      "power": 1.65
+    },
+    "launch": {
+      "op": "Knockback",
+      "label": "强力击退",
+      "on": "c.hit",
+      "force": 1.2
+    },
+    "c_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "c.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.64,
+      "anchor": "hit",
+      "sound": false
+    },
+    "ending": {
+      "op": "PlayCue",
+      "label": "终段破甲",
+      "on": "three.applied",
+      "cue": "impact",
+      "ticks": 15,
+      "scale": 0.82,
+      "sound": false,
+      "anchor": "hit",
+      "element": "wind"
+    },
+    "finish_view": {
+      "op": "CameraShake",
+      "label": "终段 · 落震",
+      "on": "three.applied",
+      "strength": 0.3,
+      "axis": "vertical",
+      "ticks": 11,
+      "punch": 0.015,
+      "minGap": 10
+    },
+    "finish_hit": {
+      "op": "PlaySound",
+      "label": "终段重音",
+      "on": "three.applied",
+      "soundId": "impact",
+      "gain": 0.88,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 11,
+    "distance": 3,
+    "targets": 3
+  },
+  "actionType": "basic"
+}

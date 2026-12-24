@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "id": "heavy_strike",
+  "name": "裂地重击",
+  "icon": "heavy_strike",
+  "element": "physical",
+  "description": "点按技能键快斩，按住 24 帧蓄满后震地击退。两种攻击都会造成流血，蓄满后流血也享受强化。",
+  "category": "近战与连段",
+  "design": "前 36 帧蓄力，可被打断。F36～50 霸体，F46 执行轻击或重击。实际造成伤害才施加流血，按命中时的攻击强度每 30 帧跳伤，共三次。F50 可走或接招，离开后仍会流血。 点按走平斩。蓄满瞬间收光压暗，举剑越过头顶后下砸。地裂跟落点，火星跟接触，裂光与纵向震动只跟实际伤害。",
+  "duration": 90,
+  "cooldown": 102,
+  "steps": {
+    "wind": {
+      "op": "Pose",
+      "label": "蓄势",
+      "start": 0,
+      "endExclusive": 36,
+      "pose": "charge"
+    },
+    "warm": {
+      "op": "PlayCue",
+      "label": "聚气",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 28,
+      "scale": 0.64,
+      "element": "fire",
+      "bindCast": true
+    },
+    "hold": {
+      "op": "InputWindow",
+      "label": "长按攻击强化",
+      "start": 0,
+      "endExclusive": 36,
+      "input": "attack",
+      "holdTicks": 24
+    },
+    "count": {
+      "op": "SetVariable",
+      "label": "蓄力完成",
+      "on": "hold.accept",
+      "variable": "boost",
+      "change": "set",
+      "value": 1
+    },
+    "boost": {
+      "op": "AddBuff",
+      "label": "强化攻击",
+      "on": "hold.accept",
+      "buff": "might",
+      "target": "self"
+    },
+    "raise": {
+      "op": "Pose",
+      "label": "举剑下砸",
+      "start": 36,
+      "endExclusive": 64,
+      "pose": "slam",
+      "accentAt": 10,
+      "poseHold": 2,
+      "when": "hold.accept"
+    },
+    "advance": {
+      "op": "Move",
+      "label": "踏步",
+      "start": 37,
+      "endExclusive": 45,
+      "distance": 0.48
+    },
+    "heavy": {
+      "op": "AreaQuery",
+      "label": "蓄满震地",
+      "start": 46,
+      "shape": "circle",
+      "radius": 3.6,
+      "forward": 1,
+      "when": "var:boost>=1"
+    },
+    "light": {
+      "op": "HitWindow",
+      "label": "轻击判定",
+      "start": 46,
+      "endExclusive": 51,
+      "shape": "sector",
+      "radius": 2.05,
+      "angle": 95,
+      "when": "!hold.accept"
+    },
+    "massive": {
+      "op": "HitEvent",
+      "label": "重击伤害",
+      "on": "heavy.hit",
+      "power": 1.9
+    },
+    "less": {
+      "op": "HitEvent",
+      "label": "轻击伤害",
+      "on": "light.hit",
+      "power": 0.94
+    },
+    "blast": {
+      "op": "PlayCue",
+      "label": "大地震波",
+      "start": 46,
+      "cue": "shockwave",
+      "ticks": 23,
+      "scale": 1.42,
+      "forward": 1,
+      "when": "hold.accept",
+      "element": "fire",
+      "sound": false
+    },
+    "flick": {
+      "op": "PlayCue",
+      "label": "普通斩",
+      "start": 45,
+      "cue": "slash",
+      "ticks": 11,
+      "scale": 0.92,
+      "when": "!hold.accept"
+    },
+    "push": {
+      "op": "Knockback",
+      "label": "震退",
+      "on": "heavy.hit",
+      "force": 0.9
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "重击停顿",
+      "on": "heavy.hit",
+      "ticks": 4
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 50,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "armor": {
+      "op": "ArmorWindow",
+      "label": "挥剑霸体",
+      "start": 36,
+      "endExclusive": 51
+    },
+    "bleed": {
+      "op": "AddBuff",
+      "label": "重击流血",
+      "on": "massive.applied",
+      "buff": "bleed"
+    },
+    "nick": {
+      "op": "AddBuff",
+      "label": "轻击流血",
+      "on": "less.applied",
+      "buff": "bleed"
+    },
+    "ready_glint": {
+      "op": "PlayCue",
+      "label": "蓄满 · 聚拢辉印",
+      "on": "hold.accept",
+      "cue": "focus",
+      "ticks": 18,
+      "scale": 1.18,
+      "sound": false,
+      "bindCast": true,
+      "element": "fire"
+    },
+    "weight": {
+      "op": "SceneDim",
+      "label": "蓄满 · 压暗战场",
+      "on": "hold.accept",
+      "ticks": 35,
+      "opacity": 0.7,
+      "fadeIn": 4,
+      "fadeOut": 11,
+      "bindCast": true
+    },
+    "ring": {
+      "op": "PlaySound",
+      "label": "蓄满提示",
+      "on": "hold.accept",
+      "soundId": "buff",
+      "gain": 0.68,
+      "minGap": 6
+    },
+    "quick": {
+      "op": "Pose",
+      "label": "点按横切",
+      "start": 36,
+      "pose": "sweep",
+      "endExclusive": 59,
+      "accentAt": 10,
+      "when": "!hold.accept"
+    },
+    "overhead": {
+      "op": "PlayCue",
+      "label": "坠刃 · 由上劈落",
+      "start": 39,
+      "cue": "cleave",
+      "ticks": 18,
+      "scale": 1.13,
+      "sound": false,
+      "when": "hold.accept",
+      "element": "fire",
+      "bindCast": true,
+      "forward": 0.28
+    },
+    "windup": {
+      "op": "PlaySound",
+      "label": "重刃破风",
+      "start": 42,
+      "soundId": "slash",
+      "gain": 0.94,
+      "minGap": 6,
+      "when": "hold.accept"
+    },
+    "fault": {
+      "op": "PlayCue",
+      "label": "落地 · 震裂飞石",
+      "start": 46,
+      "cue": "fracture",
+      "ticks": 34,
+      "scale": 1.05,
+      "sound": false,
+      "when": "hold.accept",
+      "element": "fire",
+      "forward": 1
+    },
+    "land": {
+      "op": "PlaySound",
+      "label": "落地闷响",
+      "start": 46,
+      "soundId": "impact",
+      "gain": 1,
+      "minGap": 6,
+      "when": "hold.accept"
+    },
+    "contact": {
+      "op": "PlayCue",
+      "label": "接触 · 迸火",
+      "on": "heavy.hit",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.48,
+      "sound": false,
+      "anchor": "hit",
+      "element": "fire"
+    },
+    "impact_mark": {
+      "op": "PlayCue",
+      "label": "重伤 · 裂光",
+      "on": "massive.applied",
+      "cue": "impact",
+      "ticks": 16,
+      "scale": 0.86,
+      "sound": false,
+      "anchor": "hit",
+      "element": "fire"
+    },
+    "impact_view": {
+      "op": "CameraShake",
+      "label": "重击 · 纵震推近",
+      "on": "massive.applied",
+      "strength": 0.42,
+      "axis": "vertical",
+      "ticks": 16,
+      "punch": 0.03,
+      "minGap": 18
+    },
+    "glance": {
+      "op": "PlayCue",
+      "label": "轻刃擦火",
+      "on": "light.hit",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.55,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "tap_view": {
+      "op": "CameraShake",
+      "label": "轻击 · 横向回弹",
+      "on": "less.applied",
+      "strength": 0.1,
+      "axis": "horizontal",
+      "ticks": 6,
+      "punch": 0,
+      "minGap": 10
+    }
+  },
+  "buffs": {
+    "might": {
+      "name": "蓄力强化",
+      "kind": "power",
+      "maxStacks": 1,
+      "duration": 31,
+      "value": 0.6,
+      "element": "fire"
+    }
+  },
+  "demo": {
+    "frame": 49,
+    "distance": 2.35,
+    "targets": 4,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 30
+      }
+    ]
+  },
+  "buffRefs": [
+    "bleed"
+  ]
+}

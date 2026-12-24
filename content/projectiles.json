@@ -1,0 +1,245 @@
+{
+  "blade": {
+    "name": "风刃",
+    "motion": "line",
+    "speed": 12,
+    "lifetime": 52,
+    "pierce": 1,
+    "radius": 0.26,
+    "appearance": "blade",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "orb": {
+    "name": "烈焰之核",
+    "motion": "homing",
+    "radius": 0.37,
+    "speed": 9,
+    "lifetime": 70,
+    "degreesPerSecond": 350,
+    "appearance": "orb",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "Storm_Cloud": {
+    "name": "游走雷云",
+    "motion": "line",
+    "speed": 1.45,
+    "lifetime": 108,
+    "contact": false,
+    "timeline": {
+      "strike": {
+        "label": "落雷索敌",
+        "start": 17,
+        "every": 18,
+        "repeat": 6
+      }
+    },
+    "appearance": "storm",
+    "onInterrupt": "keep",
+    "onCancel": "keep"
+  },
+  "ice_rain": {
+    "name": "霜剑",
+    "motion": "fall",
+    "lifetime": 24,
+    "radius": 0.26,
+    "appearance": "blade",
+    "onCancel": "keep",
+    "onInterrupt": "destroy"
+  },
+  "Meteor_Fire_01": {
+    "name": "坠星",
+    "motion": "fall",
+    "lifetime": 40,
+    "radius": 0.36,
+    "appearance": "orb",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "ice_sword": {
+    "name": "环身剑",
+    "motion": "orbit",
+    "lifetime": 116,
+    "orbitRadius": 2.2,
+    "degreesPerSecond": 225,
+    "pierce": 40,
+    "rehit": 18,
+    "radius": 0.36,
+    "appearance": "blade",
+    "onInterrupt": "keep",
+    "onCancel": "keep"
+  },
+  "Miasma_Orb": {
+    "name": "蚀骨毒弹",
+    "motion": "arc",
+    "height": 1.1,
+    "speed": 8,
+    "lifetime": 24,
+    "radius": 0.19,
+    "contact": false,
+    "appearance": "orb",
+    "element": "poison",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "Miasma_Zone": {
+    "name": "蚀骨毒雾",
+    "motion": "line",
+    "speed": 0,
+    "lifetime": 75,
+    "contact": false,
+    "radius": 2.5,
+    "appearance": "mist",
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "timeline": {
+      "breathe": {
+        "label": "施加中毒",
+        "start": 0,
+        "every": 15,
+        "repeat": 5
+      }
+    },
+    "element": "poison"
+  },
+  "Healing_Ring": {
+    "name": "回春阵",
+    "motion": "line",
+    "speed": 0,
+    "radius": 2.2,
+    "lifetime": 96,
+    "contact": false,
+    "interval": 24,
+    "appearance": "sanctuary",
+    "onInterrupt": "keep",
+    "onCancel": "keep"
+  },
+  "Arc_Ring": {
+    "name": "回澜电环",
+    "motion": "wave",
+    "waveMode": "return",
+    "waveStart": 0,
+    "waveEnd": 4.5,
+    "turnFrame": 48,
+    "followCenter": true,
+    "radius": 0.14,
+    "lifetime": 96,
+    "appearance": "arc_ring",
+    "element": "lightning",
+    "onInterrupt": "keep",
+    "onCancel": "keep",
+    "timeline": {
+      "peak": {
+        "start": 47,
+        "label": "达到外缘"
+      }
+    }
+  },
+  "Returning_Sword": {
+    "name": "归锋飞剑",
+    "motion": "actions",
+    "appearance": "jade_sword",
+    "element": "wind",
+    "lifetime": 198,
+    "radius": 0.23,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "startAction": "launch",
+    "actions": {
+      "launch": {
+        "name": "飞出",
+        "duration": 18,
+        "next": "wait",
+        "steps": {
+          "fly": {
+            "op": "MoveProjectile",
+            "start": 0,
+            "endExclusive": 18,
+            "mode": "line",
+            "speed": 8
+          }
+        }
+      },
+      "wait": {
+        "name": "悬停",
+        "duration": 30,
+        "next": "strike",
+        "steps": {
+          "stay": {
+            "op": "MoveProjectile",
+            "mode": "hover",
+            "start": 0,
+            "endExclusive": 30
+          },
+          "focus": {
+            "op": "PlayCue",
+            "cue": "focus",
+            "start": 6,
+            "ticks": 24,
+            "scale": 0.74,
+            "sound": false
+          }
+        }
+      },
+      "strike": {
+        "name": "索敌追击",
+        "duration": 72,
+        "next": "recall",
+        "onHit": "recall",
+        "onLost": "recall",
+        "steps": {
+          "seek": {
+            "op": "FindTarget",
+            "start": 0,
+            "range": 8,
+            "sort": "nearest",
+            "reacquire": true
+          },
+          "chase": {
+            "op": "MoveProjectile",
+            "mode": "track",
+            "start": 0,
+            "endExclusive": 72,
+            "speed": 13,
+            "contact": true
+          },
+          "cut": {
+            "op": "HitEvent",
+            "on": "hit",
+            "power": 1.8
+          },
+          "flash": {
+            "op": "PlayCue",
+            "on": "hit",
+            "cue": "impact",
+            "ticks": 14,
+            "scale": 0.79,
+            "sound": false
+          }
+        }
+      },
+      "recall": {
+        "name": "归鞘",
+        "duration": 78,
+        "steps": {
+          "back": {
+            "op": "MoveProjectile",
+            "mode": "return",
+            "start": 0,
+            "endExclusive": 78,
+            "speed": 16
+          },
+          "catch": {
+            "op": "PlayCue",
+            "on": "arrive",
+            "cue": "crescent",
+            "ticks": 13,
+            "scale": 0.64,
+            "sound": false
+          }
+        }
+      }
+    }
+  }
+}

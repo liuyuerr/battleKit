@@ -1,0 +1,90 @@
+.bk-timeline .bktl-hold {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(120deg, #bb91ff21 0 4px, #bb91ff0c 4px 8px);
+  border-inline: 1px solid #c199ff44;
+  pointer-events: none;
+}
+.bk-timeline .bktl-duration-clip {
+  display: block;
+  position: absolute;
+  color: color-mix(in srgb, var(--bktl-tint) 48%, #fff);
+  font-size: 11.5px;
+  z-index: 1;
+  overflow: visible;
+}
+.bk-timeline .bktl-effect-fill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bktl-tint) 38%, var(--bktl-bg)),
+    color-mix(in srgb, var(--bktl-tint) 13%, var(--bktl-bg))
+  );
+  border: 1px solid color-mix(in srgb, var(--bktl-tint) 64%, var(--bktl-bg));
+  box-shadow: inset 2px 0 var(--bktl-tint);
+}
+.bk-timeline .bktl-duration-clip[data-op='HitStop'] .bktl-effect-fill {
+  background: repeating-linear-gradient(-55deg, #8854b9 0 4px, #714491 4px 8px);
+}
+.bk-timeline .bktl-duration-clip[data-fired='false'] .bktl-effect-fill {
+  border: 1px dashed #778399;
+  box-shadow: none;
+  background: #232a38;
+}
+.bk-timeline .bktl-duration-clip .bktl-linked-label {
+  left: calc(100% + 7px);
+  background: none;
+  padding: 0 2px;
+  border: 0;
+  gap: 4px;
+}
+.bk-timeline .bktl-duration-clip[data-side='left'] .bktl-linked-label {
+  left: auto;
+  right: calc(100% + 5px);
+}
+.bk-timeline .bktl-duration-clip[data-side='inside'] .bktl-linked-label {
+  left: 4px;
+}
+.bk-timeline .bktl-duration-clip svg {
+  margin: 0;
+  flex: none;
+}
+.bk-timeline .bktl-duration-clip .bktl-effect-fill > :first-child {
+  margin-left: 5px;
+}
+.bk-timeline .bktl-effect-repeat {
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+}
+.bk-timeline .bktl-duration-clip[aria-pressed='true'] .bktl-effect-fill,
+.bk-timeline .bktl-duration-clip:hover .bktl-effect-fill,
+.bk-timeline .bktl-duration-clip:focus-visible .bktl-effect-fill {
+  border-color: #fff;
+  box-shadow:
+    inset 2px 0 var(--bktl-tint),
+    0 0 0 1px var(--bktl-tint);
+}
+.bk-timeline .bktl-duration-grip {
+  position: absolute;
+  z-index: 3;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.bk-timeline .bktl-duration-grip::before {
+  content: '';
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bktl-tint);
+}
+.bk-timeline .bktl-duration-grip:is(:hover, :focus-visible)::before {
+  background: white;
+  box-shadow: 0 0 0 2px var(--bktl-tint);
+}

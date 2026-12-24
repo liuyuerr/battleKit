@@ -1,0 +1,12 @@
+node_modules/
+dist/
+artifacts/
+releases/
+.vite/
+*.log
+.DS_Store
+*.tsbuildinfo
+.env
+.env.*
+docs/buff-review.md
+docs/buff-probe.mjs

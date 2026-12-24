@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "id": "lotus",
+  "name": "青莲结界",
+  "icon": "sanctuary",
+  "element": "wind",
+  "description": "给自己一面 60 点护盾，同时在脚下留下治疗区。演示中 F16 受到 85 点攻击，盾抵消 60 点，剩余损伤由区域内的治疗逐跳恢复。",
+  "category": "自定义特效",
+  "design": "使用外部资源 fx/青莲_01 替换治疗表现。导入同名特效包后，复制或修改 ID 即可复用。治疗和受击规则与回春结界一致。",
+  "duration": 40,
+  "cooldown": 132,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "start": 0,
+      "endExclusive": 26,
+      "pose": "guard",
+      "label": "结印"
+    },
+    "ward": {
+      "op": "AddBuff",
+      "start": 10,
+      "buff": "ward",
+      "target": "self",
+      "label": "先覆护盾"
+    },
+    "cover": {
+      "op": "PlayCue",
+      "on": "ward.applied",
+      "anchor": "self",
+      "cue": "guard",
+      "ticks": 18,
+      "scale": 0.84,
+      "label": "护盾成形"
+    },
+    "field": {
+      "op": "SpawnProjectile",
+      "label": "留下治疗区",
+      "start": 10,
+      "projectile": "Healing_Ring"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "结界脱手",
+      "start": 10,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "friends": {
+      "op": "FindTarget",
+      "label": "优先生命比例最低者",
+      "on": "field.pulse",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.2,
+      "side": "ally",
+      "list": "patients",
+      "sort": "lowestHpRatio",
+      "maxTargets": 2
+    },
+    "heal": {
+      "op": "Heal",
+      "label": "治疗友方",
+      "on": "friends.each",
+      "target": "hit",
+      "power": 0.18
+    },
+    "restore": {
+      "op": "PlayCue",
+      "label": "生命回流",
+      "on": "friends.each",
+      "anchor": "hit",
+      "cue": "fx/青莲_01",
+      "ticks": 24,
+      "scale": 1.27
+    }
+  },
+  "buffs": {
+    "ward": {
+      "name": "回春护盾",
+      "kind": "shield",
+      "value": 60,
+      "maxStacks": 1,
+      "duration": 54
+    }
+  },
+  "projectiles": {
+    "Healing_Ring": {
+      "name": "回春阵",
+      "motion": "line",
+      "speed": 0,
+      "radius": 2.2,
+      "lifetime": 96,
+      "contact": false,
+      "interval": 24,
+      "appearance": "sanctuary",
+      "onInterrupt": "keep",
+      "onCancel": "keep"
+    }
+  },
+  "demo": {
+    "frame": 39,
+    "distance": 2.7,
+    "targets": 2,
+    "incomingAt": 16
+  }
+}

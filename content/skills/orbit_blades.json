@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "orbit_blades",
+  "name": "环身剑阵",
+  "icon": "orbit_blades",
+  "element": "ice",
+  "description": "F14 生成四把飞剑，出剑后可直接移动或接招。飞剑围绕实际位置持续飞行 116 帧。",
+  "category": "独立飞行物",
+  "design": "角色只负责召出飞剑。出剑前受击可以打断起手，出剑后角色即收招，没有护体站姿或自动前进。飞剑自行检测接触，下一招受击也不会收回它们。 短蓄后四剑同时成阵。刃光随成阵展开，旋转命中只留冰屑，不让每把剑都带动镜头。",
+  "duration": 15,
+  "cooldown": 168,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "布阵",
+      "start": 0,
+      "endExclusive": 15,
+      "pose": "cast",
+      "accentAt": 14
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "凝霜",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 14,
+      "scale": 0.58,
+      "bindCast": true
+    },
+    "orbit": {
+      "op": "SpawnProjectile",
+      "label": "环绕飞剑",
+      "start": 14,
+      "projectile": "ice_sword",
+      "count": 4,
+      "spread": 360
+    },
+    "slash": {
+      "op": "HitEvent",
+      "label": "飞剑伤害",
+      "on": "orbit.hit",
+      "power": 0.43
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "刃尖冰屑",
+      "on": "orbit.hit",
+      "cue": "shatter",
+      "ticks": 10,
+      "scale": 0.38,
+      "anchor": "hit",
+      "sound": false
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "start": 14,
+      "order": 1,
+      "label": "放剑后立即收招",
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "orbit_flash": {
+      "op": "PlayCue",
+      "label": "剑阵张开",
+      "start": 14,
+      "cue": "crescent",
+      "ticks": 21,
+      "scale": 1.04,
+      "sound": false
+    },
+    "assemble": {
+      "op": "PlayCue",
+      "label": "冰刃凝聚",
+      "start": 4,
+      "cue": "focus",
+      "ticks": 12,
+      "scale": 0.8,
+      "sound": false,
+      "bindCast": true
+    },
+    "launch": {
+      "op": "PlaySound",
+      "label": "出阵",
+      "start": 14,
+      "soundId": "ice",
+      "gain": 0.86,
+      "minGap": 6
+    },
+    "graze": {
+      "op": "PlaySound",
+      "label": "掠过冰鸣",
+      "on": "slash.applied",
+      "soundId": "slash",
+      "gain": 0.4,
+      "minGap": 40
+    }
+  },
+  "demo": {
+    "frame": 14,
+    "distance": 2.4,
+    "targets": 3
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "wisp",
+  "name": "灵火哨卫",
+  "icon": "fireball",
+  "element": "fire",
+  "description": "在前方召唤灵火。短暂起手后角色恢复行动，灵火独立发出 4 次命中事件。",
+  "duration": 22,
+  "cooldown": 65,
+  "steps": {
+    "raise": { "op": "Pose", "start": 0, "endExclusive": 22, "pose": "cast" },
+    "ward": { "op": "Summon", "label": "放置灵火", "start": 9, "summonKind": "wisp", "target": "nearest", "ticks": 100, "interval": 20, "offset": 1.45 },
+    "bolt": { "op": "HitEvent", "label": "脉冲命中", "on": "ward.pulse", "power": 0.45 },
+    "impact": { "op": "PlayCue", "on": "bolt.applied", "cue": "spark", "anchor": "hit", "ticks": 12, "scale": 0.8 },
+    "fade": { "op": "PlayCue", "on": "ward.expire", "cue": "burst", "anchor": "hit", "ticks": 12, "scale": 0.65 }
+  },
+  "demo": { "frame": 17, "distance": 4.1, "targets": 1 }
+}

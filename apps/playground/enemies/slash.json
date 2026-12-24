@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "sparring_slash",
+  "name": "近身斩",
+  "element": "physical",
+  "icon": "triple_slash",
+  "description": "抬刀后向前挥砍。出手时面向固定，绕到背后或退到扇形外能躲避。",
+  "actionType": "basic",
+  "duration": 44,
+  "cooldown": 110,
+  "steps": {
+    "windup": {
+      "op": "Pose",
+      "label": "举刀",
+      "pose": "charge",
+      "start": 0,
+      "endExclusive": 13
+    },
+    "swing": {
+      "op": "Pose",
+      "label": "挥刀",
+      "start": 13,
+      "endExclusive": 40,
+      "pose": "slash"
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "刀光",
+      "start": 19,
+      "cue": "slash",
+      "ticks": 15,
+      "scale": 0.85
+    },
+    "cut": {
+      "op": "AreaQuery",
+      "label": "刀锋范围",
+      "start": 20,
+      "shape": "sector",
+      "radius": 1.57,
+      "angle": 170
+    },
+    "strike": {
+      "op": "HitEvent",
+      "label": "近身斩击",
+      "on": "cut.hit",
+      "power": 0.72
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中",
+      "on": "strike.applied",
+      "anchor": "hit",
+      "cue": "spark",
+      "ticks": 11,
+      "scale": 0.62
+    }
+  }
+}

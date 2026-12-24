@@ -1,0 +1,412 @@
+.canvas-wrap {
+  container: battlefield / size;
+  isolation: isolate;
+}
+.scene-actions {
+  z-index: 3;
+}
+.projection em {
+  font: 11px var(--code);
+}
+.canvas-wrap .collision-tools .tool > .collision-caption {
+  display: inline;
+}
+.projection .tool.active {
+  color: #ffe5d4;
+  background: #aa5428a3;
+}
+.collision-tools i,
+.field-zoom i {
+  display: block;
+  height: 14px;
+  width: 1px;
+  margin: 0 3px;
+  background: #91b9e140;
+}
+.collision-tools .drop-layers {
+  min-width: 22px;
+  padding: 0 3px;
+}
+.collision-tools .drop-layers[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.field-menu {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #1c232ffb;
+  width: 244px;
+  padding: 12px;
+  top: 52px;
+  max-height: calc(100% - 59px);
+  overscroll-behavior: contain;
+  border-color: #435165;
+  color: #e1e8f4;
+  z-index: 6;
+  box-shadow: 0 12px 32px #0509137a;
+}
+.field-menu > * {
+  flex: none;
+}
+.field-menu > header,
+.field-menu > div,
+.field-menu > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+.field-menu > header strong {
+  color: #f1f5fa;
+}
+.field-menu > header kbd {
+  color: #98abc4;
+  margin-right: 4px;
+}
+.collision-menu {
+  left: min(168px, 100% - 252px);
+}
+.appearance-menu {
+  right: 12px;
+  width: 204px;
+}
+.appearance-menu .open-layers {
+  color: #ffc291;
+  margin: 0 -5px;
+  padding: 4px 6px;
+  background: #ffaf6b12;
+  width: calc(100% + 10px);
+}
+.appearance-menu .open-layers svg:last-child {
+  margin-left: auto;
+}
+.range-row button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-height: 22px;
+}
+.range-row button:first-child:hover {
+  color: #fff;
+}
+.range-row i {
+  height: 11px;
+  width: 11px;
+  display: block;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.range-row[data-layer='bodies'] i,
+.range-row[data-layer='contacts'] i {
+  border-radius: 50%;
+}
+.range-modes {
+  gap: 2px;
+  background: #101720;
+  padding: 3px;
+  border-radius: 5px;
+}
+.range-modes button {
+  color: #afbed0;
+  flex: 1;
+  font-size: 11.5px;
+  padding: 4px 0;
+  border-radius: 4px;
+}
+.range-modes button[aria-pressed='true'] {
+  background: #84452f70;
+  color: #ffb98e;
+}
+.range-modes button:hover {
+  color: white;
+}
+.range-tip {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #a7b8cf;
+}
+.range-opacity {
+  gap: 10px;
+  border-top: 1px solid #384252;
+  padding-top: 9px;
+}
+.range-opacity input {
+  width: 24px;
+  flex: 1;
+  accent-color: var(--hot);
+  cursor: pointer;
+}
+.range-opacity output {
+  font: 12px var(--code);
+  color: #fdba8a;
+  text-align: right;
+  width: 28px;
+}
+.field-menu > footer {
+  color: var(--dim);
+  font-size: 11px;
+}
+.field-menu > footer .text-link {
+  font-size: 11px;
+}
+.field-zoom {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  padding: 3px;
+  z-index: 1;
+}
+.field-zoom i {
+  width: 20px;
+  height: 1px;
+  margin: 3px 0;
+}
+.field-zoom .tool {
+  width: 100%;
+}
+.field-zoom .zoom-level {
+  font: 11px var(--code);
+  padding: 4px 1px;
+  color: #c5d5e9;
+  min-width: 31px;
+}
+.field-zoom .zoom-level:hover {
+  color: white;
+}
+.field-info,
+.xz-coords {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: #ffbd82;
+  right: 14px;
+  top: 54px;
+}
+.field-info > *,
+.xz-coords {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #0d1522e6;
+  border: 1px solid #89a9c437;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.field-info .range-reference {
+  pointer-events: auto;
+  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  color: #d0b6ff;
+  border-style: dashed;
+  border-color: #bfa1ef82;
+  max-width: 230px;
+}
+.range-reference span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.range-reference:hover,
+.more-ranges:hover,
+.more-ranges:focus-within {
+  background: #312347;
+}
+.more-ranges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  pointer-events: auto;
+  color: #d0b6ff;
+}
+.more-ranges select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.range-active[data-kind='shot'] {
+  color: #74defd;
+}
+.xz-coords {
+  font: 11px var(--code);
+  color: #a3c3dd;
+  top: auto;
+  left: auto;
+  right: 85px;
+  bottom: 14px;
+  white-space: pre;
+}
+.meters {
+  flex-wrap: wrap-reverse;
+}
+.meters > small {
+  max-width: 100%;
+}
+.meters > .quick-shake {
+  gap: 5px;
+  background: #141e2ded;
+  color: #f4dfcb;
+  border-color: #ebaa6b66;
+  white-space: nowrap;
+}
+.meters > .quick-shake svg {
+  color: #ffb575;
+}
+.meters > .quick-shake[data-off='true'] {
+  background: #452b1eee;
+  border-color: #fbac66a6;
+  color: #ffd6ae;
+}
+.meters > .quick-shake:hover {
+  background: #724324;
+}
+@container battlefield (max-width:480px) {
+  .meters > .quick-shake span {
+    display: none;
+  }
+}
+@container battlefield (max-width:590px) {
+  .canvas-wrap .scene-actions {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    gap: 4px;
+  }
+  .scene-actions > .group {
+    gap: 4px;
+  }
+  .projection .tool {
+    padding: 0 6px;
+  }
+  .projection .tool svg,
+  .collision-tools .grid-caption {
+    display: none;
+  }
+  .canvas-wrap .projection .tool > span {
+    display: inline;
+  }
+  .collision-menu {
+    left: min(108px, 100% - 252px);
+  }
+  .field-info {
+    right: 8px;
+    top: 46px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .field-zoom {
+    right: 8px;
+  }
+  .field-info > * {
+    padding: 4px 6px;
+  }
+  .range-reference span,
+  .xz-coords {
+    display: none;
+  }
+  .field-menu {
+    top: 45px;
+    max-height: calc(100% - 52px);
+  }
+}
+@container battlefield (max-width:422px) {
+  .projection em {
+    display: none;
+  }
+  .projection .tool {
+    padding: 0 4px;
+  }
+  .canvas-wrap .field-zoom {
+    right: 6px;
+    padding: 2px;
+  }
+  .field-zoom .zoom-level {
+    min-width: 26px;
+    font-size: 10px;
+  }
+  .collision-tools i {
+    margin: 0 1px;
+  }
+  .field-menu {
+    gap: 5px;
+    padding: 10px;
+  }
+  .meters {
+    gap: 4px;
+  }
+  .meters > button,
+  .meters > small {
+    gap: 4px;
+    padding: 0 6px;
+  }
+}
+@container battlefield (max-width:350px) {
+  .collision-caption span {
+    display: none;
+  }
+}
+@container battlefield (max-height:340px) {
+  .field-menu {
+    gap: 5px;
+    padding: 9px;
+  }
+  .field-menu > p {
+    line-height: 1.3;
+  }
+}
+@container battlefield (max-height:260px) {
+  .field-zoom {
+    right: 10px;
+    flex-direction: row;
+    top: auto;
+    bottom: 6px;
+    transform: none;
+    padding: 2px;
+  }
+  .field-zoom .tool {
+    width: auto;
+  }
+  .field-zoom i {
+    width: 1px;
+    height: 15px;
+  }
+  .field-info {
+    top: 45px;
+    font-size: 10px;
+  }
+  .field-info > * {
+    padding: 3px 6px;
+  }
+  .field-menu {
+    gap: 4px;
+    padding: 8px;
+    top: 42px;
+    max-height: calc(100% - 46px);
+  }
+  .xz-coords,
+  .range-reference span {
+    display: none;
+  }
+  .field-menu .range-tip {
+    display: none;
+  }
+}
+@container battlefield (max-height:260px) and (max-width:475px) {
+  .field-zoom .zoom-level,
+  .field-zoom i {
+    display: none;
+  }
+  .meters > small {
+    display: none;
+  }
+}

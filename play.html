@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b101b">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <title>演武场 · BattleKit</title>
+</head>
+<body>
+  <main id="arena">
+    <canvas id="scene" aria-label="技能实战训练场"></canvas>
+    <header>
+      <div class="identity">
+        <button type="button" id="back" title="返回编辑器" aria-label="返回编辑器" hidden>
+          <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <svg class="crest" viewBox="0 0 50 54" aria-hidden="true">
+          <path d="M25 1 48 13v23L25 52 2 36V13Z" fill="#171c27" stroke-width="1"/>
+          <path d="M11 31 32 10l-6 13 13-6-20 25 5-14Z" fill="currentColor" stroke="none"/>
+          <path d="m11 20 10-9M29 42l10-10" stroke-width="2.5"/>
+        </svg>
+        <div class="vitals">
+          <div class="vital-text"><h1>演武场</h1><span id="hp">1000 / 1000</span></div>
+          <div class="health" aria-hidden="true"><i id="health-loss"></i><i id="health"></i></div>
+        </div>
+      </div>
+      <dl class="score">
+        <div><dt>累计伤害</dt><dd id="damage">0</dd></div>
+        <div><dt>命中</dt><dd id="hits">0</dd></div>
+        <div><dt>击倒</dt><dd id="kills">0</dd></div>
+      </dl>
+      <div class="options">
+        <button id="audio" type="button" title="音效" aria-label="音效" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="on" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <button id="motion" type="button" title="震屏与推近" aria-label="震屏与推近" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 8v8M1 10v4m19-6v8m3-6v4"/><path class="off" d="m3 2 18 20"/></svg><span>震屏</span>
+        </button>
+        <button id="boxes" type="button" title="显示判定区域 (B)" aria-label="判定区域" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><circle cx="12" cy="12" r="4"/></svg>
+        </button>
+        <button id="incoming" type="button" aria-label="模拟受击" title="模拟受击 (H)">
+          <svg viewBox="0 0 24 24"><path d="m3 3 12 4 6 6-5 1-2 7-4-6Z"/><path d="m17 5 2-2m1 6 2-1M6 18l-2 3"/></svg><span>受击</span>
+        </button>
+        <button id="reset" type="button" title="重置训练 (R)" aria-label="重置训练">
+          <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg><span>重置</span>
+        </button>
+        <button id="settings" type="button" title="训练设置与操作说明 (Esc)" aria-label="训练设置" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="10.5" cy="18" r="2.3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="enemy-ai" role="group" aria-label="敌方 AI">
+      <span title="按 I 循环切换敌方 AI">敌方 AI</span>
+    </div>
+    <div id="notice" role="status"></div>
+    <div id="streak" hidden><strong></strong>连击</div>
+
+    <div class="controls">
+      <div id="stick" aria-label="移动摇杆">
+        <span>W</span><span>A</span><span>S</span><span>D</span><i></i>
+      </div>
+      <section class="deck" aria-label="技能栏">
+        <div class="skill-line">
+          <em id="origin" hidden>编辑中</em>
+          <h2 id="skill-name"></h2>
+          <span id="prompt"></span>
+          <button type="button" id="layout-open" aria-haspopup="dialog" title="配置技能栏、快捷键和连招" aria-label="技能栏与键位">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.6M10 9h.6M14 9h.6M18 9h.1M6 12h.6M10 12h.6M14 12h.6M18 12h.1M8 15.4h8"/></svg>键位
+          </button>
+        </div>
+        <div id="slots" role="group" aria-label="点图标或按 Tab 选中，按图标标注的键直接施放"></div>
+        <div id="tooltip" role="tooltip" hidden><strong></strong><p></p><small id="slot-help"></small></div>
+      </section>
+      <div id="actions" role="group" aria-label="战斗操作">
+        <button type="button" data-action="counter" aria-label="影遁反击" aria-keyshortcuts="J" title="按 J 影遁反击">
+          <kbd>J</kbd>
+          <svg viewBox="0 0 32 32"><path d="m16 2 12 5v7c0 7-6 13-12 16C10 27 4 21 4 14V7Z" stroke-width="2.2"/><path d="M20 6 9 18h6l-2 8 10-13h-6Z" fill="currentColor" stroke="none"/></svg>
+          <span>反击</span>
+        </button>
+        <button type="button" data-action="dodge" aria-label="闪避" aria-keyshortcuts="K" title="按 K 闪避">
+          <kbd>K</kbd>
+          <svg viewBox="0 0 32 32"><path d="m2 10 13-5 7 11-14 12 7-12Zm12-4 8-3 8 13-17 14 11-14Z" fill="currentColor" stroke="none"/></svg>
+          <span>闪避</span>
+        </button>
+        <button type="button" data-action="attack" aria-label="施放所选技能" title="施放所选技能">
+          <kbd></kbd>
+          <svg viewBox="0 0 40 40"><path d="m11 23 16-17 10-3-3 10-17 16zm3 1L32 8 15 26z" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="m7 19 14 14M4 36l9-9" stroke-width="3"/><path d="M4 13C7 9 15 5 23 4M36 17c-1 6-5 13-10 17" stroke-width="1.5"/></svg>
+          <span>施放</span>
+        </button>
+      </div>
+    </div>
+    <noscript>此训练场需要启用 JavaScript。</noscript>
+  </main>
+
+  <dialog id="setup" aria-labelledby="setup-title">
+    <form>
+      <div class="dialog-head">
+        <h2 id="setup-title">训练设置</h2>
+        <button type="button" id="close" aria-label="关闭设置" autofocus>
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="config">
+        <div class="line"><h3>敌人参数</h3><button type="button" id="recommend">恢复技能推荐值</button></div>
+        <label>敌人数量<input name="targets" type="range" min="1" max="50" step="1"><output></output></label>
+        <label>初始距离<input name="distance" type="range" min="0.5" max="12" step="0.01"><output></output></label>
+        <label>单体生命<input name="targetHp" type="range" min="100" max="10000" step="100"><output></output></label>
+        <label>防御力<input name="defense" type="range" min="0" max="500" step="5"><output></output></label>
+        <p id="mode"></p>
+        <label class="auto-incoming"><input type="checkbox" id="auto-incoming">按技能演示帧模拟来袭</label>
+        <label class="camera-setting"><input type="checkbox" id="motion-setting">震屏与推近（立即生效）</label>
+      </div>
+      <div class="guide">
+        <div class="line"><h3>操作说明</h3><button type="button" id="refresh" aria-label="清缓存并刷新">清缓存并刷新</button></div>
+        <p id="build"></p>
+        <p id="control-help"></p>
+        <p>点「键位」可以拖放技能、改快捷键和设置下一招。~ 在数字 1 左侧，直接按即可。技能栏上可直接拖动换位。按角标上的键施放，出现接招提示时再按下一键。蓄力和续段用同一技能键。</p>
+        <p>点击图标、Tab 或 Shift + Tab 只选择。金框标出所选技能，青框标出当前施放。右下角「施放」可使用当前技能。R 只重置训练，Esc 开关设置。</p>
+        <p>简单原地近攻，中级追击，高级会落雷和闪避。红色区域蓄满时命中，可走开、打断或格挡。影遁反击按下即可格挡半秒。</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="cancel">继续训练</button>
+        <button type="submit">应用并重置</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="loadout" aria-labelledby="loadout-title"></dialog>
+  <script type="module" src="./apps/playground/main.ts"></script>
+</body>
+</html>

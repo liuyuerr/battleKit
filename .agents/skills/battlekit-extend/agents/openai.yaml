@@ -1,0 +1,4 @@
+interface:
+  display_name: "BattleKit 项目扩展"
+  short_description: "接入 BattleKit 战斗规则与项目命令，定制演武场对手和选敌"
+  default_prompt: "请用 $battlekit-extend 在游戏宿主中让精英只免疫击退，保留伤害和牵引。用同一招对照普通、精英两个目标。"

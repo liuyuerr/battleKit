@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="met-bg" cx="0.37" cy="0.7" r="0.75"><stop offset="0" stop-color="#fd7215"/><stop offset="0.25" stop-color="#d73119"/><stop offset="0.5" stop-color="#751224"/><stop offset="0.75" stop-color="#2b0d21"/><stop offset="1" stop-color="#0b0b1e"/></radialGradient>
+<radialGradient id="met-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff7ad"/><stop offset="0.33" stop-color="#ff8d16" stop-opacity=".86"/><stop offset="0.67" stop-color="#fe3715" stop-opacity=".48"/><stop offset="1" stop-color="#ff2414" stop-opacity="0"/></radialGradient>
+<linearGradient id="met-trail" x1="0.79" y1="0.03" x2="0.21" y2="0.81"><stop offset="0" stop-color="#fb401b" stop-opacity="0"/><stop offset="0.25" stop-color="#c32417"/><stop offset="0.5" stop-color="#fb5011"/><stop offset="0.75" stop-color="#ffcd39"/><stop offset="1" stop-color="#fffed0"/></linearGradient>
+<linearGradient id="met-magma" x1="0.91" y1="0.21" x2="0.45" y2="0.8"><stop offset="0" stop-color="#fd1409"/><stop offset="0.33" stop-color="#f17710"/><stop offset="0.67" stop-color="#fffd73"/><stop offset="1" stop-color="#fffece"/></linearGradient>
+<linearGradient id="met-ore" x1="1" y1="0.07" x2="0.02" y2="0.86"><stop offset="0" stop-color="#9b1c19"/><stop offset="0.33" stop-color="#4e1322"/><stop offset="0.67" stop-color="#220e21"/><stop offset="1" stop-color="#120d1b"/></linearGradient>
+<linearGradient id="met-stone" x1="0.9" y1="0.15" x2="0.19" y2="0.91"><stop offset="0" stop-color="#451228"/><stop offset="0.5" stop-color="#871921"/><stop offset="1" stop-color="#bf3011"/></linearGradient>
+</defs>
+<rect width="128" height="128" fill="url(#met-bg)"/>
+<path fill="url(#met-trail)" d="M13 80Q15 47 73 8L60 24L106 -9L94 12L128 -6V58L117 73L122 53Q102 101 52 113Z"/>
+<path fill="url(#met-magma)" d="M13 78L47 23L36 51L92 1L76 24L124 -2L118 14L90 60L120 28L107 61L128 39L111 74L116 57L88 93L104 83L70 115L40 116L12 97Z"/>
+<path fill="#fff793" d="M95 14L46 65L60 34L46 56Z M120 6L85 61L90 46L73 69Z M112 40L96 77L83 86Z M24 59L33 29L39 27Z M92 96L126 76L112 80Z"/>
+<path fill="#e63812" d="M0 38L41 0L27 24L34 19L6 55L12 36Z M75 121L126 83L105 103L121 100L83 128Z"/>
+<path fill="#ff9a18" d="M6 46L36 6L16 35L25 27L5 51Z M89 121L122 96L99 119Z"/>
+<circle cx="46" cy="88" r="56" fill="url(#met-g)"/>
+<path fill="#fff3b1" d="M28 58L44 45L69 47L89 59L85 89L68 111L34 117L13 103L9 73Z"/>
+<path fill="url(#met-magma)" d="M26 57L48 43L65 45L93 58L85 89L65 108L34 114L14 98L10 77Z"/>
+<path fill="url(#met-ore)" d="M26 59L44 48L63 45L89 56L83 72L77 93L58 105L34 109L17 98L15 79Z"/>
+<path fill="url(#met-stone)" d="M45 49L73 46L84 54L64 53L61 67L51 60Z M29 61L37 54L46 57L35 71L25 69Z M76 74L86 66L79 89L73 93Z M21 76L35 86L37 104L30 105L17 92Z M49 67L60 70L58 83L51 88L40 83Z"/>
+<path fill="#ff6711" d="M60 45L48 65L42 72L37 88L30 92L38 87L46 73L54 72L61 77L55 69L55 62L68 45Z M41 52L37 61L15 77L10 75L21 62Z M81 64L67 80L71 91L56 107L61 95L56 90L67 93L63 79Z"/>
+<path fill="#ffffa9" d="M59 52L50 66L41 73L51 69Z M41 56L19 72L18 67Z M71 75L64 79L69 88Z"/>
+<path fill="#541322" d="M49 43L67 22L76 25L71 34L56 43Z M85 48L104 24L97 45Z M93 78L104 54L105 65L98 78Z M14 53L17 38L28 27L25 43Z M93 107L107 92L117 90L110 99Z"/>
+<path fill="#fd5f16" d="M47 43L67 22L77 25L68 27L58 41Z M84 48L104 23L94 42Z M90 80L104 53L96 78Z M14 53L17 38L28 27L19 42Z M93 107L107 92L116 90L105 96Z"/>
+<path fill="#ffab09" d="M2 60L18 74L18 65L20 87L43 107L62 105L49 114L75 120L37 115L13 128L19 109L0 115L12 97L5 92L13 79Z"/>
+<circle cx="23" cy="103" r="36" fill="url(#met-g)"/>
+<path fill="#fff89e" d="M0 82L26 100L44 93L34 106L74 119L31 111L16 124L20 109L5 111L16 103Z"/>
+<g transform="translate(25 104) rotate(-32) scale(1.8)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<path fill="#ffdb4a" d="M19 19l2.6 4 -2.6 4 -2.6 -4zM62 13l1.95 3 -1.95 3 -1.95 -3zM120 49l2.6 4 -2.6 4 -2.6 -4zM92 80l2.6 4 -2.6 4 -2.6 -4zM105 107l2.6 4 -2.6 4 -2.6 -4zM79 110l1.95 3 -1.95 3 -1.95 -3zM37 116l1.3 2 -1.3 2 -1.3 -2zM6 67l1.95 3 -1.95 3 -1.95 -3zM42 37l2.6 4 -2.6 4 -2.6 -4z"/>
+</svg>

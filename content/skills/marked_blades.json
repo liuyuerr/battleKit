@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "marked_blades",
+  "name": "锁敌剑雨",
+  "icon": "marked_blades",
+  "element": "ice",
+  "description": "从 6.6 米内选取最远的三个敌人。第 16 帧读取他们的新位置，各落下一把飞剑。出剑后可移动或接招，目标离开落点就能躲开。",
+  "category": "选敌与弹道",
+  "design": "起手只锁目标身份，F16 遍历仍有效的目标，按当时位置分别生成飞剑。记录身份和记录坐标会产生不同的躲避时机。主动收招留剑，施法仍在进行时受击会销毁在途飞剑。 选中时逐个亮起准星，复核后才引剑下坠。预警保持落点可读，霜剑到地溅冰，实际命中只产生一次纵向回弹。",
+  "duration": 46,
+  "cooldown": 78,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "引剑",
+      "start": 0,
+      "endExclusive": 27,
+      "pose": "cast",
+      "accentAt": 16,
+      "poseHold": 1
+    },
+    "find": {
+      "op": "FindTarget",
+      "label": "锁定后排",
+      "start": 0,
+      "list": "marks",
+      "shape": "circle",
+      "radius": 6.6,
+      "side": "enemy",
+      "sort": "farthest",
+      "maxTargets": 3
+    },
+    "mark": {
+      "op": "PlayCue",
+      "label": "锁敌准星",
+      "on": "find.each",
+      "anchor": "hit",
+      "cue": "reticle",
+      "ticks": 16,
+      "scale": 0.68,
+      "sound": false,
+      "bindCast": true
+    },
+    "empty": {
+      "op": "EmitSignal",
+      "on": "find.empty",
+      "label": "未找到目标",
+      "signal": "out_of_range"
+    },
+    "release": {
+      "op": "TargetOperation",
+      "label": "逐人落剑",
+      "start": 16,
+      "list": "marks"
+    },
+    "warn": {
+      "op": "PlayCue",
+      "label": "落剑预警",
+      "on": "release.each",
+      "anchor": "hit",
+      "cue": "warning",
+      "ticks": 24,
+      "scale": 0.45,
+      "sound": false
+    },
+    "drop": {
+      "op": "SpawnProjectile",
+      "label": "斜落飞剑",
+      "on": "release.each",
+      "anchor": "hit",
+      "endAnchor": "origin",
+      "forward": -1.45,
+      "offsetZ": -0.75,
+      "offsetY": 4.25,
+      "projectile": "ice_rain"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "出剑可取消",
+      "start": 16,
+      "order": 1,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "冰霜冲击",
+      "on": "drop.expire",
+      "anchor": "hit",
+      "cue": "shatter",
+      "ticks": 17,
+      "scale": 0.74,
+      "sound": false
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "飞剑伤害",
+      "on": "drop.hit",
+      "power": 1.2
+    },
+    "lock": {
+      "op": "PlaySound",
+      "label": "锁定确认",
+      "on": "find.each",
+      "soundId": "charge",
+      "gain": 0.46,
+      "minGap": 6
+    },
+    "fall": {
+      "op": "PlaySound",
+      "label": "剑雨破风",
+      "on": "release.each",
+      "soundId": "projectile",
+      "gain": 0.78,
+      "minGap": 6
+    },
+    "cut_mark": {
+      "op": "PlayCue",
+      "label": "剑痕",
+      "on": "cut.applied",
+      "cue": "impact",
+      "ticks": 11,
+      "scale": 0.63,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "rain_view": {
+      "op": "CameraShake",
+      "label": "剑落 · 纵震",
+      "on": "cut.applied",
+      "strength": 0.17,
+      "axis": "vertical",
+      "ticks": 8,
+      "punch": 0.005,
+      "minGap": 10
+    },
+    "steel": {
+      "op": "PlaySound",
+      "label": "落冰",
+      "on": "drop.expire",
+      "soundId": "ice",
+      "gain": 0.75,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 29,
+    "distance": 2.35,
+    "targets": 4
+  }
+}

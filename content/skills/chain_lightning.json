@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "id": "chain_lightning",
+  "name": "奔雷连锁",
+  "icon": "chain_lightning",
+  "element": "lightning",
+  "description": "从最近敌人开始，逐次跳向 5 米内未命中的目标，最多连锁五人。受伤者感电，在随后 6 秒内承受八次雷伤。",
+  "category": "选敌与弹道",
+  "design": "F22 从上一名目标继续搜索，单轮排除已命中的人。首击实际扣血后才挂感电。每 45 帧放电，最后一次在 360 帧，按施法者分别计时，换招不会中止。 举手聚电，手掌放电时压暗背景。保留同帧连锁结算，电弧逐跳亮起，命中端留小火星，一次连锁只给一次重音。",
+  "duration": 72,
+  "cooldown": 92,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "引雷",
+      "start": 0,
+      "endExclusive": 45,
+      "pose": "cast",
+      "accentAt": 22,
+      "poseHold": 3
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "蓄雷",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 22,
+      "scale": 0.58,
+      "bindCast": true
+    },
+    "chain": {
+      "op": "Chain",
+      "label": "五段连锁",
+      "start": 22,
+      "range": 5,
+      "count": 5
+    },
+    "strike": {
+      "op": "HitEvent",
+      "label": "落雷伤害",
+      "on": "chain.hit",
+      "power": 1.25
+    },
+    "bolt": {
+      "op": "PlayCue",
+      "label": "导电标记",
+      "on": "chain.hit",
+      "cue": "reticle",
+      "ticks": 15,
+      "scale": 0.54,
+      "anchor": "hit",
+      "sound": false
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "chain.hit",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.34,
+      "anchor": "hit",
+      "sound": false
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 22,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "electrify": {
+      "op": "AddBuff",
+      "label": "附加感电",
+      "on": "strike.applied",
+      "buff": "shock"
+    },
+    "coil": {
+      "op": "PlayCue",
+      "label": "电荷收拢",
+      "start": 9,
+      "cue": "focus",
+      "ticks": 14,
+      "scale": 0.68,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.39
+    },
+    "surge": {
+      "op": "SceneDim",
+      "label": "放电前压暗",
+      "start": 17,
+      "ticks": 23,
+      "opacity": 0.48,
+      "fadeIn": 5,
+      "fadeOut": 10,
+      "bindCast": true
+    },
+    "discharge": {
+      "op": "PlayCue",
+      "label": "起弧",
+      "start": 22,
+      "cue": "lightning",
+      "ticks": 12,
+      "scale": 0.61,
+      "sound": false,
+      "forward": 0.72
+    },
+    "jolt": {
+      "op": "CameraShake",
+      "label": "导通 · 短震",
+      "on": "strike.applied",
+      "strength": 0.18,
+      "axis": "both",
+      "ticks": 8,
+      "punch": 0.005,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 27,
+    "distance": 3.85,
+    "targets": 5
+  },
+  "buffRefs": [
+    "shock"
+  ]
+}

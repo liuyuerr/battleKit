@@ -1,0 +1,395 @@
+.modal-projectiles:has(.shot-actions) {
+  width: min(1220px, 96vw);
+  height: min(888px, 96dvh);
+}
+.shot-pages,
+.shot-action-list,
+.shot-action-list > div,
+.shot-action-list button,
+.shot-command-title,
+.shot-triggers,
+.shot-triggers button,
+.shot-lane-title,
+.shot-at-launch,
+.action-overview p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shot-pages {
+  margin-left: auto;
+  gap: 4px;
+}
+.shot-pages button,
+.shot-action-list > div button,
+.shot-tests button,
+.shot-triggers button:not(.text-link),
+.action-overview p span {
+  background: #1b222c;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  color: #b5c1d2;
+  height: 33px;
+  white-space: nowrap;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.shot-pages button:is(:hover, [aria-pressed='true']),
+.shot-action-list > div button:is(:hover, [aria-pressed='true']),
+.shot-tests button:is(:hover, [aria-pressed='true']),
+.shot-triggers button:not(.text-link):is(:hover, [aria-pressed='true']) {
+  border-color: #57c9bc96;
+  background: #183832;
+  color: #94f5df;
+}
+.shot-actions {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #161c25;
+  font-size: 13px;
+}
+.shot-actions :is(code, small) {
+  font: 11px var(--code);
+  color: var(--muted);
+}
+.shot-actions h4,
+.action-overview h4 {
+  font-size: 13px;
+  margin: 0;
+}
+.shot-action-list {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--stroke);
+  background: #191e27;
+  gap: 6px;
+}
+.shot-action-list > div {
+  flex: 1;
+  overflow-x: auto;
+  min-width: 0;
+  padding: 2px 0;
+}
+.shot-action-list button {
+  flex-shrink: 0;
+  align-items: center;
+}
+.shot-action-list button b {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shot-action-list button svg,
+.shot-action-list button span {
+  color: var(--amber);
+}
+.shot-action-list button span {
+  font: 11px var(--code);
+}
+.shot-action-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  min-height: 0;
+  flex: 1;
+}
+.shot-action-left {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  min-width: 0;
+}
+.shot-action-side {
+  overflow: auto;
+  min-width: 0;
+  padding: 16px 20px;
+  background: #1e242e;
+  border-left: 1px solid var(--stroke);
+}
+.shot-action-side > .spread,
+.shot-action-side > h4 {
+  padding-bottom: 10px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid var(--stroke);
+}
+.shot-action-side > h4 {
+  margin-top: 20px;
+}
+.shot-action-side .field-row {
+  margin-bottom: 9px;
+  grid-template-columns: 102px minmax(0, 1fr);
+}
+.shot-action-side .note,
+.shot-action-side .catalog-warning {
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.shot-command-title {
+  margin: 6px 0 12px;
+  color: #8ddfcf;
+}
+.shot-simulation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 126px;
+  gap: 18px;
+  padding: 13px 16px 9px;
+}
+.shot-actions .shot-stage canvas {
+  width: 100%;
+  height: clamp(152px, 30dvh, 301px);
+  object-fit: contain;
+}
+.shot-tests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shot-tests h4 {
+  margin: 8px 0;
+  color: #c0cede;
+}
+.shot-tests small {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.shot-lane-title {
+  padding: 10px 16px;
+  border-block: 1px solid var(--stroke);
+  background: #212731;
+}
+.shot-lane-title code {
+  color: var(--amber);
+}
+.shot-lane-title .out-of-range {
+  color: #ffb587;
+}
+.shot-editor-timeline {
+  flex: 1;
+  min-height: 184px;
+  position: relative;
+}
+.shot-triggers {
+  padding: 10px 14px;
+  gap: 7px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--stroke);
+  font-size: 12px;
+}
+.shot-triggers > span {
+  color: var(--muted);
+  margin-right: 6px;
+}
+.shot-triggers button[data-muted='true'] {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.shot-triggers button:not(.text-link) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 29px;
+  height: auto;
+}
+.shot-triggers .text-link {
+  margin-left: auto;
+}
+.shot-commands {
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  left: 7px;
+  width: min(258px, 95%);
+  display: grid;
+  gap: 1px;
+  max-height: calc(100% - 6px);
+  overflow: auto;
+  border-radius: 8px;
+  padding: 5px 8px;
+  background: #212934;
+  border: 1px solid #516076;
+  box-shadow: 0 12px 26px #090c1480;
+}
+.shot-commands > button {
+  display: flex;
+  gap: 8px;
+  min-height: 27px;
+  align-items: center;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.shot-commands > button:hover {
+  background: #354457;
+}
+.shot-commands > button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.shot-commands > button code {
+  margin-left: auto;
+}
+.shot-at-launch {
+  flex-direction: column;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.shot-at-launch small {
+  color: var(--muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.action-overview p {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.action-overview p span {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 9px;
+}
+.catalog-frames.action-overview > .spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+.open-shot-actions {
+  width: 100%;
+  margin: 8px 0;
+}
+@media (max-width: 990px) {
+  .shot-action-body {
+    grid-template-columns: minmax(0, 1fr) 302px;
+  }
+  .shot-action-side {
+    padding: 12px;
+  }
+  .shot-simulation {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .shot-tests {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .shot-tests :is(h4, small) {
+    display: none;
+  }
+  .shot-tests button {
+    padding: 0 8px;
+    height: 27px;
+  }
+  .shot-actions .shot-stage canvas {
+    height: clamp(156px, 25dvh, 240px);
+  }
+}
+@media (max-width: 760px) {
+  .modal-projectiles:has(.shot-actions) .catalog-bar {
+    padding: 6px 10px;
+  }
+  .modal-projectiles:has(.shot-actions) .catalog-bar > span {
+    display: none;
+  }
+  .shot-action-body {
+    display: block;
+    overflow: auto;
+  }
+  .shot-action-left,
+  .shot-action-side {
+    overflow: visible;
+  }
+  .shot-action-side {
+    border-left: none;
+    border-top: 1px solid var(--stroke);
+  }
+  .shot-action-list {
+    padding: 5px 8px;
+  }
+  .shot-action-list button.secondary {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .shot-editor-timeline {
+    flex: none;
+    height: 195px;
+  }
+  .shot-lane-title {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+  .shot-triggers {
+    padding: 6px 10px;
+  }
+  .shot-lane-title strong {
+    overflow-wrap: anywhere;
+  }
+  .shot-actions .shot-stage canvas {
+    height: auto;
+    max-height: 216px;
+  }
+}
+
+.shot-runs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-height: 104px;
+  overflow: auto;
+}
+.shot-runs button {
+  background: #181f29;
+  border: 1px solid var(--stroke);
+  font-size: 11px;
+  color: #acb9c9;
+  border-radius: 5px;
+  padding: 4px 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.shot-runs button code {
+  color: var(--muted);
+}
+.shot-runs button:is(:hover, [aria-pressed='true']) {
+  color: #88efd8;
+  border-color: #61cfbc88;
+  background: #16352f;
+}
+.shot-action-list > div button[aria-pressed='true'] {
+  scroll-margin: 3px;
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .shot-actions .shot-stage canvas {
+    height: clamp(136px, 23dvh, 178px);
+  }
+  .shot-simulation {
+    padding: 7px 14px 3px;
+  }
+  .shot-lane-title {
+    padding: 7px 13px;
+  }
+  .shot-action-list {
+    padding: 5px 12px;
+  }
+  .shot-editor-timeline {
+    min-height: 147px;
+  }
+  .shot-triggers {
+    padding: 7px 13px;
+  }
+  .shot-tests {
+    gap: 6px;
+  }
+  .shot-tests h4 {
+    margin: 3px 0;
+  }
+}

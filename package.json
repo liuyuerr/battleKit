@@ -1,0 +1,52 @@
+{
+  "name": "battlekit",
+  "version": "0.14.1",
+  "description": "可独立运行的网页动作技能工作台",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run check && vite build && tsc -p tsconfig.runtime.json && node scripts/build-runtime.mjs",
+    "build:pages": "npm run build && node scripts/pages.mjs",
+    "art": "tsx scripts/pack-art.ts",
+    "gallery": "node scripts/render-gallery.mjs",
+    "stress": "tsx scripts/stress.ts",
+    "bench:rules": "node scripts/rules-bench.mjs",
+    "stress:browser": "node scripts/browser-bench.mjs",
+    "startup": "node scripts/startup.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "battle": "tsx packages/ai-tools/cli.ts",
+    "test:browser": "node scripts/browser-test.mjs && node scripts/timeline-browser.mjs && node scripts/feedback-browser.mjs && node scripts/extensions-browser.mjs && node scripts/flight-browser.mjs && node scripts/camera-browser.mjs && node scripts/controls-browser.mjs && node scripts/health-browser.mjs && node scripts/loadout-browser.mjs && node scripts/targets-browser.mjs && node scripts/design-browser.mjs && node scripts/library-browser.mjs && node scripts/projectile-browser.mjs && node scripts/registry-browser.mjs && node scripts/workshop-browser.mjs && node scripts/actions-browser.mjs && node scripts/status-samples-browser.mjs && node scripts/enemies-browser.mjs",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css}\" \"packages/**/*.ts\" \"scripts/*.{ts,mjs}\" \"tests/*.ts\" \"examples/*.mjs\" content/index.ts vite.config.ts",
+    "verify": "npm test && npm run -s battle -- validate all && npm run -s battle -- verify && npm run build && npm run test:browser",
+    "measure": "npm run gallery && npm run stress && npm run stress:browser && npm run startup",
+    "test:release": "node scripts/release-test.mjs",
+    "release": "npm run verify && npm run measure && node scripts/release.mjs && node scripts/pages.mjs && npm run test:release"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "lucide-react": "^1.0.0",
+    "react": "~19.2.0",
+    "react-dom": "~19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "esbuild": "^0.27.0",
+    "fflate": "^0.8.4",
+    "playwright": "^1.59.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.34.5",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
+  }
+}

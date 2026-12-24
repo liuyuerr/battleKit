@@ -1,0 +1,62 @@
+[
+  {
+    "op": "test",
+    "path": "/id",
+    "value": "ember_dash"
+  },
+  {
+    "op": "test",
+    "path": "/buffs/burn",
+    "value": {
+      "name": "灼烧",
+      "kind": "mark",
+      "duration": 60,
+      "interval": 15,
+      "maxStacks": 3,
+      "refresh": "refresh"
+    }
+  },
+  {
+    "op": "test",
+    "path": "/steps/dot",
+    "value": {
+      "op": "Damage",
+      "label": "灼烧伤害",
+      "on": "buff.burn.tick",
+      "power": 0.18
+    }
+  },
+  {
+    "op": "test",
+    "path": "/steps/spark",
+    "value": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "buff.burn.tick",
+      "cue": "spark",
+      "ticks": 13,
+      "scale": 0.4,
+      "anchor": "hit",
+      "sound": false
+    }
+  },
+  {
+    "op": "remove",
+    "path": "/steps/dot"
+  },
+  {
+    "op": "remove",
+    "path": "/steps/spark"
+  },
+  {
+    "op": "remove",
+    "path": "/buffs/burn"
+  },
+  {
+    "op": "add",
+    "path": "/buffRefs",
+    "value": [
+      "burn"
+    ]
+  }
+]

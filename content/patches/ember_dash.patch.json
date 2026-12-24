@@ -1,0 +1,27 @@
+[
+  {
+    "op": "test",
+    "path": "/id",
+    "value": "ember_dash"
+  },
+  {
+    "op": "test",
+    "path": "/steps/strike/power",
+    "value": 1.86
+  },
+  {
+    "op": "test",
+    "path": "/steps/cut/radius",
+    "value": 2.68
+  },
+  {
+    "op": "replace",
+    "path": "/steps/strike/power",
+    "value": 2.1
+  },
+  {
+    "op": "replace",
+    "path": "/steps/cut/radius",
+    "value": 4.1
+  }
+]

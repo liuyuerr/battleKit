@@ -1,0 +1,11 @@
+{
+  "name": "易伤",
+  "kind": "vulnerable",
+  "scope": "target",
+  "element": "physical",
+  "tag": "debuff",
+  "duration": 180,
+  "maxStacks": 3,
+  "refresh": "refresh",
+  "value": 0.1
+}

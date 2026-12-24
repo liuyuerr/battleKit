@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="whi-bg" cx="0.46" cy="0.52" r="0.63"><stop offset="0" stop-color="#19c68c"/><stop offset="0.25" stop-color="#0d7664"/><stop offset="0.5" stop-color="#0f4a55"/><stop offset="0.75" stop-color="#0c1b32"/><stop offset="1" stop-color="#09091b"/></radialGradient>
+<radialGradient id="whi-g" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c0ffba"/><stop offset="0.33" stop-color="#36ffe0" stop-opacity=".8"/><stop offset="0.67" stop-color="#05ef92" stop-opacity=".5"/><stop offset="1" stop-color="#049e96" stop-opacity="0"/></radialGradient>
+<linearGradient id="whi-wind" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ccff90"/><stop offset="0.33" stop-color="#4fffc7"/><stop offset="0.67" stop-color="#1dafae"/><stop offset="1" stop-color="#0b5b82"/></linearGradient>
+<linearGradient id="whi-rim" x1="0" y1="0" x2="1" y2="0.05"><stop offset="0" stop-color="#01e997"/><stop offset="0.25" stop-color="#adff8a"/><stop offset="0.5" stop-color="#ffffd1"/><stop offset="0.75" stop-color="#83ffc0"/><stop offset="1" stop-color="#16d3be"/></linearGradient>
+<linearGradient id="whi-body" x1="0" y1="0" x2="0.24" y2="1"><stop offset="0" stop-color="#073750"/><stop offset="0.2" stop-color="#0fe6a4"/><stop offset="0.4" stop-color="#144f6b"/><stop offset="0.6" stop-color="#1aeeb7"/><stop offset="0.8" stop-color="#0c7970"/><stop offset="1" stop-color="#164254"/></linearGradient>
+</defs>
+<rect width="128" height="128" fill="url(#whi-bg)"/>
+<path fill="#046762" d="M48 129L9 100L0 70L22 99L10 61L40 97L37 74L83 98L118 72L130 36L119 119L100 116L84 132Z"/>
+<path fill="#0cb988" d="M31 112L0 86L19 115Z M84 120L131 65L105 107Z M4 49L12 22L26 18Z M80 94L115 54L111 76Z"/>
+<circle cx="60" cy="79" r="61" fill="url(#whi-g)"/>
+<path fill="url(#whi-body)" d="M20 35Q39 102 72 115Q65 62 111 32Q65 44 20 35Z"/>
+<path fill="#0a3c4c" d="M19 37Q55 52 104 33Q69 53 53 75Q50 102 75 118Q67 86 105 71L75 74L104 52Q47 75 19 37Z"/>
+<path fill="url(#whi-wind)" d="M15 28C4 15 93 0 113 19C108 10 33 13 28 33Z"/>
+<path fill="#92ffd5" d="M18 20Q45 3 101 12Q42 9 18 20Z M26 28Q68 11 91 23Q68 18 39 33Z"/>
+<path fill="url(#whi-wind)" d="M18 12C-42 83 156 47 111 13L91 9L102 14C120 22 77 38 54 38L73 35C32 38 -3 41 18 12Z"/>
+<path fill="url(#whi-rim)" d="M19 7C-20 77 145 25 105 15L91 9L109 12C154 27 78 51 43 50L59 46C24 52 -18 48 19 7Z"/>
+<path fill="#feffea" d="M21 11C-2 57 81 39 111 27Q84 41 39 43Q0 47 21 11Z M88 7L111 13L122 21Z"/>
+<path fill="url(#whi-wind)" d="M30 50C-34 95 136 65 98 34Q129 39 112 55L119 51C103 80 13 91 8 76Q6 62 30 50Z"/>
+<path fill="url(#whi-rim)" d="M30 50C-25 88 131 58 104 34C121 42 108 57 91 61L115 56C61 79 0 76 11 65Z"/>
+<path fill="#ffffe7" d="M1 65Q35 85 105 54Q47 87 1 65Z"/>
+<path fill="url(#whi-wind)" d="M41 74C-7 112 119 85 97 67Q118 76 94 83L109 84Q61 106 24 96Q16 87 41 74Z"/>
+<path fill="url(#whi-rim)" d="M0 88Q29 112 113 71Q60 109 0 88Z"/>
+<path fill="url(#whi-wind)" d="M49 97C24 118 83 106 97 96Q83 111 56 113L81 123Q22 114 49 97Z"/>
+<path fill="#bbffba" d="M38 115Q80 118 99 97Q82 122 38 115Z"/>
+<circle cx="31" cy="48" r="24" opacity="0.7" fill="url(#whi-g)"/>
+<circle cx="98" cy="59" r="26" opacity="0.8" fill="url(#whi-g)"/>
+<circle cx="58" cy="89" r="22" opacity="0.7" fill="url(#whi-g)"/>
+<g transform="translate(26 44) rotate(-30) scale(1.2)"><path fill="#edffe7" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<g transform="translate(99 57) rotate(10) scale(1.5)"><path fill="#fff" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<g transform="translate(61 91) rotate(30) scale(1)"><path fill="#f4ffe1" d="M-1 -1L0 -10L1 -1L7 0L1 1L0 10L-1 1L-7 0Z"/></g>
+<path fill="#a4fb93" d="M110 120L115 96L122 92L121 102Z M9 116L13 111L26 116L23 122Z M28 4L44 2L36 6Z M103 39L112 28L124 28L117 34Z M24 80L16 77L5 81L15 84Z"/>
+<path fill="#caffbc" d="M8 27l1.95 3 -1.95 3 -1.95 -3zM51 23l1.95 3 -1.95 3 -1.95 -3zM9 100l2.6 4 -2.6 4 -2.6 -4zM34 107l1.3 2 -1.3 2 -1.3 -2zM82 88l1.95 3 -1.95 3 -1.95 -3zM113 62l1.95 3 -1.95 3 -1.95 -3zM96 112l2.6 4 -2.6 4 -2.6 -4zM88 3l2.6 4 -2.6 4 -2.6 -4z"/>
+</svg>

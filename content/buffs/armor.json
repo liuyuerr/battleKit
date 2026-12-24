@@ -1,0 +1,10 @@
+{
+  "name": "霸体",
+  "kind": "armor",
+  "scope": "target",
+  "element": "physical",
+  "tag": "buff",
+  "duration": 90,
+  "maxStacks": 1,
+  "refresh": "refresh"
+}

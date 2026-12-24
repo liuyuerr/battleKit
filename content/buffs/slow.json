@@ -1,0 +1,11 @@
+{
+  "name": "减速",
+  "kind": "stats",
+  "scope": "target",
+  "element": "ice",
+  "tag": "control",
+  "duration": 72,
+  "maxStacks": 1,
+  "refresh": "refresh",
+  "moveRate": -0.4
+}

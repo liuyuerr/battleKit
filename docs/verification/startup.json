@@ -1,0 +1,211 @@
+{
+  "service": "local Vite preview or file://, empty browser cache",
+  "browser": "159.0.8154.59",
+  "samples": [
+    {
+      "offline": false,
+      "n": 1,
+      "interactive": 95.8,
+      "sceneReady": 166.4,
+      "fcp": 724,
+      "observed": 1655,
+      "requests": 7,
+      "responseBytes": 298464,
+      "slowIntervals": [
+        [
+          161,
+          70
+        ],
+        [
+          711,
+          540
+        ],
+        [
+          981,
+          70
+        ],
+        [
+          1091,
+          110
+        ],
+        [
+          1142,
+          50
+        ],
+        [
+          1412,
+          70
+        ]
+      ],
+      "longTasks": [
+        [
+          37,
+          73
+        ]
+      ]
+    },
+    {
+      "offline": false,
+      "n": 2,
+      "interactive": 68.2,
+      "sceneReady": 109.8,
+      "fcp": 124,
+      "observed": 1166,
+      "requests": 7,
+      "responseBytes": 298464,
+      "slowIntervals": [
+        [
+          103,
+          80
+        ]
+      ],
+      "longTasks": [
+        [
+          22,
+          56
+        ]
+      ]
+    },
+    {
+      "offline": false,
+      "n": 3,
+      "interactive": 70.4,
+      "sceneReady": 112.1,
+      "fcp": 132,
+      "observed": 1173,
+      "requests": 7,
+      "responseBytes": 298464,
+      "slowIntervals": [
+        [
+          100,
+          70
+        ]
+      ],
+      "longTasks": [
+        [
+          25,
+          55
+        ]
+      ]
+    },
+    {
+      "offline": false,
+      "n": 4,
+      "interactive": 69.9,
+      "sceneReady": 111.8,
+      "fcp": 48,
+      "observed": 1161,
+      "requests": 7,
+      "responseBytes": 298464,
+      "slowIntervals": [
+        [
+          108,
+          70
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "offline": false,
+      "n": 5,
+      "interactive": 69.9,
+      "sceneReady": 112.2,
+      "fcp": 44,
+      "observed": 1164,
+      "requests": 7,
+      "responseBytes": 298464,
+      "slowIntervals": [
+        [
+          101,
+          60
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "offline": true,
+      "n": 1,
+      "interactive": 70.9,
+      "sceneReady": 113.2,
+      "fcp": 116,
+      "observed": 1156,
+      "requests": 0,
+      "responseBytes": 0,
+      "slowIntervals": [],
+      "longTasks": [
+        [
+          16,
+          63
+        ]
+      ]
+    },
+    {
+      "offline": true,
+      "n": 2,
+      "interactive": 69.3,
+      "sceneReady": 109.1,
+      "fcp": 116,
+      "observed": 1157,
+      "requests": 0,
+      "responseBytes": 0,
+      "slowIntervals": [],
+      "longTasks": [
+        [
+          11,
+          66
+        ]
+      ]
+    },
+    {
+      "offline": true,
+      "n": 3,
+      "interactive": 65.3,
+      "sceneReady": 107.7,
+      "fcp": 108,
+      "observed": 1150,
+      "requests": 0,
+      "responseBytes": 0,
+      "slowIntervals": [],
+      "longTasks": [
+        [
+          11,
+          63
+        ]
+      ]
+    },
+    {
+      "offline": true,
+      "n": 4,
+      "interactive": 68.9,
+      "sceneReady": 112,
+      "fcp": 124,
+      "observed": 1157,
+      "requests": 0,
+      "responseBytes": 0,
+      "slowIntervals": [],
+      "longTasks": [
+        [
+          12,
+          65
+        ]
+      ]
+    },
+    {
+      "offline": true,
+      "n": 5,
+      "interactive": 86.9,
+      "sceneReady": 129.3,
+      "fcp": 136,
+      "observed": 1166,
+      "requests": 0,
+      "responseBytes": 0,
+      "slowIntervals": [],
+      "longTasks": [
+        [
+          12,
+          84
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "id": "triple_slash_thrust",
+  "name": "破空三连 · 二式 · 突刺",
+  "icon": "triple_slash",
+  "element": "physical",
+  "description": "从「破空三连」提取二式 · 突刺，可单独施放。",
+  "category": "我的技能",
+  "design": "原动作 F24～50。独立技能从 F0 开始，可自定义前摇和收招。",
+  "duration": 27,
+  "cooldown": 50,
+  "steps": {
+    "thrust": {
+      "op": "BeginStage",
+      "label": "二式 · 突刺",
+      "start": 0
+    },
+    "second": {
+      "op": "Pose",
+      "label": "二式·突刺",
+      "start": 0,
+      "endExclusive": 22,
+      "pose": "thrust",
+      "accentAt": 8,
+      "poseHold": 1
+    },
+    "step_mid": {
+      "op": "Move",
+      "label": "突刺进步",
+      "start": 2,
+      "endExclusive": 9,
+      "distance": 0.32
+    },
+    "b": {
+      "op": "HitWindow",
+      "label": "第二斩",
+      "start": 8,
+      "endExclusive": 15,
+      "shape": "box",
+      "forward": 1.65,
+      "width": 3.35,
+      "depth": 1.8
+    },
+    "blade_b": {
+      "op": "PlayCue",
+      "label": "突刺剑气",
+      "start": 6,
+      "cue": "pierce",
+      "ticks": 14,
+      "scale": 1.02,
+      "sound": false
+    },
+    "cancel_two": {
+      "op": "AddCancelPoint",
+      "label": "突刺可换招",
+      "start": 14,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_two_walk": {
+      "op": "AddCancelPoint",
+      "start": 18,
+      "label": "突刺可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10
+    },
+    "thrust_sound": {
+      "op": "PlaySound",
+      "label": "刺出破风",
+      "start": 7,
+      "soundId": "dash",
+      "gain": 0.75,
+      "minGap": 6
+    },
+    "two": {
+      "op": "HitEvent",
+      "label": "第二段",
+      "on": "b.hit",
+      "power": 0.94
+    },
+    "b_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "b.hit",
+      "cue": "impact",
+      "ticks": 11,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "pierce_view": {
+      "op": "CameraShake",
+      "label": "突刺 · 短推",
+      "on": "two.applied",
+      "strength": 0.1,
+      "axis": "horizontal",
+      "ticks": 6,
+      "punch": 0,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 8,
+    "distance": 3,
+    "targets": 3
+  },
+  "actionType": "basic"
+}

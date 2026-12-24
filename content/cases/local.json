@@ -1,0 +1,1598 @@
+[
+  {
+    "id": "ember_default",
+    "skill": "ember_dash",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 240,
+      "warnings": 0,
+      "firstHp": 760
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "strike",
+        "t": 17,
+        "target": 100,
+        "amount": 186
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 32,
+        "target": 100,
+        "amount": 18
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 47,
+        "target": 100,
+        "amount": 18
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 62,
+        "target": 100,
+        "amount": 18
+      }
+    ]
+  },
+  {
+    "id": "ember_miss",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "distance": 8.1
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ember_defense",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "defense": 100
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 120,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ember_interrupt_before_hit",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "interruptAt": 17
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ember_interrupt_after_hit",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "interruptAt": 18
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 240,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ember_lethal",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "targetHp": 83
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 83,
+      "warnings": 0,
+      "kills": 1,
+      "firstHp": 0
+    }
+  },
+  {
+    "id": "ember_facing_left",
+    "skill": "ember_dash",
+    "frames": 241,
+    "options": {
+      "face": -1
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "triple_full",
+    "skill": "triple_slash",
+    "frames": 241,
+    "expect": {
+      "hits": 5,
+      "damage": 590,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "one",
+        "t": 8,
+        "target": 100,
+        "amount": 72
+      },
+      {
+        "kind": "damage",
+        "step": "two",
+        "t": 32,
+        "target": 100,
+        "amount": 94
+      },
+      {
+        "kind": "damage",
+        "step": "three",
+        "t": 62,
+        "target": 100,
+        "amount": 165
+      }
+    ]
+  },
+  {
+    "id": "triple_no_input",
+    "skill": "triple_slash",
+    "frames": 241,
+    "options": {
+      "autoInput": false
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 72,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "triple_early_input",
+    "skill": "triple_slash",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "8": [
+          "attack"
+        ],
+        "33": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 5,
+      "damage": 590,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "triple_too_early",
+    "skill": "triple_slash",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "7": [
+          "attack"
+        ],
+        "33": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 72,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "heavy_charged",
+    "skill": "heavy_strike",
+    "frames": 192,
+    "expect": {
+      "hits": 3,
+      "damage": 1083,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "massive",
+        "t": 46,
+        "amount": 304
+      },
+      {
+        "kind": "add",
+        "buff": "bleed",
+        "t": 46
+      },
+      {
+        "kind": "damage",
+        "buff": "bleed",
+        "t": 76,
+        "amount": 19
+      },
+      {
+        "kind": "damage",
+        "buff": "bleed",
+        "t": 106,
+        "amount": 19
+      },
+      {
+        "kind": "damage",
+        "buff": "bleed",
+        "t": 136,
+        "amount": 19
+      }
+    ]
+  },
+  {
+    "id": "heavy_missed",
+    "skill": "heavy_strike",
+    "frames": 192,
+    "options": {
+      "autoInput": false
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 130,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "blade_fan_pierce",
+    "skill": "blade_fan",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 272,
+      "warnings": 0,
+      "projectiles": 7,
+      "remainingProjectiles": 0
+    }
+  },
+  {
+    "id": "fireball_blast",
+    "skill": "fireball",
+    "frames": 241,
+    "options": {
+      "distance": 5
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 422,
+      "warnings": 0,
+      "projectiles": 1,
+      "firstHp": 789
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "sear",
+        "t": 44,
+        "target": 100,
+        "amount": 157
+      },
+      {
+        "kind": "damage",
+        "step": "sear",
+        "t": 44,
+        "target": 101,
+        "amount": 157
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 59,
+        "target": 100,
+        "amount": 18
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 89,
+        "target": 101,
+        "amount": 18
+      }
+    ]
+  },
+  {
+    "id": "fireball_independent",
+    "skill": "fireball",
+    "frames": 241,
+    "options": {
+      "interruptAt": 21
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 422,
+      "warnings": 0,
+      "projectiles": 1
+    }
+  },
+  {
+    "id": "fireball_initial",
+    "skill": "fireball",
+    "frames": 39,
+    "expect": {
+      "hits": 3,
+      "damage": 314,
+      "warnings": 0,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "sear",
+        "t": 38,
+        "target": 100,
+        "amount": 157
+      },
+      {
+        "kind": "damage",
+        "step": "sear",
+        "t": 38,
+        "target": 101,
+        "amount": 157
+      }
+    ]
+  },
+  {
+    "id": "detonate_no_burn",
+    "skill": "detonate",
+    "frames": 96,
+    "expect": {
+      "hits": 1,
+      "damage": 100,
+      "firstHp": 900,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "strike",
+        "t": 8,
+        "target": 100,
+        "amount": 100
+      }
+    ]
+  },
+  {
+    "id": "detonate_miss",
+    "skill": "detonate",
+    "frames": 96,
+    "options": {
+      "distance": 6
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "firstHp": 1000,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "chain_distinct",
+    "skill": "chain_lightning",
+    "frames": 390,
+    "expect": {
+      "hits": 5,
+      "damage": 945,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "strike",
+        "t": 22,
+        "amount": 125
+      },
+      {
+        "kind": "damage",
+        "buff": "shock",
+        "element": "lightning",
+        "t": 67,
+        "amount": 8
+      },
+      {
+        "kind": "damage",
+        "buff": "shock",
+        "element": "lightning",
+        "t": 382,
+        "amount": 8
+      }
+    ]
+  },
+  {
+    "id": "chain_out_of_range",
+    "skill": "chain_lightning",
+    "frames": 241,
+    "options": {
+      "distance": 8.5
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "whirlwind_rehit",
+    "skill": "whirlwind",
+    "frames": 241,
+    "expect": {
+      "hits": 13,
+      "damage": 546,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "orbit_interval",
+    "skill": "orbit_blades",
+    "frames": 241,
+    "expect": {
+      "hits": 6,
+      "damage": 258,
+      "warnings": 0,
+      "projectiles": 4
+    }
+  },
+  {
+    "id": "orbit_cancel",
+    "skill": "orbit_blades",
+    "frames": 241,
+    "options": {
+      "interruptAt": 15
+    },
+    "expect": {
+      "hits": 6,
+      "damage": 258,
+      "warnings": 0,
+      "projectiles": 4,
+      "remainingProjectiles": 0
+    }
+  },
+  {
+    "id": "freeze_expire",
+    "skill": "frost_nova",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 456,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "chill",
+        "t": 23,
+        "target": 100,
+        "amount": 97
+      },
+      {
+        "kind": "damage",
+        "step": "break",
+        "t": 77,
+        "target": 100,
+        "amount": 55
+      }
+    ]
+  },
+  {
+    "id": "ignite_full",
+    "skill": "ignition",
+    "frames": 241,
+    "expect": {
+      "hits": 6,
+      "damage": 510,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "tick",
+        "t": 26,
+        "target": 100,
+        "amount": 12
+      },
+      {
+        "kind": "damage",
+        "step": "tick",
+        "t": 36,
+        "target": 100,
+        "amount": 24
+      },
+      {
+        "kind": "damage",
+        "step": "explode",
+        "t": 52,
+        "target": 100,
+        "amount": 195
+      }
+    ]
+  },
+  {
+    "id": "ignite_two_stacks",
+    "skill": "ignition",
+    "frames": 114,
+    "options": {
+      "targets": 1,
+      "interruptAt": 35
+    },
+    "expect": {
+      "hits": 2,
+      "damage": 108,
+      "firstHp": 892,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "add",
+        "buff": "ember",
+        "t": 34,
+        "stacks": 2
+      },
+      {
+        "kind": "damage",
+        "step": "tick",
+        "t": 66,
+        "amount": 24
+      },
+      {
+        "kind": "expire",
+        "buff": "ember",
+        "t": 73,
+        "stacks": 0
+      }
+    ]
+  },
+  {
+    "id": "counter_blocked",
+    "skill": "counter",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 248,
+      "warnings": 0,
+      "blocked": 1,
+      "heroHp": 1000
+    }
+  },
+  {
+    "id": "counter_failed",
+    "skill": "counter",
+    "frames": 241,
+    "options": {
+      "incomingAt": 35
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0,
+      "blocked": 0,
+      "heroHp": 915
+    }
+  },
+  {
+    "id": "meteor_rain_group",
+    "skill": "meteor_rain",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 684,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "point",
+        "step": "aim",
+        "t": 0,
+        "target": 100,
+        "amount": 0
+      },
+      {
+        "kind": "spawn",
+        "step": "rock",
+        "t": 19,
+        "target": 1,
+        "amount": 1
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "rock",
+        "t": 58,
+        "target": 1,
+        "amount": 1
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 58,
+        "target": 100,
+        "amount": 228
+      }
+    ]
+  },
+  {
+    "id": "meteor_rain_distance",
+    "skill": "meteor_rain",
+    "frames": 241,
+    "options": {
+      "targets": 1,
+      "distance": 6
+    },
+    "expect": {
+      "hits": 2,
+      "damage": 228,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "point",
+        "step": "aim",
+        "t": 0,
+        "target": 100,
+        "amount": 0
+      },
+      {
+        "kind": "spawn",
+        "step": "rock",
+        "t": 19,
+        "target": 1,
+        "amount": 1
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "rock",
+        "t": 58,
+        "target": 1,
+        "amount": 1
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 58,
+        "target": 100,
+        "amount": 228
+      }
+    ]
+  },
+  {
+    "id": "marked_blades_farthest",
+    "skill": "marked_blades",
+    "frames": 120,
+    "options": {
+      "targets": 4,
+      "distance": 2.35
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 360,
+      "firstHp": 1000,
+      "projectiles": 3,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "targets",
+        "step": "find",
+        "t": 0,
+        "targets": [
+          103,
+          102,
+          101
+        ]
+      },
+      {
+        "kind": "targets",
+        "step": "release",
+        "t": 16,
+        "targets": [
+          103,
+          102,
+          101
+        ]
+      },
+      {
+        "kind": "damage",
+        "step": "cut",
+        "t": 39,
+        "target": 103,
+        "amount": 120
+      },
+      {
+        "kind": "damage",
+        "step": "cut",
+        "t": 39,
+        "target": 102,
+        "amount": 120
+      },
+      {
+        "kind": "damage",
+        "step": "cut",
+        "t": 39,
+        "target": 101,
+        "amount": 120
+      }
+    ]
+  },
+  {
+    "id": "marked_blades_miss",
+    "skill": "marked_blades",
+    "frames": 120,
+    "options": {
+      "targets": 4,
+      "distance": 9
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "projectiles": 0,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "targets",
+        "step": "find",
+        "t": 0,
+        "targets": []
+      },
+      {
+        "kind": "signal",
+        "step": "empty",
+        "t": 0,
+        "note": "out_of_range"
+      },
+      {
+        "kind": "targets",
+        "step": "release",
+        "t": 16,
+        "targets": []
+      }
+    ]
+  },
+  {
+    "id": "triple_two",
+    "skill": "triple_slash",
+    "frames": 190,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "16": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 260,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "triple_stop_second",
+    "skill": "triple_slash",
+    "frames": 190,
+    "options": {
+      "incomingAt": 28
+    },
+    "expect": {
+      "damage": 72,
+      "hits": 1,
+      "heroHp": 915,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "interrupt",
+        "reason": "hit",
+        "t": 28
+      }
+    ]
+  },
+  {
+    "id": "triple_stop_third",
+    "skill": "triple_slash",
+    "frames": 190,
+    "options": {
+      "incomingAt": 55
+    },
+    "expect": {
+      "damage": 260,
+      "hits": 3,
+      "heroHp": 915,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "interrupt",
+        "reason": "hit",
+        "t": 55
+      }
+    ]
+  },
+  {
+    "id": "charge_break",
+    "skill": "heavy_strike",
+    "frames": 190,
+    "options": {
+      "incomingAt": 12
+    },
+    "expect": {
+      "damage": 0,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "charge_armor",
+    "skill": "heavy_strike",
+    "frames": 192,
+    "options": {
+      "incomingAt": 40
+    },
+    "expect": {
+      "damage": 1083,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "charge_force",
+    "skill": "heavy_strike",
+    "frames": 190,
+    "options": {
+      "interruptAt": 40
+    },
+    "expect": {
+      "damage": 0,
+      "heroHp": 1000,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "storm_cancel_before",
+    "skill": "lightning_storm",
+    "frames": 190,
+    "options": {
+      "incomingAt": 14
+    },
+    "expect": {
+      "projectiles": 0,
+      "hits": 0,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "storm_after",
+    "skill": "lightning_storm",
+    "frames": 190,
+    "options": {
+      "incomingAt": 16
+    },
+    "expect": {
+      "projectiles": 1,
+      "damage": 552,
+      "hits": 12,
+      "remainingProjectiles": 0,
+      "heroHp": 915,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "interrupt",
+        "reason": "hit",
+        "t": 16
+      },
+      {
+        "kind": "damage",
+        "step": "strike",
+        "t": 32,
+        "amount": 46
+      },
+      {
+        "kind": "damage",
+        "step": "strike",
+        "t": 122,
+        "amount": 46
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "cloud",
+        "t": 122
+      }
+    ]
+  },
+  {
+    "id": "storm_no_contact",
+    "skill": "lightning_storm",
+    "frames": 190,
+    "options": {
+      "distance": 11,
+      "targets": 1
+    },
+    "expect": {
+      "projectiles": 1,
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ward_heals",
+    "skill": "sanctuary",
+    "frames": 190,
+    "expect": {
+      "projectiles": 1,
+      "damage": 0,
+      "healed": 25,
+      "heroHp": 1000,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "shield",
+        "t": 16,
+        "amount": 60
+      },
+      {
+        "kind": "damage",
+        "t": 16,
+        "amount": 25
+      },
+      {
+        "kind": "interrupt",
+        "t": 16,
+        "reason": "hit"
+      },
+      {
+        "kind": "heal",
+        "t": 33,
+        "amount": 18
+      },
+      {
+        "kind": "heal",
+        "t": 57,
+        "amount": 7
+      }
+    ]
+  },
+  {
+    "id": "shield_startup_interrupted",
+    "skill": "sanctuary",
+    "frames": 190,
+    "options": {
+      "incomingAt": 7
+    },
+    "expect": {
+      "projectiles": 0,
+      "healed": 0,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "rock_before",
+    "skill": "meteor_rain",
+    "frames": 190,
+    "options": {
+      "incomingAt": 18
+    },
+    "expect": {
+      "projectiles": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "rock_after",
+    "skill": "meteor_rain",
+    "frames": 190,
+    "options": {
+      "incomingAt": 20
+    },
+    "expect": {
+      "projectiles": 1,
+      "damage": 684,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "guard_hit",
+    "skill": "orbit_blades",
+    "frames": 190,
+    "options": {
+      "incomingAt": 16
+    },
+    "expect": {
+      "projectiles": 4,
+      "damage": 258,
+      "remainingProjectiles": 0,
+      "warnings": 0,
+      "hits": 6
+    }
+  },
+  {
+    "id": "guard_without_attack",
+    "skill": "counter",
+    "frames": 90,
+    "options": {
+      "incomingAt": -1
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "blocked": 0,
+      "heroHp": 1000,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "guard_at_open",
+    "skill": "counter",
+    "frames": 90,
+    "options": {
+      "incomingAt": 0
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 248,
+      "blocked": 1,
+      "heroHp": 1000,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "guard_at_last_frame",
+    "skill": "counter",
+    "frames": 90,
+    "options": {
+      "incomingAt": 29
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 248,
+      "blocked": 1,
+      "heroHp": 1000,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "guard_after_close",
+    "skill": "counter",
+    "frames": 90,
+    "options": {
+      "incomingAt": 30
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "blocked": 0,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "light_armor",
+    "skill": "heavy_strike",
+    "frames": 192,
+    "options": {
+      "incomingAt": 36,
+      "autoInput": false
+    },
+    "expect": {
+      "damage": 130,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "orbit_break_before",
+    "skill": "orbit_blades",
+    "frames": 170,
+    "options": {
+      "incomingAt": 13
+    },
+    "expect": {
+      "damage": 0,
+      "projectiles": 0,
+      "heroHp": 915,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "poison_five_waves",
+    "skill": "poison_mist",
+    "frames": 204,
+    "expect": {
+      "hits": 15,
+      "damage": 750,
+      "projectiles": 2,
+      "remainingProjectiles": 0,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "lob",
+        "t": 18
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "lob",
+        "t": 41
+      },
+      {
+        "kind": "spawn",
+        "step": "fog",
+        "t": 41
+      },
+      {
+        "kind": "add",
+        "buff": "poison",
+        "t": 42,
+        "stacks": 1
+      },
+      {
+        "kind": "damage",
+        "element": "poison",
+        "t": 57,
+        "amount": 10
+      },
+      {
+        "kind": "add",
+        "buff": "poison",
+        "t": 102,
+        "stacks": 5
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "fog",
+        "t": 116
+      },
+      {
+        "kind": "damage",
+        "element": "poison",
+        "t": 117,
+        "amount": 50
+      },
+      {
+        "kind": "expire",
+        "buff": "poison",
+        "t": 132,
+        "stacks": 4
+      },
+      {
+        "kind": "expire",
+        "buff": "poison",
+        "t": 192,
+        "stacks": 0
+      }
+    ]
+  },
+  {
+    "id": "poison_before",
+    "skill": "poison_mist",
+    "frames": 204,
+    "options": {
+      "incomingAt": 17
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "projectiles": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "poison_detached",
+    "skill": "poison_mist",
+    "frames": 204,
+    "options": {
+      "interruptAt": 19
+    },
+    "expect": {
+      "hits": 15,
+      "damage": 750,
+      "projectiles": 2,
+      "remainingProjectiles": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "poison_single",
+    "skill": "poison_mist",
+    "frames": 204,
+    "options": {
+      "targets": 1
+    },
+    "expect": {
+      "hits": 5,
+      "damage": 250,
+      "warnings": 0,
+      "firstHp": 750
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 57,
+        "amount": 10,
+        "stacks": 1
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 72,
+        "amount": 20,
+        "stacks": 2
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 87,
+        "amount": 30,
+        "stacks": 3
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 102,
+        "amount": 40,
+        "stacks": 4
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 117,
+        "amount": 50,
+        "stacks": 5
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 132,
+        "amount": 40,
+        "stacks": 4
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 147,
+        "amount": 30,
+        "stacks": 3
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 162,
+        "amount": 20,
+        "stacks": 2
+      },
+      {
+        "kind": "damage",
+        "buff": "poison",
+        "t": 177,
+        "amount": 10,
+        "stacks": 1
+      }
+    ]
+  },
+  {
+    "id": "poison_miss",
+    "skill": "poison_mist",
+    "frames": 204,
+    "options": {
+      "targets": 1,
+      "distance": 10
+    },
+    "expect": {
+      "damage": 0,
+      "hits": 0,
+      "firstHp": 1000,
+      "projectiles": 2,
+      "remainingProjectiles": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "poison_left",
+    "skill": "poison_mist",
+    "frames": 204,
+    "options": {
+      "targets": 1,
+      "face": -1,
+      "positions": [
+        {
+          "id": 1,
+          "x": 2,
+          "z": 1.7
+        },
+        {
+          "id": 100,
+          "x": -1.2,
+          "z": 1.7
+        }
+      ]
+    },
+    "expect": {
+      "hits": 5,
+      "damage": 250,
+      "warnings": 0,
+      "firstHp": 750
+    }
+  },
+  {
+    "id": "bleed_after_interrupt",
+    "skill": "heavy_strike",
+    "frames": 190,
+    "options": {
+      "interruptAt": 47
+    },
+    "expect": {
+      "damage": 1083,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "shock_after_interrupt",
+    "skill": "chain_lightning",
+    "frames": 390,
+    "options": {
+      "interruptAt": 23
+    },
+    "expect": {
+      "damage": 945,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ring_double",
+    "skill": "pulse_ring",
+    "frames": 170,
+    "expect": {
+      "hits": 6,
+      "damage": 750,
+      "projectiles": 1,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "zap",
+        "target": 100,
+        "t": 31,
+        "amount": 102
+      },
+      {
+        "kind": "damage",
+        "step": "zap",
+        "target": 102,
+        "t": 57,
+        "amount": 145
+      },
+      {
+        "kind": "damage",
+        "step": "zap",
+        "target": 102,
+        "t": 60,
+        "amount": 145
+      },
+      {
+        "kind": "damage",
+        "step": "zap",
+        "target": 100,
+        "t": 77,
+        "amount": 102
+      }
+    ]
+  },
+  {
+    "id": "ring_break",
+    "skill": "pulse_ring",
+    "frames": 160,
+    "options": {
+      "incomingAt": 11
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "projectiles": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ring_survives",
+    "skill": "pulse_ring",
+    "frames": 160,
+    "options": {
+      "interruptAt": 13
+    },
+    "expect": {
+      "hits": 6,
+      "damage": 750,
+      "projectiles": 1,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "ring_outside",
+    "skill": "pulse_ring",
+    "frames": 165,
+    "options": {
+      "targets": 1,
+      "distance": 6
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    }
+  },
+  {
+    "id": "sword_cycle",
+    "skill": "returning_sword",
+    "frames": 211,
+    "options": {
+      "distance": 6,
+      "targets": 3
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 180,
+      "projectiles": 1,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "t": 10,
+        "kind": "projectileAction",
+        "action": "launch",
+        "localFrame": 0
+      },
+      {
+        "t": 24,
+        "kind": "finish"
+      },
+      {
+        "t": 28,
+        "kind": "projectileAction",
+        "action": "wait"
+      },
+      {
+        "t": 58,
+        "kind": "projectileAction",
+        "action": "strike"
+      },
+      {
+        "t": 58,
+        "kind": "targets",
+        "target": 100
+      },
+      {
+        "t": 70,
+        "kind": "damage",
+        "step": "@Returning_Sword/strike/cut",
+        "target": 100,
+        "amount": 180
+      },
+      {
+        "t": 71,
+        "kind": "projectileAction",
+        "action": "recall"
+      },
+      {
+        "t": 91,
+        "kind": "projectileEnd",
+        "reason": "arrive"
+      }
+    ]
+  },
+  {
+    "id": "sword_empty",
+    "skill": "returning_sword",
+    "frames": 210,
+    "options": {
+      "distance": 12,
+      "targets": 1
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "projectiles": 1,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "t": 58,
+        "kind": "targets",
+        "amount": 0
+      },
+      {
+        "t": 59,
+        "kind": "projectileAction",
+        "action": "recall"
+      },
+      {
+        "t": 68,
+        "kind": "projectileEnd",
+        "reason": "arrive"
+      }
+    ]
+  },
+  {
+    "id": "sword_interrupt_before",
+    "skill": "returning_sword",
+    "frames": 210,
+    "options": {
+      "incomingAt": 9
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "projectiles": 0,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "t": 9,
+        "kind": "interrupt"
+      }
+    ]
+  },
+  {
+    "id": "sword_interrupt_after",
+    "skill": "returning_sword",
+    "frames": 210,
+    "options": {
+      "incomingAt": 11
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 180,
+      "projectiles": 1,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "t": 11,
+        "kind": "interrupt"
+      },
+      {
+        "t": 70,
+        "kind": "hit",
+        "target": 100
+      },
+      {
+        "t": 91,
+        "kind": "projectileEnd"
+      }
+    ]
+  }
+]

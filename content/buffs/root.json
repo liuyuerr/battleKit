@@ -1,0 +1,10 @@
+{
+  "name": "定身",
+  "kind": "root",
+  "scope": "target",
+  "element": "wind",
+  "tag": "control",
+  "duration": 90,
+  "maxStacks": 1,
+  "refresh": "refresh"
+}

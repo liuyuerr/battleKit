@@ -1,0 +1,4822 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BattleKit • Skill v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9_]{0,47}$",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "description": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 500
+    },
+    "design": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 800
+    },
+    "category": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 32
+    },
+    "actionType": {
+      "type": "string",
+      "enum": [
+        "skill",
+        "basic",
+        "dodge"
+      ]
+    },
+    "variantOf": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "element": {
+      "type": "string",
+      "enum": [
+        "fire",
+        "ice",
+        "lightning",
+        "wind",
+        "physical",
+        "shadow",
+        "poison"
+      ]
+    },
+    "icon": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$",
+      "description": "图标资源 ID，允许项目自定义"
+    },
+    "duration": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1800
+    },
+    "cooldown": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "steps": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,47}$",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype",
+            "__proto__"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/definitions/Pose"
+          },
+          {
+            "$ref": "#/definitions/Move"
+          },
+          {
+            "$ref": "#/definitions/Teleport"
+          },
+          {
+            "$ref": "#/definitions/FaceTarget"
+          },
+          {
+            "$ref": "#/definitions/HitWindow"
+          },
+          {
+            "$ref": "#/definitions/AreaQuery"
+          },
+          {
+            "$ref": "#/definitions/FindTarget"
+          },
+          {
+            "$ref": "#/definitions/TargetOperation"
+          },
+          {
+            "$ref": "#/definitions/CapturePoint"
+          },
+          {
+            "$ref": "#/definitions/SpawnProjectile"
+          },
+          {
+            "$ref": "#/definitions/Chain"
+          },
+          {
+            "$ref": "#/definitions/HitEvent"
+          },
+          {
+            "$ref": "#/definitions/Damage"
+          },
+          {
+            "$ref": "#/definitions/Heal"
+          },
+          {
+            "$ref": "#/definitions/Knockback"
+          },
+          {
+            "$ref": "#/definitions/AddBuff"
+          },
+          {
+            "$ref": "#/definitions/RemoveBuff"
+          },
+          {
+            "$ref": "#/definitions/SettleBuff"
+          },
+          {
+            "$ref": "#/definitions/BeginStage"
+          },
+          {
+            "$ref": "#/definitions/ArmorWindow"
+          },
+          {
+            "$ref": "#/definitions/GuardWindow"
+          },
+          {
+            "$ref": "#/definitions/AddCancelPoint"
+          },
+          {
+            "$ref": "#/definitions/InputWindow"
+          },
+          {
+            "$ref": "#/definitions/Transition"
+          },
+          {
+            "$ref": "#/definitions/SetVariable"
+          },
+          {
+            "$ref": "#/definitions/HitStop"
+          },
+          {
+            "$ref": "#/definitions/PlayCue"
+          },
+          {
+            "$ref": "#/definitions/SceneDim"
+          },
+          {
+            "$ref": "#/definitions/CameraShake"
+          },
+          {
+            "$ref": "#/definitions/PlaySound"
+          },
+          {
+            "$ref": "#/definitions/EmitSignal"
+          },
+          {
+            "$ref": "#/definitions/Summon"
+          }
+        ]
+      },
+      "maxProperties": 192
+    },
+    "buffs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,47}$",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype",
+            "__proto__"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/Buff"
+      },
+      "maxProperties": 32
+    },
+    "buffRefs": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 48,
+        "pattern": "^[a-z][a-z0-9_]{0,47}$",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype"
+          ]
+        }
+      }
+    },
+    "projectiles": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$",
+        "not": {
+          "enum": [
+            "constructor",
+            "prototype",
+            "__proto__"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/Projectile"
+      },
+      "maxProperties": 32
+    },
+    "demo": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799,
+          "description": "预览初始世界帧，必须小于 duration。收招后的效果可在时间轴上继续查看。"
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 12
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "inputs": {
+          "type": "array",
+          "description": "按相对起手的世界帧输入，0 ≤ start < endExclusive ≤ duration。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "enum": [
+                  "attack",
+                  "charge",
+                  "dodge"
+                ]
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1799
+              },
+              "endExclusive": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1800
+              }
+            },
+            "required": [
+              "key",
+              "start",
+              "endExclusive"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        },
+        "incomingAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799,
+          "description": "演示来袭的世界帧，必须小于 duration。"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "icon",
+    "element",
+    "duration",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "Pose": {
+      "title": "角色动作",
+      "description": "控制角色骨架动作与播放区间。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Pose"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "pose": {
+          "title": "动作 ID",
+          "description": "输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。",
+          "default": "slash",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "accentAt": {
+          "title": "发力帧",
+          "description": "相对动作片段起点，0 表示匀速。将动画 48% 处对齐到该帧，只改变姿态采样。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "poseHold": {
+          "title": "发力定姿",
+          "description": "指定发力帧后额外保持的动作帧数，不推迟判定、移动和输入。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "Move": {
+      "title": "位移",
+      "description": "按施法朝向移动，结束时走完整段距离。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Move"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "distance": {
+          "title": "前进距离",
+          "description": "前进距离 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "depth": {
+          "title": "纵深位移",
+          "description": "纵深位移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "curve": {
+          "title": "速度曲线",
+          "description": "速度曲线",
+          "default": "out",
+          "type": "string",
+          "enum": [
+            "linear",
+            "out",
+            "in",
+            "smooth"
+          ]
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "Teleport": {
+      "title": "瞬移",
+      "description": "立刻移动到相对位置。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Teleport"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "distance": {
+          "title": "前进距离",
+          "description": "前进距离 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "depth": {
+          "title": "纵深位移",
+          "description": "纵深位移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "FaceTarget": {
+      "title": "转向目标",
+      "description": "朝最近的存活敌人或事件目标转身。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "FaceTarget"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "HitWindow": {
+      "title": "攻击判定",
+      "description": "在有效区间逐帧检查重叠，确认命中后发出 hit。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "HitWindow"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "shape": {
+          "title": "区域形状",
+          "description": "区域形状",
+          "default": "box",
+          "type": "string",
+          "enum": [
+            "box",
+            "circle",
+            "sector"
+          ]
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "width": {
+          "title": "前向长度",
+          "description": "前向长度 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "depth": {
+          "title": "纵深宽度",
+          "description": "纵深宽度 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "radius": {
+          "title": "半径",
+          "description": "半径 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "angle": {
+          "title": "扇形夹角",
+          "description": "扇形夹角 (°)",
+          "default": 110,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "maxTargets": {
+          "title": "最多目标",
+          "description": "最多目标",
+          "default": 12,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "side": {
+          "title": "目标阵营",
+          "description": "目标阵营",
+          "default": "enemy",
+          "type": "string",
+          "enum": [
+            "enemy",
+            "ally",
+            "all"
+          ]
+        },
+        "excludeSelf": {
+          "title": "排除自己",
+          "description": "排除自己",
+          "default": false,
+          "type": "boolean"
+        },
+        "sort": {
+          "title": "目标排序",
+          "description": "目标排序",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "nearest",
+            "farthest",
+            "lowestHp",
+            "highestHp",
+            "lowestHpRatio",
+            "highestHpRatio",
+            "source"
+          ]
+        },
+        "targetRule": {
+          "title": "项目选敌规则",
+          "description": "可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "rehit": {
+          "title": "重击间隔",
+          "description": "0 表示每次窗口或每枚投射物只命中同一目标一次。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "AreaQuery": {
+      "title": "范围选敌",
+      "description": "从指定原点查询一次范围，逐个发出 hit。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "AreaQuery"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "shape": {
+          "title": "区域形状",
+          "description": "区域形状",
+          "default": "box",
+          "type": "string",
+          "enum": [
+            "box",
+            "circle",
+            "sector"
+          ]
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "width": {
+          "title": "前向长度",
+          "description": "前向长度 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "depth": {
+          "title": "纵深宽度",
+          "description": "纵深宽度 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "radius": {
+          "title": "半径",
+          "description": "半径 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "angle": {
+          "title": "扇形夹角",
+          "description": "扇形夹角 (°)",
+          "default": 110,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "maxTargets": {
+          "title": "最多目标",
+          "description": "最多目标",
+          "default": 12,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "side": {
+          "title": "目标阵营",
+          "description": "目标阵营",
+          "default": "enemy",
+          "type": "string",
+          "enum": [
+            "enemy",
+            "ally",
+            "all"
+          ]
+        },
+        "excludeSelf": {
+          "title": "排除自己",
+          "description": "排除自己",
+          "default": false,
+          "type": "boolean"
+        },
+        "sort": {
+          "title": "目标排序",
+          "description": "目标排序",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "nearest",
+            "farthest",
+            "lowestHp",
+            "highestHp",
+            "lowestHpRatio",
+            "highestHpRatio",
+            "source"
+          ]
+        },
+        "targetRule": {
+          "title": "项目选敌规则",
+          "description": "可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "onlyEventTarget": {
+          "title": "仅判定事件目标",
+          "description": "只检查上游事件携带的目标，例如格挡时的攻击者。无事件目标时不会命中。",
+          "default": false,
+          "type": "boolean"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "FindTarget": {
+      "title": "查找目标",
+      "description": "按范围和优先级保存目标列表，不产生命中。找到时触发一次 found 和逐个 each，无目标时触发 empty。同名列表会被覆盖。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "FindTarget"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "list": {
+          "title": "目标列表",
+          "description": "目标列表",
+          "default": "targets",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "shape": {
+          "title": "区域形状",
+          "description": "区域形状",
+          "default": "box",
+          "type": "string",
+          "enum": [
+            "box",
+            "circle",
+            "sector"
+          ]
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "width": {
+          "title": "前向长度",
+          "description": "前向长度 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "depth": {
+          "title": "纵深宽度",
+          "description": "纵深宽度 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "radius": {
+          "title": "半径",
+          "description": "半径 (m)",
+          "default": 3,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "angle": {
+          "title": "扇形夹角",
+          "description": "扇形夹角 (°)",
+          "default": 110,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "maxTargets": {
+          "title": "最多目标",
+          "description": "最多目标",
+          "default": 12,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "side": {
+          "title": "目标阵营",
+          "description": "目标阵营",
+          "default": "enemy",
+          "type": "string",
+          "enum": [
+            "enemy",
+            "ally",
+            "all"
+          ]
+        },
+        "excludeSelf": {
+          "title": "排除自己",
+          "description": "排除自己",
+          "default": false,
+          "type": "boolean"
+        },
+        "sort": {
+          "title": "目标排序",
+          "description": "目标排序",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "nearest",
+            "farthest",
+            "lowestHp",
+            "highestHp",
+            "lowestHpRatio",
+            "highestHpRatio",
+            "source"
+          ]
+        },
+        "targetRule": {
+          "title": "项目选敌规则",
+          "description": "可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "TargetOperation": {
+      "title": "遍历目标",
+      "description": "按原顺序读取有效目标的当前位置。日志 targets 保留完整有效名单，前 maxTargets 人逐个触发 each，其余触发 rest，空名单触发 empty。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "TargetOperation"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "list": {
+          "title": "目标列表",
+          "description": "目标列表",
+          "default": "targets",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "maxTargets": {
+          "title": "取前几名",
+          "description": "取前几名",
+          "default": 100,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "CapturePoint": {
+      "title": "记录位置",
+      "description": "执行时记录世界坐标。预警、弹体与判定可共享同一落点。每次施法独立，重复执行覆盖同名位置。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "CapturePoint"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "slot": {
+          "title": "保存为",
+          "description": "保存为",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "socket": {
+          "title": "挂点名称",
+          "description": "留空使用默认原点。可填 head、chest、hand 或项目挂点名。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "offsetY": {
+          "title": "高度偏移 Y",
+          "description": "高度偏移 Y (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -24,
+          "maximum": 36
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "SpawnProjectile": {
+      "title": "发射投射物",
+      "description": "按字符串 ID 生成投射物。起点与落点独立取值，坠落和抛物线仅在着地时判定。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "SpawnProjectile"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "projectile": {
+          "title": "投射物 ID",
+          "description": "可输入投射物库 ID，支持 @ 和空格。先匹配本技能定义，再匹配项目库。全新 ID 可以从当前定义复制。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "socket": {
+          "title": "挂点名称",
+          "description": "留空使用默认原点。可填 head、chest、hand 或项目挂点名。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "offsetY": {
+          "title": "高度偏移 Y",
+          "description": "高度偏移 Y (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -24,
+          "maximum": 36
+        },
+        "endAnchor": {
+          "title": "落点原点",
+          "description": "起点原点忽略发射偏移，适合斜落。沿用轨迹时，坠落在生成点正下方，抛物线使用飞行速度。",
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "origin",
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "endObject": {
+          "title": "落点对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "endPoint": {
+          "title": "落点名称",
+          "description": "落点名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "endForward": {
+          "title": "落点前向偏移",
+          "description": "落点前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "endOffsetZ": {
+          "title": "落点纵深偏移",
+          "description": "落点纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "count": {
+          "title": "发射数量",
+          "description": "发射数量",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "spread": {
+          "title": "展开角度",
+          "description": "展开角度 (°)",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "projectile"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Chain": {
+      "title": "连锁选敌",
+      "description": "每跳在范围内重新按优先级选取，排除已经访问的目标。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Chain"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "range": {
+          "title": "每跳距离",
+          "description": "每跳距离 (m)",
+          "default": 4,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 32
+        },
+        "count": {
+          "title": "最大跳数",
+          "description": "最大跳数",
+          "default": 4,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "side": {
+          "title": "目标阵营",
+          "description": "目标阵营",
+          "default": "enemy",
+          "type": "string",
+          "enum": [
+            "enemy",
+            "ally",
+            "all"
+          ]
+        },
+        "excludeSelf": {
+          "title": "排除自己",
+          "description": "排除自己",
+          "default": false,
+          "type": "boolean"
+        },
+        "sort": {
+          "title": "目标排序",
+          "description": "目标排序",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "nearest",
+            "farthest",
+            "lowestHp",
+            "highestHp",
+            "lowestHpRatio",
+            "highestHpRatio",
+            "source"
+          ]
+        },
+        "targetRule": {
+          "title": "项目选敌规则",
+          "description": "可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "HitEvent": {
+      "title": "命中事件",
+      "description": "向宿主发送伤害请求，按宿主返回的结算结果触发扣血、击杀或格挡信号。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "HitEvent"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "power": {
+          "title": "攻击倍率",
+          "description": "攻击倍率 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "flat": {
+          "title": "附加数值",
+          "description": "附加数值",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "edgePower": {
+          "title": "外缘追加倍率",
+          "description": "波环命中时按相对半径线性增加的攻击倍率，中心为 0，最外缘取设定值。",
+          "default": 0,
+          "type": "number",
+          "minimum": -10,
+          "maximum": 100
+        },
+        "element": {
+          "title": "元素",
+          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+          "type": "string",
+          "enum": [
+            "fire",
+            "ice",
+            "lightning",
+            "wind",
+            "physical",
+            "shadow",
+            "poison"
+          ]
+        },
+        "metric": {
+          "title": "状态计数",
+          "description": "状态计数",
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "stacks",
+            "instances",
+            "types"
+          ]
+        },
+        "buff": {
+          "title": "指定状态",
+          "description": "指定状态",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "tag": {
+          "title": "状态标签",
+          "description": "留空不限制标签，如 dot。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "source": {
+          "title": "施加来源",
+          "description": "施加来源",
+          "default": "own",
+          "type": "string",
+          "enum": [
+            "own",
+            "all"
+          ]
+        },
+        "perUnit": {
+          "title": "每单位增伤",
+          "description": "每单位增伤 (×)",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cap": {
+          "title": "计数上限",
+          "description": "计数上限",
+          "default": 100,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9600
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Damage": {
+      "title": "命中事件",
+      "description": "旧版兼容名称。编译时转换为 HitEvent，新技能请使用 HitEvent。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Damage"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "power": {
+          "title": "攻击倍率",
+          "description": "攻击倍率 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "flat": {
+          "title": "附加数值",
+          "description": "附加数值",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "edgePower": {
+          "title": "外缘追加倍率",
+          "description": "波环命中时按相对半径线性增加的攻击倍率，中心为 0，最外缘取设定值。",
+          "default": 0,
+          "type": "number",
+          "minimum": -10,
+          "maximum": 100
+        },
+        "element": {
+          "title": "元素",
+          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+          "type": "string",
+          "enum": [
+            "fire",
+            "ice",
+            "lightning",
+            "wind",
+            "physical",
+            "shadow",
+            "poison"
+          ]
+        },
+        "metric": {
+          "title": "状态计数",
+          "description": "状态计数",
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "stacks",
+            "instances",
+            "types"
+          ]
+        },
+        "buff": {
+          "title": "指定状态",
+          "description": "指定状态",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "tag": {
+          "title": "状态标签",
+          "description": "留空不限制标签，如 dot。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "source": {
+          "title": "施加来源",
+          "description": "施加来源",
+          "default": "own",
+          "type": "string",
+          "enum": [
+            "own",
+            "all"
+          ]
+        },
+        "perUnit": {
+          "title": "每单位增伤",
+          "description": "每单位增伤 (×)",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cap": {
+          "title": "计数上限",
+          "description": "计数上限",
+          "default": 100,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9600
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Heal": {
+      "title": "回复事件",
+      "description": "向宿主发送回复请求，由宿主结算并返回实际回复量。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Heal"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "power": {
+          "title": "攻击倍率",
+          "description": "攻击倍率 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "flat": {
+          "title": "附加数值",
+          "description": "附加数值",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Knockback": {
+      "title": "击退",
+      "description": "沿远离施法者的方向推动目标，负数向内拉。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Knockback"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "force": {
+          "title": "击退距离",
+          "description": "击退距离 (m)",
+          "default": 0.6,
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "AddBuff": {
+      "title": "施加状态",
+      "description": "按来源、目标和状态 ID 叠加或刷新。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "AddBuff"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "buff": {
+          "title": "附加状态",
+          "description": "附加状态",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "stacks": {
+          "title": "增加层数",
+          "description": "增加层数",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "factor": {
+          "title": "本次周期伤害倍率",
+          "description": "本次周期伤害倍率 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "nearMoveScale": {
+          "title": "近端移速效果",
+          "description": "单层移速状态在波环近端的强度。外缘采用原有强度。",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "buff"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "RemoveBuff": {
+      "title": "移除状态",
+      "description": "移除指定目标上当前来源的状态。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "RemoveBuff"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "buff": {
+          "title": "移除状态",
+          "description": "移除状态",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "stacks": {
+          "title": "消耗层数 · 0 为全部",
+          "description": "消耗层数 · 0 为全部",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "source": {
+          "title": "施加来源",
+          "description": "施加来源",
+          "default": "own",
+          "type": "string",
+          "enum": [
+            "own",
+            "all"
+          ]
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "buff"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "SettleBuff": {
+      "title": "提前结算",
+      "description": "按状态或标签选中持续伤害，立即结算剩余跳伤并消耗选中的层。0 层表示全部。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "SettleBuff"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "hit",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest"
+          ]
+        },
+        "buff": {
+          "title": "指定状态",
+          "description": "指定状态",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "tag": {
+          "title": "状态标签",
+          "description": "留空不限制标签，如 dot。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "source": {
+          "title": "施加来源",
+          "description": "施加来源",
+          "default": "own",
+          "type": "string",
+          "enum": [
+            "own",
+            "all"
+          ]
+        },
+        "stacks": {
+          "title": "消耗层数 · 0 为全部",
+          "description": "消耗层数 · 0 为全部",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "factor": {
+          "title": "结算倍率",
+          "description": "结算倍率 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "BeginStage": {
+      "title": "连段入口",
+      "description": "在同帧的其他命令前执行，重新锁定移动和接招。条件不满足时立即收招，后续段不会启动。例如第二段条件填 follow.accept。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "BeginStage"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        }
+      },
+      "required": [
+        "op",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "ArmorWindow": {
+      "title": "霸体窗口",
+      "description": "网页战斗层在窗口内保留动作，仍会扣血。可加条件控制起效时机，死亡和强制打断仍有效。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "ArmorWindow"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "GuardWindow": {
+      "title": "格挡窗口",
+      "description": "网页战斗层挡住窗口内的敌方直接攻击。首次成功时触发 block，事件目标为攻击者。无敌、护盾吸收和持续伤害不触发反击。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "GuardWindow"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "AddCancelPoint": {
+      "title": "取消点",
+      "description": "执行后允许用移动或下一招取消剩余动作。不输入就继续，后续取消点可以再关闭。投射物的「主动取消时」决定是否保留。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "AddCancelPoint"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "allowMove": {
+          "title": "移动可取消",
+          "description": "移动可取消",
+          "default": true,
+          "type": "boolean"
+        },
+        "allowSkill": {
+          "title": "接招可取消",
+          "description": "接招可取消",
+          "default": true,
+          "type": "boolean"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "InputWindow": {
+      "title": "输入窗口",
+      "description": "按住按连续动作帧累计，按下和松开可缓存提前输入。边沿只消费一次。成功发 accept，窗口自然结束仍未成功则发 miss。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "InputWindow"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "input": {
+          "title": "输入",
+          "description": "输入",
+          "default": "attack",
+          "type": "string",
+          "enum": [
+            "attack",
+            "charge",
+            "dodge"
+          ]
+        },
+        "mode": {
+          "title": "识别方式",
+          "description": "识别方式",
+          "default": "hold",
+          "type": "string",
+          "enum": [
+            "hold",
+            "press",
+            "release"
+          ]
+        },
+        "holdTicks": {
+          "title": "连续按住",
+          "description": "连续按住 (帧)",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "bufferTicks": {
+          "title": "提前输入",
+          "description": "提前输入 (帧)",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "Transition": {
+      "title": "切换阶段",
+      "description": "下一逻辑帧切换到指定的后续帧。-1 提前结束动作。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Transition"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "to": {
+          "title": "跳转帧",
+          "description": "跳转帧 (帧)",
+          "default": -1,
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 1799
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "SetVariable": {
+      "title": "修改计数",
+      "description": "本次施放内保存计数。条件可写 var:combo>=2。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "SetVariable"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "variable": {
+          "title": "变量名",
+          "description": "变量名",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "change": {
+          "title": "操作",
+          "description": "操作",
+          "default": "add",
+          "type": "string",
+          "enum": [
+            "add",
+            "set"
+          ]
+        },
+        "value": {
+          "title": "数值",
+          "description": "数值",
+          "default": 1,
+          "type": "integer",
+          "minimum": -99999,
+          "maximum": 99999
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "variable"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "HitStop": {
+      "title": "命中停顿",
+      "description": "短暂停止施法者的动作时钟，世界时间仍然推进。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "HitStop"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "ticks": {
+          "title": "持续帧数",
+          "description": "持续帧数 (帧)",
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "PlayCue": {
+      "title": "播放表现",
+      "description": "发出画面或音效提示，关闭表现不影响判定。表现日志用 cueX、cueZ 记录创建时的世界坐标。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "PlayCue"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "cue": {
+          "title": "特效 ID",
+          "description": "输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。",
+          "default": "slash",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "forward": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -15,
+          "maximum": 15
+        },
+        "offsetZ": {
+          "title": "纵深偏移",
+          "description": "纵深偏移 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "element": {
+          "title": "元素",
+          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+          "type": "string",
+          "enum": [
+            "fire",
+            "ice",
+            "lightning",
+            "wind",
+            "physical",
+            "shadow",
+            "poison"
+          ]
+        },
+        "ticks": {
+          "title": "持续帧数",
+          "description": "持续帧数 (帧)",
+          "default": 16,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "scale": {
+          "title": "大小",
+          "description": "大小 (×)",
+          "default": 1,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "bindCast": {
+          "title": "随动作结束收起",
+          "description": "用于蓄力、引导等依赖施法的特效。已脱手的投射物效果通常保持关闭。",
+          "default": false,
+          "type": "boolean"
+        },
+        "positiveOnly": {
+          "title": "仅正数结算时播放",
+          "description": "监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。",
+          "default": false,
+          "type": "boolean"
+        },
+        "sound": {
+          "title": "播放配套音效",
+          "description": "播放配套音效",
+          "default": true,
+          "type": "boolean"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "SceneDim": {
+      "title": "场景暗化",
+      "description": "只压暗场景背景，保留角色、判定、预警和界面。多层取最深值，淡入淡出计入总时长。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "SceneDim"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "ticks": {
+          "title": "持续帧数",
+          "description": "持续帧数 (帧)",
+          "default": 18,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "opacity": {
+          "title": "暗化强度",
+          "description": "暗化强度",
+          "default": 0.42,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.85
+        },
+        "fadeIn": {
+          "title": "淡入",
+          "description": "淡入 (帧)",
+          "default": 3,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "fadeOut": {
+          "title": "淡出",
+          "description": "淡出 (帧)",
+          "default": 6,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "bindCast": {
+          "title": "随动作结束收起",
+          "description": "用于蓄力、引导等依赖施法的特效。已脱手的投射物效果通常保持关闭。",
+          "default": false,
+          "type": "boolean"
+        },
+        "positiveOnly": {
+          "title": "仅正数结算时播放",
+          "description": "监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。",
+          "default": false,
+          "type": "boolean"
+        },
+        "minGap": {
+          "title": "最小触发间隔",
+          "description": "同一次施放的同一事件按世界帧合并，同帧多目标只触发一次。",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "CameraShake": {
+      "title": "震屏",
+      "description": "本地镜头沿指定方向衰减震动，可附带短推近。只改变画面，不移动角色。多人同帧取最强值。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "CameraShake"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "ticks": {
+          "title": "持续帧数",
+          "description": "持续帧数 (帧)",
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "strength": {
+          "title": "震动强度",
+          "description": "震动强度",
+          "default": 0.2,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "axis": {
+          "title": "震动方向",
+          "description": "震动方向",
+          "default": "vertical",
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal",
+            "both"
+          ]
+        },
+        "punch": {
+          "title": "推近比例",
+          "description": "推近比例",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.12
+        },
+        "bindCast": {
+          "title": "随动作结束收起",
+          "description": "用于蓄力、引导等依赖施法的特效。已脱手的投射物效果通常保持关闭。",
+          "default": false,
+          "type": "boolean"
+        },
+        "positiveOnly": {
+          "title": "仅正数结算时播放",
+          "description": "监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。",
+          "default": false,
+          "type": "boolean"
+        },
+        "minGap": {
+          "title": "最小触发间隔",
+          "description": "同一次施放的同一事件按世界帧合并，同帧多目标只触发一次。",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "PlaySound": {
+      "title": "播放音效",
+      "description": "按资源 ID 播放一次短音。回拖时静音，同一施放的同一步骤按最小间隔合并。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "PlaySound"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "soundId": {
+          "title": "音效 ID",
+          "description": "网页可用上列内置短音。项目自定义 ID 由宿主映射，未知 ID 静音。",
+          "default": "impact",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "gain": {
+          "title": "音量",
+          "description": "音量",
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "positiveOnly": {
+          "title": "仅正数结算时播放",
+          "description": "监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。",
+          "default": false,
+          "type": "boolean"
+        },
+        "minGap": {
+          "title": "最小触发间隔",
+          "description": "同一次施放的同一事件按世界帧合并，同帧多目标只触发一次。",
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "EmitSignal": {
+      "title": "外部信号",
+      "description": "记录自定义玩法消息，宿主可订阅。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "EmitSignal"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "signal": {
+          "title": "信号名",
+          "description": "信号名",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "signal"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Summon": {
+      "title": "召唤伙伴",
+      "description": "召唤临时伙伴。按世界帧向目标发出 pulse，技能收招后仍可触发，到期发出 expire。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "Summon"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+        },
+        "summonKind": {
+          "title": "伙伴类型",
+          "description": "伙伴类型",
+          "default": "wisp",
+          "type": "string",
+          "enum": [
+            "wisp",
+            "totem"
+          ]
+        },
+        "target": {
+          "title": "作用对象",
+          "description": "作用对象",
+          "default": "nearest",
+          "type": "string",
+          "enum": [
+            "nearest",
+            "hit",
+            "self"
+          ]
+        },
+        "ticks": {
+          "title": "存续时间",
+          "description": "存续时间 (帧)",
+          "default": 90,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "interval": {
+          "title": "脉冲间隔",
+          "description": "脉冲间隔 (帧)",
+          "default": 15,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "offset": {
+          "title": "前向偏移",
+          "description": "前向偏移 (m)",
+          "default": 1,
+          "type": "number",
+          "minimum": -12,
+          "maximum": 12
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "Buff": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "状态名称",
+          "description": "状态名称",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "kind": {
+          "title": "效果",
+          "description": "效果",
+          "type": "string",
+          "enum": [
+            "mark",
+            "freeze",
+            "invulnerable",
+            "power",
+            "vulnerable",
+            "shield",
+            "stun",
+            "root",
+            "silence",
+            "armor",
+            "stats"
+          ]
+        },
+        "duration": {
+          "title": "持续时间",
+          "description": "持续时间 (帧)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "maxStacks": {
+          "title": "层数上限",
+          "description": "层数上限",
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "scope": {
+          "title": "共享范围",
+          "description": "共享范围",
+          "default": "skill",
+          "type": "string",
+          "enum": [
+            "skill",
+            "caster",
+            "target"
+          ]
+        },
+        "refresh": {
+          "title": "重复施加",
+          "description": "重复施加",
+          "default": "refresh",
+          "type": "string",
+          "enum": [
+            "refresh",
+            "independent",
+            "ignore",
+            "extend"
+          ]
+        },
+        "overflow": {
+          "title": "已满层时",
+          "description": "已满层时",
+          "default": "refresh",
+          "type": "string",
+          "enum": [
+            "refresh",
+            "ignore"
+          ]
+        },
+        "tag": {
+          "title": "状态标签",
+          "description": "留空不限制标签，如 dot。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "category": {
+          "title": "异常种类",
+          "description": "同类按一种统计，未填写时用状态 ID。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "interval": {
+          "title": "周期时间",
+          "description": "周期时间 (帧)",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "timing": {
+          "title": "跳伤节拍",
+          "description": "跳伤节拍",
+          "default": "shared",
+          "type": "string",
+          "enum": [
+            "shared",
+            "perLayer"
+          ]
+        },
+        "dotPower": {
+          "title": "每层周期倍率",
+          "description": "每层周期倍率 (×)",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dotFlat": {
+          "title": "每层周期固定伤害",
+          "description": "每层周期固定伤害",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "tickCue": {
+          "title": "周期特效 ID",
+          "description": "输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。",
+          "default": "none",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "fullPower": {
+          "title": "满层一次伤害倍率",
+          "description": "满层一次伤害倍率 (×)",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "consumeOnFull": {
+          "title": "满层自动消耗",
+          "description": "满层自动消耗",
+          "default": false,
+          "type": "boolean"
+        },
+        "value": {
+          "title": "每层效果值",
+          "description": "每层效果值。护盾（shield）填每层吸收点数，例如 100 表示单层吸收 100 点伤害。",
+          "default": 0.25,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "moveRate": {
+          "title": "移动速度",
+          "description": "每层增减比例，例如 -0.25 降低 25%，0.3 提高 30%。只作用于行走，不缩放攻击时间轴和技能位移。",
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 10
+        },
+        "dealtRate": {
+          "title": "造成伤害",
+          "description": "每层增减比例，例如 -0.25 降低 25%，0.3 提高 30%。持续伤害在施加时记录。",
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 10
+        },
+        "takenRate": {
+          "title": "受到伤害",
+          "description": "每层增减比例，例如 -0.25 降低 25%，0.3 提高 30%。受到的直接伤害与新施加的持续伤害。",
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 10
+        },
+        "healRate": {
+          "title": "受到治疗",
+          "description": "每层增减比例，例如 -0.25 降低 25%，0.3 提高 30%。只影响治疗，设为 -1 时无法恢复生命。",
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 10
+        },
+        "element": {
+          "title": "元素",
+          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+          "type": "string",
+          "enum": [
+            "fire",
+            "ice",
+            "lightning",
+            "wind",
+            "physical",
+            "shadow",
+            "poison"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "duration"
+      ],
+      "additionalProperties": false
+    },
+    "Projectile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "投射物名称",
+          "description": "投射物名称",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "motion": {
+          "title": "飞行模式",
+          "description": "飞行模式",
+          "type": "string",
+          "enum": [
+            "line",
+            "homing",
+            "orbit",
+            "arc",
+            "fall",
+            "wave",
+            "actions"
+          ]
+        },
+        "lifetime": {
+          "title": "生存时间",
+          "description": "生存时间 (帧)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        },
+        "contact": {
+          "title": "接触判定",
+          "description": "关闭后跳过碰撞和穿透，适合风暴、浮游炮和治疗区域。",
+          "default": true,
+          "type": "boolean"
+        },
+        "interval": {
+          "title": "脉冲间隔",
+          "description": "0 关闭。每飞行满此帧数，在当前位置触发发射步骤的 .pulse 信号，接收方用事件位置作为原点。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "waveMode": {
+          "title": "波环方向",
+          "description": "波环方向",
+          "default": "return",
+          "type": "string",
+          "enum": [
+            "return",
+            "out",
+            "in"
+          ]
+        },
+        "waveStart": {
+          "title": "内端半径",
+          "description": "内端半径 (m)",
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "waveEnd": {
+          "title": "外端半径",
+          "description": "外端半径 (m)",
+          "default": 4.5,
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 40
+        },
+        "turnFrame": {
+          "title": "扩散帧数",
+          "description": "0 表示寿命对半分。到达外端后，在剩余帧内完整回收。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "followCenter": {
+          "title": "中心跟随原点",
+          "description": "跟随施法者、目标或动态对象，保留初始偏移。世界坐标或记录点保持固定。",
+          "default": true,
+          "type": "boolean"
+        },
+        "speed": {
+          "title": "飞行速度",
+          "description": "飞行速度 (m/s)",
+          "default": 9,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "radius": {
+          "title": "判定半径",
+          "description": "判定半径 (m)",
+          "default": 0.32,
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 6
+        },
+        "pierce": {
+          "title": "额外穿透",
+          "description": "额外穿透",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "rehit": {
+          "title": "重击间隔",
+          "description": "0 表示每次窗口或每枚投射物只命中同一目标一次。",
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "orbitRadius": {
+          "title": "环绕半径",
+          "description": "环绕半径 (m)",
+          "default": 2,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 12
+        },
+        "degreesPerSecond": {
+          "title": "角速度",
+          "description": "角速度 (°/s)",
+          "default": 240,
+          "type": "integer",
+          "minimum": -1440,
+          "maximum": 1440
+        },
+        "height": {
+          "title": "抛物高度",
+          "description": "抛物线的附加弧高。坠落模式未指定挂点和高度偏移 Y 时，作为默认生成高度。",
+          "default": 2,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 12
+        },
+        "element": {
+          "title": "元素",
+          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+          "type": "string",
+          "enum": [
+            "fire",
+            "ice",
+            "lightning",
+            "wind",
+            "physical",
+            "shadow",
+            "poison"
+          ]
+        },
+        "appearance": {
+          "title": "外观 ID",
+          "description": "输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。",
+          "default": "blade",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+        },
+        "onInterrupt": {
+          "title": "施法被打断",
+          "description": "施法被打断",
+          "default": "keep",
+          "type": "string",
+          "enum": [
+            "keep",
+            "destroy"
+          ]
+        },
+        "onCancel": {
+          "title": "主动取消时",
+          "description": "主动取消时",
+          "default": "inherit",
+          "type": "string",
+          "enum": [
+            "inherit",
+            "keep",
+            "destroy"
+          ]
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1800
+              },
+              "next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                "not": {
+                  "enum": [
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "onLost": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                "not": {
+                  "enum": [
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "onArrive": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                "not": {
+                  "enum": [
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "onHit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                "not": {
+                  "enum": [
+                    "constructor",
+                    "prototype"
+                  ]
+                }
+              },
+              "steps": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype",
+                      "__proto__"
+                    ]
+                  }
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "title": "飞行控制",
+                      "description": "只在区间内移动。未设置位移的帧保持原位，回到施法者时自动收起。",
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "MoveProjectile"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 48
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "start": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1799
+                        },
+                        "endExclusive": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1800
+                        },
+                        "mode": {
+                          "title": "运动方式",
+                          "description": "运动方式",
+                          "type": "string",
+                          "enum": [
+                            "line",
+                            "hover",
+                            "track",
+                            "return"
+                          ]
+                        },
+                        "speed": {
+                          "title": "速度",
+                          "description": "速度 (m/s)",
+                          "default": 10,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        "degreesPerSecond": {
+                          "title": "转向速度",
+                          "description": "0 直接朝向目标。正数限制每秒转过的角度。",
+                          "default": 0,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 3600
+                        },
+                        "contact": {
+                          "title": "接触判定",
+                          "description": "追踪时只判定锁定的目标。首次接触触发命中并离开本动作。",
+                          "default": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "mode",
+                        "start",
+                        "endExclusive"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "title": "锁定敌人",
+                      "description": "以投射物为中心，按范围和排序锁定一名敌人。每枚投射物单独保存目标。",
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "FindTarget"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 48
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "start": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1799
+                        },
+                        "range": {
+                          "title": "搜索半径",
+                          "description": "搜索半径 (m)",
+                          "default": 8,
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 60
+                        },
+                        "sort": {
+                          "title": "目标排序",
+                          "description": "目标排序",
+                          "default": "nearest",
+                          "type": "string",
+                          "enum": [
+                            "nearest",
+                            "farthest",
+                            "lowestHp",
+                            "highestHp",
+                            "lowestHpRatio",
+                            "highestHpRatio",
+                            "source"
+                          ]
+                        },
+                        "targetRule": {
+                          "title": "项目选敌规则",
+                          "description": "可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 48,
+                          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                        },
+                        "reacquire": {
+                          "title": "失效时重新索敌",
+                          "description": "目标死亡、离开范围或不再可选时重新查询，仍找不到则走失锁出口。",
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "start"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "title": "命中事件",
+                      "description": "接触命中时向宿主发送一次请求，使用原施法者的属性。",
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "HitEvent"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 48
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "on": {
+                          "type": "string",
+                          "enum": [
+                            "hit"
+                          ]
+                        },
+                        "power": {
+                          "title": "攻击倍率",
+                          "description": "攻击倍率 (×)",
+                          "default": 1,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "flat": {
+                          "title": "附加数值",
+                          "description": "附加数值",
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 99999
+                        },
+                        "element": {
+                          "title": "元素",
+                          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+                          "type": "string",
+                          "enum": [
+                            "fire",
+                            "ice",
+                            "lightning",
+                            "wind",
+                            "physical",
+                            "shadow",
+                            "poison"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "on"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "title": "播放表现",
+                      "description": "在投射物或命中点播放特效，不绑定角色动作。",
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "PlayCue"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 48
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "start": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1799
+                        },
+                        "on": {
+                          "type": "string",
+                          "enum": [
+                            "hit",
+                            "lost",
+                            "arrive",
+                            "end"
+                          ]
+                        },
+                        "cue": {
+                          "title": "特效 ID",
+                          "description": "输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。",
+                          "default": "slash",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 96,
+                          "pattern": "^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_㐀-鿿][A-Za-z0-9_.:@/ 㐀-鿿-]{0,95}$"
+                        },
+                        "element": {
+                          "title": "元素",
+                          "description": "公共状态省略时为 physical，私有状态和技能步骤省略时继承技能元素",
+                          "type": "string",
+                          "enum": [
+                            "fire",
+                            "ice",
+                            "lightning",
+                            "wind",
+                            "physical",
+                            "shadow",
+                            "poison"
+                          ]
+                        },
+                        "ticks": {
+                          "title": "持续帧数",
+                          "description": "持续帧数 (帧)",
+                          "default": 16,
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 300
+                        },
+                        "scale": {
+                          "title": "大小",
+                          "description": "大小 (×)",
+                          "default": 1,
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 6
+                        },
+                        "sound": {
+                          "title": "播放配套音效",
+                          "description": "播放配套音效",
+                          "default": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "op"
+                      ],
+                      "additionalProperties": false,
+                      "oneOf": [
+                        {
+                          "required": [
+                            "start"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "on"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "title": "外部信号",
+                      "description": "可选。用自定义名称把当前位置和目标传给发射步骤的监听器。",
+                      "type": "object",
+                      "properties": {
+                        "op": {
+                          "const": "EmitSignal"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 0,
+                          "maxLength": 48
+                        },
+                        "disabled": {
+                          "type": "boolean"
+                        },
+                        "start": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1799
+                        },
+                        "on": {
+                          "type": "string",
+                          "enum": [
+                            "hit",
+                            "lost",
+                            "arrive",
+                            "end"
+                          ]
+                        },
+                        "signal": {
+                          "title": "信号名",
+                          "description": "信号名",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 48,
+                          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                        }
+                      },
+                      "required": [
+                        "op",
+                        "signal"
+                      ],
+                      "additionalProperties": false,
+                      "oneOf": [
+                        {
+                          "required": [
+                            "start"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "on"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "maxProperties": 32
+              }
+            },
+            "required": [
+              "name",
+              "duration",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        },
+        "startAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$",
+          "not": {
+            "enum": [
+              "constructor",
+              "prototype"
+            ]
+          }
+        },
+        "timeline": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "not": {
+              "enum": [
+                "constructor",
+                "prototype",
+                "__proto__"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1799
+              },
+              "repeat": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64
+              },
+              "every": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1800
+              },
+              "label": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 48
+              }
+            },
+            "required": [
+              "start"
+            ],
+            "additionalProperties": false
+          },
+          "maxProperties": 32,
+          "description": "以投射物自己的首个飞行帧为 F0，每个时间点产生 发射步骤ID.时间点ID 信号。"
+        }
+      },
+      "required": [
+        "name",
+        "motion",
+        "lifetime"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "motion": {
+            "const": "actions"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "actions",
+          "startAction"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "actions"
+              ]
+            },
+            {
+              "required": [
+                "startAction"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

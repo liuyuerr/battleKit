@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "id": "meteor_rain",
+  "name": "陨星坠落",
+  "icon": "meteor_rain",
+  "element": "fire",
+  "description": "锁定最近敌人的脚下，陨石从目标斜上方落入预警圈。改变起点的前向、纵深、高度偏移可调整入射角。",
+  "category": "选敌与弹道",
+  "design": "起手记录最近敌人脚下坐标。F19 从记录点斜上方发射，F58 在原落点爆炸。发射前可打断，发射后角色可以移动或接招，目标也可跑出预警圈。 固定落点先显瞄环，投射物离手后独立压暗和预警。触地时先裂地再外扩，打中才给落震。",
+  "duration": 116,
+  "cooldown": 140,
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "召唤陨星",
+      "start": 0,
+      "endExclusive": 45,
+      "pose": "cast",
+      "accentAt": 19,
+      "poseHold": 3
+    },
+    "aim": {
+      "op": "CapturePoint",
+      "label": "锁定落点",
+      "start": 0,
+      "slot": "impact",
+      "anchor": "nearest"
+    },
+    "warn": {
+      "op": "PlayCue",
+      "label": "落点预警",
+      "cue": "warning",
+      "ticks": 19,
+      "scale": 1.25,
+      "on": "aim.captured",
+      "anchor": "hit",
+      "bindCast": true
+    },
+    "rock": {
+      "op": "SpawnProjectile",
+      "label": "流星斜落",
+      "start": 19,
+      "projectile": "Meteor_Fire_01",
+      "endAnchor": "point",
+      "endPoint": "impact",
+      "anchor": "point",
+      "point": "impact",
+      "forward": -2.8,
+      "offsetZ": -1.25,
+      "offsetY": 4.2
+    },
+    "impact": {
+      "op": "AreaQuery",
+      "label": "爆炸范围",
+      "on": "rock.expire",
+      "shape": "circle",
+      "radius": 2.45,
+      "anchor": "hit"
+    },
+    "quake": {
+      "op": "PlayCue",
+      "label": "落地冲击",
+      "on": "rock.expire",
+      "cue": "shockwave",
+      "ticks": 26,
+      "scale": 1.23,
+      "anchor": "hit",
+      "sound": false
+    },
+    "boom": {
+      "op": "PlayCue",
+      "label": "陨石爆炸",
+      "on": "rock.expire",
+      "cue": "burst",
+      "ticks": 22,
+      "scale": 1.03,
+      "anchor": "hit",
+      "sound": false
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "坠星伤害",
+      "on": "impact.hit",
+      "power": 2.28
+    },
+    "push": {
+      "op": "Knockback",
+      "label": "击退",
+      "on": "impact.hit",
+      "force": 0.96
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 19,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "landing_warn": {
+      "op": "PlayCue",
+      "label": "在途落点",
+      "start": 19,
+      "anchor": "point",
+      "point": "impact",
+      "ticks": 40,
+      "cue": "warning",
+      "scale": 1.25,
+      "sound": false
+    },
+    "aim_lock": {
+      "op": "PlayCue",
+      "label": "锁定坠点",
+      "on": "aim.captured",
+      "cue": "reticle",
+      "ticks": 19,
+      "scale": 1.02,
+      "sound": false,
+      "bindCast": true,
+      "anchor": "hit"
+    },
+    "launch": {
+      "op": "PlaySound",
+      "label": "离手",
+      "start": 19,
+      "soundId": "cast",
+      "gain": 0.84,
+      "minGap": 6
+    },
+    "eclipse": {
+      "op": "SceneDim",
+      "label": "坠星掩光",
+      "start": 19,
+      "ticks": 53,
+      "opacity": 0.53,
+      "fadeIn": 19,
+      "fadeOut": 12
+    },
+    "descent": {
+      "op": "PlayCue",
+      "label": "坠点收束",
+      "start": 19,
+      "cue": "reticle",
+      "ticks": 40,
+      "scale": 1.25,
+      "sound": false,
+      "anchor": "point",
+      "point": "impact"
+    },
+    "crater": {
+      "op": "PlayCue",
+      "label": "砸落飞石",
+      "on": "rock.expire",
+      "cue": "fracture",
+      "ticks": 32,
+      "scale": 0.88,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "land": {
+      "op": "PlaySound",
+      "label": "坠地声",
+      "on": "rock.expire",
+      "soundId": "impact",
+      "gain": 1,
+      "minGap": 6
+    },
+    "crash": {
+      "op": "CameraShake",
+      "label": "陨击 · 沉降",
+      "on": "hit.applied",
+      "strength": 0.38,
+      "axis": "vertical",
+      "ticks": 15,
+      "punch": 0.025,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 36,
+    "distance": 4.4,
+    "targets": 4
+  }
+}

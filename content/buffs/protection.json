@@ -1,0 +1,11 @@
+{
+  "name": "减伤",
+  "kind": "stats",
+  "scope": "target",
+  "element": "ice",
+  "tag": "buff",
+  "duration": 150,
+  "maxStacks": 1,
+  "refresh": "refresh",
+  "takenRate": -0.25
+}

@@ -1,0 +1,158 @@
+{
+  "runtime/battlekit.mjs": {
+    "bytes": 95370,
+    "gzip": 37311
+  },
+  "runtime/timeline.mjs": {
+    "bytes": 6041,
+    "gzip": 2636
+  },
+  "runtime/package.json": {
+    "bytes": 414,
+    "gzip": 191
+  },
+  "data/buffs.json": {
+    "bytes": 2949,
+    "gzip": 746
+  },
+  "data/projectiles.json": {
+    "bytes": 3171,
+    "gzip": 1146
+  },
+  "data/blade_fan.bytes": {
+    "bytes": 497,
+    "gzip": 520
+  },
+  "data/chain_lightning.bytes": {
+    "bytes": 501,
+    "gzip": 524
+  },
+  "data/counter.bytes": {
+    "bytes": 617,
+    "gzip": 640
+  },
+  "data/detonate.bytes": {
+    "bytes": 600,
+    "gzip": 623
+  },
+  "data/ember_dash.bytes": {
+    "bytes": 610,
+    "gzip": 633
+  },
+  "data/fireball.bytes": {
+    "bytes": 640,
+    "gzip": 663
+  },
+  "data/frost_nova.bytes": {
+    "bytes": 489,
+    "gzip": 512
+  },
+  "data/heavy_strike.bytes": {
+    "bytes": 829,
+    "gzip": 852
+  },
+  "data/ignition.bytes": {
+    "bytes": 482,
+    "gzip": 505
+  },
+  "data/lightning_storm.bytes": {
+    "bytes": 600,
+    "gzip": 623
+  },
+  "data/marked_blades.bytes": {
+    "bytes": 612,
+    "gzip": 635
+  },
+  "data/meteor_rain.bytes": {
+    "bytes": 636,
+    "gzip": 659
+  },
+  "data/orbit_blades.bytes": {
+    "bytes": 473,
+    "gzip": 496
+  },
+  "data/poison_mist.bytes": {
+    "bytes": 726,
+    "gzip": 749
+  },
+  "data/pulse_ring.bytes": {
+    "bytes": 605,
+    "gzip": 628
+  },
+  "data/returning_sword.bytes": {
+    "bytes": 684,
+    "gzip": 707
+  },
+  "data/sanctuary.bytes": {
+    "bytes": 591,
+    "gzip": 614
+  },
+  "data/triple_slash.bytes": {
+    "bytes": 810,
+    "gzip": 833
+  },
+  "data/whirlwind.bytes": {
+    "bytes": 406,
+    "gzip": 429
+  },
+  "data/skills.json": {
+    "bytes": 24754,
+    "gzip": 5476
+  },
+  "data/plans.json": {
+    "bytes": 59021,
+    "gzip": 8098
+  },
+  "runtime/skill.schema.json": {
+    "bytes": 120642,
+    "gzip": 11423
+  },
+  "runtime/commands.json": {
+    "bytes": 80942,
+    "gzip": 10539
+  },
+  "play.js": {
+    "bytes": 237046,
+    "gzip": 92375
+  },
+  "play.css": {
+    "bytes": 29383,
+    "gzip": 8168
+  },
+  "editor.js": {
+    "bytes": 694626,
+    "gzip": 245107
+  },
+  "editor.css": {
+    "bytes": 95271,
+    "gzip": 20743
+  },
+  "offline/BattleKit-Play.html": {
+    "bytes": 600267,
+    "gzip": 303880
+  },
+  "offline/BattleKit.html": {
+    "bytes": 1411416,
+    "gzip": 572404
+  },
+  "temple.webp": {
+    "bytes": 172682,
+    "gzip": 172755
+  },
+  "logo.svg": {
+    "bytes": 517,
+    "gzip": 325
+  },
+  "play.html": {
+    "bytes": 119062,
+    "gzip": 22295
+  },
+  "index.html": {
+    "bytes": 808,
+    "gzip": 478
+  },
+  "skill-icons": {
+    "bytes": 69983,
+    "gzip": 23583
+  }
+}

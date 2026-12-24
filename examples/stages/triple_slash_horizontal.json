@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "triple_slash_horizontal",
+  "name": "破空三连 · 一式 · 横斩",
+  "icon": "triple_slash",
+  "element": "physical",
+  "description": "从「破空三连」提取一式 · 横斩，可单独施放。",
+  "category": "我的技能",
+  "design": "原动作 F0～23。独立技能从 F0 开始，可自定义前摇和收招。",
+  "duration": 24,
+  "cooldown": 50,
+  "steps": {
+    "horizontal": {
+      "op": "BeginStage",
+      "label": "一式 · 横斩",
+      "start": 0
+    },
+    "step_in": {
+      "op": "Move",
+      "label": "进步",
+      "start": 0,
+      "endExclusive": 9,
+      "distance": 0.82
+    },
+    "first": {
+      "op": "Pose",
+      "label": "一式·横斩",
+      "start": 0,
+      "endExclusive": 21,
+      "pose": "sweep",
+      "accentAt": 8
+    },
+    "a": {
+      "op": "HitWindow",
+      "label": "第一斩",
+      "start": 8,
+      "endExclusive": 13,
+      "shape": "sector",
+      "radius": 2.45,
+      "angle": 104
+    },
+    "blade_a": {
+      "op": "PlayCue",
+      "label": "横斩刀光",
+      "start": 7,
+      "cue": "slash",
+      "ticks": 11,
+      "scale": 0.91
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "横斩可换招",
+      "start": 12,
+      "order": 10,
+      "allowMove": false,
+      "allowSkill": true
+    },
+    "cancel_walk": {
+      "op": "AddCancelPoint",
+      "start": 16,
+      "label": "横斩可走路",
+      "allowMove": true,
+      "allowSkill": true,
+      "order": 10
+    },
+    "one": {
+      "op": "HitEvent",
+      "label": "第一段",
+      "on": "a.hit",
+      "power": 0.72
+    },
+    "a_hit": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "a.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.48,
+      "anchor": "hit",
+      "sound": false
+    }
+  },
+  "demo": {
+    "frame": 8,
+    "distance": 3,
+    "targets": 3
+  },
+  "actionType": "basic"
+}

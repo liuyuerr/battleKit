@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "id": "whirlwind",
+  "name": "疾风旋斩",
+  "icon": "whirlwind",
+  "element": "wind",
+  "description": "挥剑向前旋转，持续牵引并每隔 12 帧再次命中。移动和换招不会提前结束旋斩。",
+  "category": "近战与连段",
+  "design": "整个攻击跟随角色，旋转时只走技能位移。没有主动取消点，直到 F88 恢复自由操作。受击打断会同时结束位移、攻击判定和旋风表现。 六次横扫与 12 帧再命中节拍同速。贴地风刃沿路留下弧线，末圈向外散开，持续命中不反复震屏。",
+  "duration": 88,
+  "cooldown": 130,
+  "steps": {
+    "prep": {
+      "op": "Pose",
+      "label": "旋身",
+      "start": 0,
+      "endExclusive": 11,
+      "pose": "charge"
+    },
+    "spin": {
+      "op": "Pose",
+      "label": "旋身 · 一",
+      "start": 11,
+      "endExclusive": 23,
+      "pose": "sweep",
+      "accentAt": 6
+    },
+    "travel": {
+      "op": "Move",
+      "label": "旋风推进",
+      "start": 10,
+      "endExclusive": 82,
+      "distance": 4.2,
+      "curve": "linear"
+    },
+    "tornado": {
+      "op": "PlayCue",
+      "label": "回旋风暴",
+      "start": 10,
+      "cue": "vortex",
+      "ticks": 74,
+      "scale": 0.94,
+      "bindCast": true
+    },
+    "circle": {
+      "op": "HitWindow",
+      "label": "持续攻击",
+      "start": 11,
+      "endExclusive": 83,
+      "shape": "circle",
+      "radius": 2.55,
+      "rehit": 12
+    },
+    "slash": {
+      "op": "HitEvent",
+      "label": "旋刃伤害",
+      "on": "circle.hit",
+      "power": 0.42
+    },
+    "pull": {
+      "op": "Knockback",
+      "label": "向内牵引",
+      "on": "circle.hit",
+      "force": -0.16
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "circle.hit",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.45,
+      "anchor": "hit",
+      "sound": false
+    },
+    "turn_1": {
+      "op": "Pose",
+      "label": "旋身 · 二",
+      "start": 23,
+      "pose": "sweep",
+      "endExclusive": 35,
+      "accentAt": 6
+    },
+    "turn_2": {
+      "op": "Pose",
+      "label": "旋身 · 三",
+      "start": 35,
+      "pose": "sweep",
+      "endExclusive": 47,
+      "accentAt": 6
+    },
+    "turn_3": {
+      "op": "Pose",
+      "label": "旋身 · 四",
+      "start": 47,
+      "pose": "sweep",
+      "endExclusive": 59,
+      "accentAt": 6
+    },
+    "turn_4": {
+      "op": "Pose",
+      "label": "旋身 · 五",
+      "start": 59,
+      "pose": "sweep",
+      "endExclusive": 71,
+      "accentAt": 6
+    },
+    "turn_5": {
+      "op": "Pose",
+      "label": "旋身 · 六",
+      "start": 71,
+      "pose": "sweep",
+      "endExclusive": 86,
+      "accentAt": 6
+    },
+    "wakes": {
+      "op": "PlayCue",
+      "label": "逐圈风刃",
+      "start": 12,
+      "cue": "crescent",
+      "ticks": 12,
+      "scale": 1.07,
+      "sound": false,
+      "repeat": 6,
+      "every": 12,
+      "bindCast": true
+    },
+    "gust": {
+      "op": "PlaySound",
+      "label": "隔圈破风",
+      "start": 16,
+      "soundId": "slash",
+      "gain": 0.48,
+      "minGap": 6,
+      "repeat": 3,
+      "every": 24
+    },
+    "tail": {
+      "op": "PlayCue",
+      "label": "末圈散风",
+      "start": 79,
+      "cue": "shockwave",
+      "ticks": 15,
+      "scale": 1.02,
+      "sound": false
+    }
+  },
+  "demo": {
+    "frame": 41,
+    "distance": 3.4,
+    "targets": 4
+  }
+}

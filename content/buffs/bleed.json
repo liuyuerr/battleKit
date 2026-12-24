@@ -1,0 +1,13 @@
+{
+  "name": "流血",
+  "kind": "mark",
+  "scope": "target",
+  "element": "physical",
+  "tag": "dot",
+  "category": "bleed",
+  "duration": 120,
+  "interval": 30,
+  "maxStacks": 8,
+  "refresh": "refresh",
+  "dotPower": 0.12
+}

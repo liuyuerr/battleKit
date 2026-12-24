@@ -1,0 +1,14 @@
+{
+  "name": "感电",
+  "kind": "mark",
+  "scope": "caster",
+  "element": "lightning",
+  "tag": "dot",
+  "duration": 361,
+  "maxStacks": 1,
+  "refresh": "refresh",
+  "category": "shock",
+  "interval": 45,
+  "dotPower": 0.08,
+  "tickCue": "lightning"
+}

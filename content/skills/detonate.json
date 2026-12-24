@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "detonate",
+  "name": "烈焰引爆",
+  "icon": "detonate",
+  "element": "fire",
+  "description": "引爆周围 5 米内的敌人，基础伤害为攻击的 100%。每层自身施加的灼烧额外提升 20%，最多 3 层。命中后立刻结算剩余灼烧并清空层数。可接追焰火球和焰影突斩。",
+  "category": "状态与结算",
+  "design": "F8 在施法者身上爆发一次，即使打空也能看到。按自己施加给每个目标的灼烧层数分别增伤，直击生效才结算剩余灼烧。起手被打断不消耗层数。 起手短促，火圈先从自身外推。普通命中只有一团火，结算到自身灼烧时才追加火印、冲击波和更强的震动。",
+  "duration": 32,
+  "cooldown": 54,
+  "buffRefs": [
+    "burn"
+  ],
+  "steps": {
+    "cast": {
+      "op": "Pose",
+      "label": "聚焰",
+      "start": 0,
+      "endExclusive": 22,
+      "pose": "cast",
+      "accentAt": 8,
+      "poseHold": 2
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "集火",
+      "start": 0,
+      "cue": "charge",
+      "ticks": 8,
+      "scale": 0.61,
+      "bindCast": true
+    },
+    "flare": {
+      "op": "PlayCue",
+      "label": "自身爆炎",
+      "start": 8,
+      "anchor": "self",
+      "cue": "burst",
+      "element": "fire",
+      "ticks": 12,
+      "scale": 0.52,
+      "sound": false
+    },
+    "surge": {
+      "op": "PlayCue",
+      "label": "火环外扩",
+      "start": 8,
+      "anchor": "self",
+      "cue": "pulse",
+      "element": "fire",
+      "ticks": 22,
+      "scale": 1.73,
+      "sound": false
+    },
+    "blast": {
+      "op": "AreaQuery",
+      "label": "引爆范围",
+      "start": 8,
+      "shape": "circle",
+      "radius": 5
+    },
+    "strike": {
+      "op": "HitEvent",
+      "label": "按灼烧层数增伤",
+      "on": "blast.hit",
+      "power": 1,
+      "buff": "burn",
+      "metric": "stacks",
+      "source": "own",
+      "perUnit": 0.2,
+      "cap": 3
+    },
+    "burst": {
+      "op": "PlayCue",
+      "label": "爆炎",
+      "on": "strike.applied",
+      "anchor": "hit",
+      "cue": "burst",
+      "ticks": 17,
+      "scale": 0.8,
+      "sound": false
+    },
+    "settle": {
+      "op": "SettleBuff",
+      "label": "结算剩余灼烧",
+      "on": "strike.applied",
+      "order": 1,
+      "buff": "burn",
+      "target": "hit",
+      "source": "own",
+      "stacks": 0,
+      "factor": 1
+    },
+    "wave": {
+      "op": "PlayCue",
+      "label": "灼烧冲击波",
+      "on": "settle.settled",
+      "anchor": "hit",
+      "cue": "shockwave",
+      "ticks": 22,
+      "scale": 1.04,
+      "sound": false
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 8,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "ignite": {
+      "op": "PlaySound",
+      "label": "放火",
+      "start": 8,
+      "soundId": "flame",
+      "gain": 0.8,
+      "minGap": 6
+    },
+    "flash_view": {
+      "op": "CameraShake",
+      "label": "点燃 · 短促回弹",
+      "on": "strike.applied",
+      "strength": 0.1,
+      "axis": "vertical",
+      "ticks": 7,
+      "punch": 0,
+      "minGap": 10
+    },
+    "detonation": {
+      "op": "PlayCue",
+      "label": "结算 · 余烬上冲",
+      "on": "settle.settled",
+      "cue": "sigil",
+      "ticks": 21,
+      "scale": 1.22,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "flare_dim": {
+      "op": "SceneDim",
+      "label": "兑现灼烧 · 暗场",
+      "on": "settle.settled",
+      "ticks": 18,
+      "opacity": 0.51,
+      "fadeIn": 2,
+      "fadeOut": 12
+    },
+    "burst_view": {
+      "op": "CameraShake",
+      "label": "兑现灼烧 · 强震",
+      "on": "settle.settled",
+      "strength": 0.32,
+      "axis": "both",
+      "ticks": 13,
+      "punch": 0.02,
+      "minGap": 10
+    },
+    "consume": {
+      "op": "PlaySound",
+      "label": "兑现灼烧 · 重音",
+      "on": "settle.settled",
+      "soundId": "impact",
+      "gain": 0.91,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 11,
+    "distance": 4.1,
+    "targets": 1
+  }
+}
