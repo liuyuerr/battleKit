@@ -2,7 +2,7 @@ import { drawSprite } from './sprites'
 import { drawActor } from './actors'
 import { HealthTrails } from './health'
 import { CombatAudio } from './audio'
-import { samplePresentation, shakeTravel, stageFraming } from './presentation'
+import { samplePresentation, shakeTravel, stageFraming, stagePan } from './presentation'
 import { asset } from './assets'
 import { drawStatus, stateColor, statusLabel } from './statusFx'
 import { BattleLabels, defenseLabel, drawBullet, drawNumber, effect, glow, palettes, rand } from './fx'
@@ -180,7 +180,7 @@ export class Scene {
     const game = !!opts.game
     const zoom = opts.zoom ?? 1
     const framing = stageFraming(W, H, game, zoom)
-    const { portrait } = framing
+    const pan = stagePan(w.hero.x * framing.scale, W)
     const show = opts.effects !== false
     const motion = opts.motion ?? !this.reducedMotion?.matches
     const presentation = samplePresentation(w.effects, w.time, !motion)
@@ -188,33 +188,19 @@ export class Scene {
     const travel = shakeTravel(W, H)
     const shiftX = camera.x * travel.x
     const magnify = 1 + camera.punch
-    const base = H * (game ? (portrait ? 0.614 : 0.675) : 0.752)
+    const base = H * (game ? (W / H < 1.12 ? 0.614 : 0.675) : 0.752)
     this.actorSize = framing.actorSize * magnify
     this.scale = framing.scale * magnify
     this.zScale = framing.zScale * magnify
     this.base = base + camera.y * travel.y
-    let pivot = 0
-    if (portrait) {
-      const anchor = w.enemies[0]
-      // Blend the lead through a crossing. The bounded slope keeps the camera from overtaking
-      // either actor, and using only positions keeps seeking independent of frame rate.
-      const t = clamp((anchor.x - w.hero.x) / 2.5, -1, 1)
-      const group = game && w.enemies.length > 1 ? 0.68 * t * (1.5 - 0.5 * t * t) : 0
-      pivot = clamp((w.hero.x + anchor.x) / 2 + group, w.hero.x - 3.22, w.hero.x + 3.22)
-    } else if (!game) {
-      const end = w.enemies[Math.min(2, w.enemies.length - 1)]
-      const start = w.hero.origin.x
-      pivot = (end.origin.x + start) * 0.5 + Math.max(0, Math.min(0.68, (w.hero.x - start) * 0.32))
-      if (zoom > 1) pivot += (w.hero.x - start) * 0.45
-    }
-    this.cx = W * 0.5 - pivot * this.scale + shiftX
-    // Apply the same optical centre, displacement and push-in to scenery and world geometry.
-    // World coordinates above already include the transform for collision editing and picking.
+    this.cx = W * 0.5 + shiftX - pan * magnify
+    // The middle of the courtyard and projected world X=0 share one screen position.
     g.save()
-    g.translate(W / 2 + shiftX, this.base)
+    g.translate(this.cx, this.base)
     g.scale(magnify, magnify)
     g.translate(-W / 2, -base)
-    this.paintBackground(W, H, game, portrait, base, framing.zScale, travel.pad)
+    this.paintBackground(game, base, framing.zScale, travel.pad, w.options.bounds.x * framing.scale, zoom)
+    g.translate(pan, 0)
     this.atmosphere(w.time)
     g.restore()
     if (show && presentation.opacity) {
@@ -441,28 +427,27 @@ export class Scene {
     )
   }
   private paintBackground(
-    W: number,
-    H: number,
     game: boolean,
-    portrait: boolean,
     base: number,
     zScale: number,
     pad: number,
+    boundary: number,
+    zoom: number,
   ) {
-    const g = this.g,
-      img = this.image
+    const { g, image: img, width: W, height: H } = this
+    const padX = pad + stagePan(boundary, W)
     if (!img.naturalWidth) {
       g.fillStyle = '#193144'
-      g.fillRect(-pad, -pad, W + 2 * pad, H + 2 * pad)
+      g.fillRect(-padX, -pad, W + 2 * padX, H + 2 * pad)
       return
     }
-    const plateau = base - Math.min(zScale * 3.2, game ? H * 0.151 : W * 0.09)
-    // Reserve the maximum kick at rest so frame zero never reveals empty edges.
-    const h = Math.max(
-      (plateau + pad) / 0.614,
-      game ? Math.max(H, portrait ? H * 1.2 : Math.min(W / 2.45, H * 1.22)) : W / 1.9,
-    )
-    const w = Math.max(W + 2 * pad, h * 1.7)
+    // Size the artwork for both ends of the arena at 100%. Keep it attached to the
+    // world during zoom, extending the crop only when a wider view needs more cover.
+    const fullWidth = Math.max(W + 2 * (pad + stagePan(boundary / zoom, W)), H * 1.7)
+    const w = Math.max(W + 2 * padX, fullWidth * zoom)
+    const depth = Math.min(zScale * 3.2, (game ? H * 0.151 : W * 0.09) * zoom)
+    const plateau = base - depth
+    const h = Math.max((plateau + pad) / 0.614, H * zoom, (w * img.naturalHeight) / img.naturalWidth)
     const dx = (W - w) * 0.5,
       dy = plateau - h * 0.614
     g.drawImage(img, dx, dy, w, h)
@@ -486,7 +471,7 @@ export class Scene {
     shade.addColorStop(0.75, '#08112507')
     shade.addColorStop(1, game ? '#080c19dc' : '#06091170')
     g.fillStyle = shade
-    g.fillRect(-pad, -pad, W + 2 * pad, H + 2 * pad)
+    g.fillRect(-padX, -pad, W + 2 * padX, H + 2 * pad)
   }
   private atmosphere(t: number) {
     const g = this.g

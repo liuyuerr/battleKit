@@ -1,17 +1,28 @@
 import type { Effect, Presentation } from '../runtime/model'
 
-/** The editor's vertical splitter crops scenery. A short canvas fits the whole stage as one unit. */
+const NARROW_WIDTH = 520
+
+/** Both hosts use the same horizontal view. Leave space above the controls in the arena. */
 export function stageFraming(width: number, height: number, game: boolean, zoom: number) {
-  const portrait = game ? width / height < 1.12 : width < 520
-  if (!game) {
-    const fit = Math.max(16, (height - 72) / 2.8)
-    const scale = Math.min(width / (portrait ? 11 : 13.3), fit) * zoom
-    return { portrait, scale, actorSize: scale * 2.06, zScale: scale * (portrait ? 0.41 : 0.355) }
+  const narrow = width < NARROW_WIDTH
+  const fit = Math.max(16, (height - 72) / 2.8)
+  const scale = Math.min(width / (narrow ? 11 : 13.3), fit) * zoom
+  const actorSize = scale * 2.06
+  const zScale = scale * (narrow ? 0.41 : 0.355)
+  return {
+    scale,
+    actorSize: game ? Math.min(actorSize, height * 0.266) : actorSize,
+    zScale: game ? Math.min(zScale, height * 0.051) : zScale,
   }
-  const scale = (width / (portrait ? 9.9 : 15.9)) * zoom
-  const refH = Math.min(height, width / (portrait ? 1.2 : 1.58))
-  const actorSize = Math.max(22, Math.min(height * 0.266, scale * 2.06)) * Math.min(zoom, 1.25)
-  return { portrait, scale, actorSize, zScale: Math.min(refH * 0.051, scale * 0.41) * zoom }
+}
+
+/** CSS pixels relative to the stage centre, before shake and punch. Leave extra room
+ * for weapons on small screens. No history so a timeline seek matches live play. */
+export function stagePan(x: number, width: number) {
+  const over = Math.abs(x) - width * (width < NARROW_WIDTH ? 0.3 : 0.35)
+  if (over <= 0) return 0
+  // Ease into the pan with a slope between zero and one, never overtaking the actor.
+  return (Math.sign(x) * over * over) / (over + width * 0.035)
 }
 
 /** Full-strength travel in CSS pixels. The vertical splitter must not reduce horizontal recoil. */

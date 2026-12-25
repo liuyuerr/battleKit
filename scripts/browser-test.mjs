@@ -343,8 +343,7 @@ try {
   await change('半径', 2.68)
   const box = await loc('.canvas-wrap canvas').boundingBox()
   const xScale = box.width / 13.3
-  const pivot = (4.16 - 2.9) / 2 + 0.672
-  const x = box.x + box.width * 0.5 + (-0.8 + 2.68 - pivot) * xScale,
+  const x = box.x + box.width * 0.5 + (-0.8 + 2.68) * xScale,
     y = box.y + box.height * 0.752
   await drag(x, y, xScale * 1.46)
   const radius = (await active()).steps.cut.radius

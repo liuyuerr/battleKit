@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { Training } from '../apps/playground/training'
 import { Preview } from '../packages/runtime'
 import { skills } from '../content'
-import { samplePresentation, sampleShake, shakeTravel, stageFraming } from '../packages/renderer/presentation'
+import {
+  samplePresentation,
+  sampleShake,
+  shakeTravel,
+  stageFraming,
+  stagePan,
+} from '../packages/renderer/presentation'
 
 const dash = skills.find((s) => s.id === 'ember_dash')!
 const heavy = skills.find((s) => s.id === 'heavy_strike')!
@@ -71,6 +77,21 @@ describe('hit stop in the built-in rehearsals', () => {
 })
 
 describe('camera response and editor framing', () => {
+  it.each([390, 886, 1366])('pans symmetrically only at the edges of a %i px stage', (width) => {
+    const edge = width * (width < 520 ? 0.3 : 0.35)
+    expect(stagePan(-edge, width)).toBe(0)
+    expect(stagePan(edge, width)).toBe(0)
+    expect(stagePan(edge + 1, width)).toBeLessThan(0.1)
+    expect(stagePan(width / 2, width)).toBeGreaterThan(0)
+    let previous = 0
+    for (let x = 1; x <= width; x++) {
+      const pan = stagePan(x, width)
+      expect(pan).toBeCloseTo(-stagePan(-x, width))
+      expect(pan - previous).toBeGreaterThanOrEqual(0)
+      expect(pan - previous).toBeLessThan(1)
+      previous = pan
+    }
+  })
   it('starts new shakes at 20% without attenuating explicit custom strengths or zoom', () => {
     const skill = structuredClone(dash)
     skill.steps.lunge_hit = { op: 'CameraShake', on: 'strike.applied' }

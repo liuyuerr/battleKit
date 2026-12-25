@@ -9,10 +9,65 @@ const script = (
     stdin: {
       contents: `
       import { Training } from './apps/playground/training'
+      import { EditorScene } from './apps/editor/field'
+      import { DEFAULT_DISPLAY, home, overlayFor } from './apps/editor/collision'
       import { Scene } from './packages/renderer/scene'
       import { Preview } from './packages/runtime/preview'
       const scene = new Scene(document.querySelector('canvas'))
-      window.ready = scene.image.decode()
+      const editor = new EditorScene(scene.canvas)
+      window.ready = Promise.all([scene.image.decode(), editor.image.decode()])
+      // Measure the actual artwork, including the extra strip of paving on tall canvases.
+      const ground = []
+      const draw = scene.g.drawImage
+      scene.g.drawImage = function (img, ...args) {
+        if (img === scene.image || img === editor.image) {
+          const [x, y, w, h] = args.slice(-4)
+          const m = this.getTransform()
+          ground.push({ left: m.a * x + m.e, width: m.a * w, top: m.d * y + m.f, bottom: m.d * (y+h) + m.f })
+        }
+        return draw.call(this, img, ...args)
+      }
+      window.checkStage = (zoom) => {
+        const game = new Training('#id=ember_dash', () => {})
+        const skill = game.current.skill
+        const preview = new Preview(skill)
+        const read = (view, w, motion = false, cameraPreview) => {
+          ground.length = 0
+          const options = { motion, zoom, cameraPreview }
+          if (view === editor) {
+            const ranges = overlayFor(w, skill, 'cut', new Map(), DEFAULT_DISPLAY)
+            view.render(w, { ...options, display: DEFAULT_DISPLAY, camera: home, ranges })
+          } else view.render(w, { ...options, game: true })
+          const hero = view.project(w.hero)
+          const point = view.worldPoint(hero.x, hero.y)
+          if (Math.hypot(point.x - w.hero.x, point.z - w.hero.z) > 1e-6) throw Error('bad picking')
+          if (!ground.length || ground.some(g => g.left > 0 || g.left + g.width < view.width) ||
+              ground[0].top > 0 || ground.at(-1).bottom < view.height)
+            throw Error('uncovered ground at ' + w.hero.x)
+          if (ground.some(g => Math.abs(g.left + g.width / 2 - view.cx) > 0.001))
+            throw Error('ground detached from world at ' + w.hero.x)
+          return { x: hero.x, enemy: view.project(w.enemies[0]).x, cx: view.cx, scale: view.scale, width: ground[0].width }
+        }
+        const dash = []
+        for (let t = 0; t <= 16; t++) {
+          game.tick({ x: 0, z: 0 }, t ? [] : ['attack'], new Set(t ? [] : ['attack']))
+          if (t === 6 || t === 16) dash.push([read(editor, preview.seek(t).world), read(scene, game.world)])
+        }
+        const w = preview.seek(6).world
+        const repeat = read(editor, w)
+        const edges = []
+        for (const sign of [-1, 1]) {
+          w.hero.x = sign * w.options.bounds.x
+          edges.push([read(editor, w), read(scene, w)])
+          read(editor, w, true, { x: -sign, y: sign, punch: 0 })
+          read(scene, w, true, { x: sign, y: -sign, punch: 0.12 })
+        }
+        w.hero.x = 0
+        w.enemies[0].x = -w.options.bounds.x
+        const middle = read(scene, w)
+        w.enemies[0].x *= -1
+        return { dash, repeat, edges, middle, movedEnemy: read(scene, w) }
+      }
       window.checkSounds = () => {
         const p = new Preview({version:1,id:'sound_test',name:'音效测试',icon:'heavy_strike',element:'physical',duration:15,steps:{
           project:{op:'PlaySound',start:2,soundId:'spark',gain:0.35},
@@ -104,6 +159,41 @@ try {
     ['hit', 1],
   ])
   const runs = []
+  for (const [width, height] of [
+    [390, 844],
+    [886, 461],
+    [1366, 768],
+  ]) {
+    await page.setViewportSize({ width, height })
+    let baseline
+    for (const zoom of [1, 1.1, 1.6, 0.6]) {
+      const { dash, repeat, edges, middle, movedEnemy } = await page.evaluate(
+        (z) => window.checkStage(z),
+        zoom,
+      )
+      const [[start], [end]] = dash
+      for (const [preview, live] of [...dash, ...edges]) assert.deepEqual(preview, live)
+      assert.deepEqual(repeat, start, 'seeking back must restore the shot')
+      assert.equal(middle.cx, movedEnemy.cx)
+      assert.equal(middle.cx, width / 2)
+      if (width >= 520 || zoom <= 1.1) {
+        assert.equal(start.enemy, end.enemy, 'the target must stay still before contact')
+        assert.ok(Math.abs(end.x - start.x - 2.1 * start.scale) < 1e-6)
+      }
+      const [[left], [right]] = edges
+      if (zoom === 1) {
+        baseline = middle.width
+        assert.ok(left.x >= 1.6 * left.scale, 'leave room for the idle weapon at the arena boundary')
+      }
+      if (zoom >= 1) {
+        assert.ok(Math.abs(middle.width - baseline * zoom) < 0.001, 'ground must zoom with the actors')
+        assert.ok(left.cx > middle.cx && right.cx < middle.cx)
+      }
+      assert.ok(left.x > 0 && left.x < width / 4 && right.x > width * 0.75 && right.x < width)
+      assert.equal(left.width, middle.width)
+      assert.equal(right.width, middle.width)
+    }
+  }
   for (const [width, height] of [
     [390, 844],
     [900, 850],
