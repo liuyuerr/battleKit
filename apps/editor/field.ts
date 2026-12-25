@@ -1,5 +1,5 @@
 import { Scene, type SceneOptions } from '../../packages/renderer/scene'
-import { LIMITS, clamp, type Actor, type World } from '../../packages/runtime'
+import { type Point, clamp, type Actor, type World } from '../../packages/runtime'
 import { mapProjection, type Camera, type Display, type Layer, type Overlay, type Shot } from './collision'
 
 export type FieldOptions = SceneOptions & {
@@ -41,7 +41,7 @@ export class EditorScene extends Scene {
       this.cx = cx
       this.base = base
       this.zScale = this.scale = scale
-      this.board(!!opts.grid)
+      this.board(!!opts.grid, w.options.bounds)
     } else {
       // Paint collision layers over decorative effects to keep measurements readable.
       super.paint(w, { ...opts, boxes: false })
@@ -52,6 +52,7 @@ export class EditorScene extends Scene {
     }
     if (this.overhead) {
       for (const b of w.bullets) {
+        if (b.removed) continue
         const p = this.project(b)
         this.circle(
           p,
@@ -99,15 +100,15 @@ export class EditorScene extends Scene {
     }
   }
 
-  private board(grid: boolean) {
+  private board(grid: boolean, bounds: Point) {
     const { g, width: W, height: H, cx, base, scale } = this
     g.save()
     g.fillStyle = '#0c1320'
     g.fillRect(0, 0, W, H)
-    const left = cx - LIMITS.x * scale,
-      top = base - LIMITS.z * scale
-    const right = cx + LIMITS.x * scale,
-      bottom = base + LIMITS.z * scale
+    const left = cx - bounds.x * scale,
+      top = base - bounds.z * scale
+    const right = cx + bounds.x * scale,
+      bottom = base + bounds.z * scale
     const backdrop = g.createRadialGradient(cx, base, 0, cx, base, scale * 9)
     backdrop.addColorStop(0, '#1a3143')
     backdrop.addColorStop(1, '#121f30')

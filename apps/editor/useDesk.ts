@@ -1,3 +1,6 @@
+import { usePlayback } from './usePlayback'
+import { usePersistence } from './usePersistence'
+import { useLibraryHistory } from './useLibraryHistory'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Op, Skill, Step } from '../../packages/schema/model'
 import { DEFAULT_SHAKE_STRENGTH } from '../../packages/schema/catalog'
@@ -15,13 +18,11 @@ import { runtimeDrill } from './training'
 import { collectBuffs, conflicts, syncBuffs, updateBuffs } from './buffs'
 import { readDisplay, writeDisplay, type Display } from './collision'
 import {
-  STORE,
   clamp,
   cloneDocument,
   dependencies,
   issueText,
   loadLibrary,
-  storeLibrary,
   customCopy,
   isBuiltin,
   protectExamples,
@@ -99,15 +100,7 @@ export function useDesk() {
     initial.error ? { text: initial.error, type: 'error' } : undefined,
   )
   const [drill, setDrill] = useState<DrillSetup>({})
-  const [frame, setFrame] = useState(skill.demo?.frame ?? 0)
-  // A one-shot review shares the real playhead. Pause, seek or switch skill to leave it.
-  const [playback, setPlaying] = useState<boolean | { until: number }>(false)
-  const playing = !!playback
-  const reviewing = typeof playback === 'object'
   const [shakeRequest, requestShake] = useState<{ id: string }>()
-  const [loop, setLoop] = useState(true)
-  const [normalRate, setRate] = useState(1)
-  const rate = reviewing ? 0.25 : normalRate
   const [display, setDisplay] = useState(readDisplay)
   const boxes = display.boxes
   const grid = display.top ? display.topGrid : display.gameGrid
@@ -120,30 +113,25 @@ export function useDesk() {
   useEffect(() => writeDisplay(display), [display])
   const [sound, setSound] = useState(false)
   const [focus, setFocus] = useState(false)
-  const [jsonDraft, setJsonDraft] = useState<string | null>(null)
-  const [saved, setSaved] = useState(initial.library)
-  const [persisted, setPersisted] = useState(false)
-  // NumberBox and TextBox commit on blur. Surface Save while the user types
-  // and also protect that uncommitted input against a browser reload.
-  const [typing, setTyping] = useState(false)
+  const {
+    saved,
+    setSaved,
+    persisted,
+    setPersisted,
+    typing,
+    setTyping,
+    jsonDraft,
+    setJsonDraft,
+    dirty,
+    write,
+  } = usePersistence(library, initial)
   const builtin = isBuiltin(id)
-  const dirty = useMemo(
-    () =>
-      jsonDraft !== null ||
-      list.length !== saved.list.length ||
-      (library.shotLinks !== saved.shotLinks &&
-        JSON.stringify(library.shotLinks ?? {}) !== JSON.stringify(saved.shotLinks ?? {})) ||
-      list.some((s, i) => s !== saved.list[i] && JSON.stringify(s) !== JSON.stringify(saved.list[i])) ||
-      (buffLibrary !== saved.buffLibrary &&
-        JSON.stringify(buffLibrary) !== JSON.stringify(saved.buffLibrary)),
-    [list, library.shotLinks, buffLibrary, saved, jsonDraft],
-  )
-
   const [aiBrief, setAiBrief] = useState('')
   const [marks, setMarks] = useState<{ time: number; frame: number; label: string }[]>([])
-  const past = useRef<Library[]>([]),
-    future = useRef<Library[]>([])
-  const coalescing = useRef({ key: '', time: 0 })
+  const { clearHistory, breakGroup, record, restore, canUndo, canRedo } = useLibraryHistory(
+    library,
+    shelf.data,
+  )
   const clip = useRef<Record<string, Step>>({})
   const preview = useMemo(
     () => new Preview(skill, { ...runtimeDrill(drill), inspectCollisions: true }),
@@ -156,9 +144,8 @@ export function useDesk() {
   )
   const issues = useMemo(() => diagnose(skill), [skill])
   const duration = rehearsal.length + (drill.tail ?? 0)
-  const lastFrame = reviewing ? Math.min(duration - 1, playback.until) : duration - 1
-  const repeat = loop && !reviewing
-  const current = clamp(frame, 0, duration - 1)
+  const { current, playing, reviewing, setPlaying, setFrame, repeat, setLoop, rate, setRate, seek, start } =
+    usePlayback(skill.demo?.frame ?? 0, duration)
   const world = preview.seek(current).world
   const actionFrame = clamp(world.hero.cast?.frame ?? current, 0, skill.duration - 1)
   const tail = rehearsal.tail
@@ -178,44 +165,6 @@ export function useDesk() {
     const handle = setTimeout(() => setToast(undefined), toast.type === 'error' ? 5200 : 2200)
     return () => clearTimeout(handle)
   }, [toast])
-  useEffect(() => {
-    if (!playing) return
-    let animation = 0,
-      then = performance.now(),
-      acc = 0
-    function tick(now: number) {
-      acc += Math.min(Math.max(0, now - then), 150) * 0.06 * rate
-      then = now
-      const elapsed = Math.floor(acc)
-      if (elapsed > 0) {
-        acc -= elapsed
-        setFrame((n) => (repeat ? (n + elapsed) % duration : Math.min(n + elapsed, lastFrame)))
-      }
-      animation = requestAnimationFrame(tick)
-    }
-    animation = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(animation)
-  }, [playing, repeat, rate, duration, lastFrame])
-  useEffect(() => {
-    if (!repeat && current >= lastFrame) setPlaying(false)
-  }, [repeat, current, lastFrame])
-  useEffect(() => {
-    function hide() {
-      if (document.hidden) setPlaying(false)
-    }
-    document.addEventListener('visibilitychange', hide)
-    return () => document.removeEventListener('visibilitychange', hide)
-  }, [])
-  useEffect(() => {
-    if (!dirty && !typing) return
-    const stop = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', stop)
-    return () => window.removeEventListener('beforeunload', stop)
-  }, [dirty, typing])
-  function seek(n: number) {
-    setPlaying(false)
-    setFrame(clamp(Math.round(n), 0, duration - 1))
-  }
   function seekAction(n: number) {
     if (n >= skill.duration && tail) return seek(tail.worldStart + n - skill.duration)
     const at = rehearsal.frames[n]
@@ -224,10 +173,6 @@ export function useDesk() {
       seek(n)
       if (!rehearsal.incomplete) notify('该动作帧被跳过或已中断，已定位到对应世界帧')
     }
-  }
-  function start(fromStart = false) {
-    if (fromStart || current >= duration - 1) setFrame(0)
-    setPlaying(fromStart || !playing)
   }
   function open(dialog: Dialog) {
     setPlaying(false)
@@ -314,20 +259,13 @@ export function useDesk() {
     setTyping(false)
     setAiBrief('')
     setMarks([])
-    coalescing.current.key = ''
-  }
-  function clearHistory() {
-    past.current = []
-    future.current = []
-    coalescing.current.key = ''
+    breakGroup()
   }
   function persist(book: Library) {
-    if (initial.locked) return fail('原始草稿无法读取，已停止写入。请先导出技能库。')
     try {
-      localStorage.setItem(STORE, storeLibrary(book))
+      write(book)
     } catch (error) {
-      setPersisted(false)
-      return fail('保存失败，已保留本次修改。' + issueText(error))
+      return fail(error)
     }
     if (book !== library) {
       setLibrary(book)
@@ -335,10 +273,7 @@ export function useDesk() {
     }
     // Undo may change field values but cannot remove a copy that was just saved.
     if (!saved.list.some((s) => s.id === book.id) || book !== library) clearHistory()
-    coalescing.current.key = ''
-    setSaved(book)
-    setJsonDraft(null)
-    setPersisted(true)
+    breakGroup()
     return true
   }
   function save(then?: (book: Library) => void) {
@@ -435,13 +370,7 @@ export function useDesk() {
     })
   }
   function push(next: Library, key = '') {
-    const now = performance.now()
-    if (!key || key !== coalescing.current.key || now - coalescing.current.time > 700) {
-      past.current.push(library)
-      if (past.current.length > 80) past.current.shift()
-    }
-    coalescing.current = { key, time: now }
-    future.current = []
+    record(key)
     setLibrary(next)
     setPersisted(false)
     if (isBuiltin(id) && !isBuiltin(next.id)) notify('已生成自定义副本，内置示例保持原样')
@@ -481,17 +410,13 @@ export function useDesk() {
   }
   function history(back: boolean) {
     protect(() => {
-      const [from, to] = back ? [past.current, future.current] : [future.current, past.current]
-      const old = from.at(-1)
-      if (!old) return
-      let state: Library
+      let state: Library | undefined
       try {
-        state = refreshLinks(old, shelf.data)
+        state = restore(back)
       } catch (e) {
         return fail(e)
       }
-      from.pop()
-      to.push(library)
+      if (!state) return
       const doc = state.list.find((s) => s.id === state.id)!
       setLibrary(state)
       setPersisted(false)
@@ -503,7 +428,6 @@ export function useDesk() {
         setFrame(current)
       }
       setPlaying(false)
-      coalescing.current.key = ''
     })
   }
   function apply(s: Skill, key = '', publish = false, linkId?: string) {
@@ -1008,8 +932,8 @@ export function useDesk() {
     issues,
     edit,
     patchStep,
-    canUndo: past.current.length > 0,
-    canRedo: future.current.length > 0,
+    canUndo,
+    canRedo,
     history,
     changeSkill,
     copyDoc,

@@ -77,6 +77,7 @@ const sharedFiles = [
   'docs/statuses.md',
   'docs/resources.md',
   'docs/ai.md',
+  'docs/skill-craft-guide.md',
   'docs/cli.md',
   'docs/skill.schema.json',
 ]

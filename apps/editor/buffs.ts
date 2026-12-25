@@ -1,3 +1,4 @@
+import { conditionAtoms, rewriteCondition, usesBuff } from '../../packages/compiler/conditions'
 import { isPublic, linkBuffs, validate, validateBuffLibrary } from '../../packages/compiler'
 import { BUFF_FIELDS } from '../../packages/schema/catalog'
 import type { Buff, Skill, Step, JsonPrimitive } from '../../packages/schema/model'
@@ -78,14 +79,12 @@ export function editBuff(book: Library, id: string, field: string, value: JsonPr
 }
 
 export function references(s: Skill, id: string) {
-  const status = new RegExp('^!?(?:self|target):' + id + '(?:$|[<>=])')
   const signal = 'buff.' + id + '.'
   return Object.entries(s.steps).filter(
     ([, step]) =>
       resourceRefs(step, 'buff').some((ref) => ref.id === id) ||
       step.on?.startsWith(signal) ||
-      step.when?.replace(/^!/, '').startsWith(signal) ||
-      status.test(step.when ?? ''),
+      conditionAtoms(step.when).some((c) => usesBuff(c, id)),
   )
 }
 
@@ -116,13 +115,13 @@ export function deleteBuff(book: Library, id: string) {
 
 function redirect(step: Step, id: string, next: string) {
   for (const ref of resourceRefs(step, 'buff')) if (ref.id === id) step[ref.key] = next
-  const signal = new RegExp('^(!?)buff\\.' + id + '\\.')
-  if (step.on) step.on = step.on.replace(signal, '$1buff.' + next + '.')
-  if (step.when) {
-    step.when = step.when
-      .replace(signal, '$1buff.' + next + '.')
-      .replace(new RegExp('^(!?(?:self|target):)' + id + '(?=$|[<>=])'), '$1' + next)
-  }
+  const prefix = 'buff.' + id + '.'
+  const rename = (name: string) => 'buff.' + next + '.' + name.slice(prefix.length)
+  if (step.on?.startsWith(prefix)) step.on = rename(step.on)
+  if (step.when)
+    step.when = rewriteCondition(step.when, (c) =>
+      usesBuff(c, id) ? (c.kind === 'signal' ? rename(c.name) : next) : undefined,
+    )
 }
 
 export function renameBuff(book: Library, id: string, next: string): Library {

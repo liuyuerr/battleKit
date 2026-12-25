@@ -51,7 +51,8 @@ async function smoke() {
   assert.equal(count, 19)
   assert.ok(cases >= 68)
   assert.ok(pkg.contents['content/buffs/burn.json'] && pkg.contents['data/buffs.json'])
-  for (const path of ['docs/ai.md', 'docs/cli.md']) assert.ok(pkg.contents[path], path)
+  for (const path of ['docs/ai.md', 'docs/skill-craft-guide.md', 'docs/cli.md'])
+    assert.ok(pkg.contents[path], path)
   const ai = await extract('AI-Skills', 'ai')
   for (const name of ['battlekit-design', 'battlekit-extend']) {
     for (const file of ['SKILL.md', 'agents/openai.yaml'])

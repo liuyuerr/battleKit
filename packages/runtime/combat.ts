@@ -1,5 +1,6 @@
+import type { ProjectileCommand } from '../compiler'
 import { adjustedDamage, changeHealth } from './attributes'
-import type { Actor, Cast, Element, Instruction, Status } from './model'
+import type { Actor, Cast, Command, Element, Instruction, Status } from './model'
 import type { BattleRules, DamageSource } from './rules'
 
 /** A request, independent of whether a target actually loses HP.
@@ -20,7 +21,7 @@ export interface HitEvent {
   readonly time: number
   readonly cast: Cast
   readonly stepId: string
-  readonly step?: Instruction
+  readonly step?: Instruction | ProjectileCommand<'HitEvent'>
   readonly caster: Actor
   readonly target: Actor
   readonly element: Element
@@ -59,7 +60,7 @@ export class LocalBattle {
     source: Exclude<DamageSource, 'settle'>,
     element: Element,
     c: Cast,
-    s?: Instruction,
+    s?: HitEvent['step'],
   ) {
     if (!this.formula) return adjustedDamage(from, target, raw)
     const n = this.formula(from, target, raw, source, element, c, s)
@@ -68,7 +69,7 @@ export class LocalBattle {
   }
 
   /** Grant-time snapshot. Never reapply attack, defense or a project multiplier to settlement. */
-  snapshot(c: Cast, s: Instruction, target: Actor, d: Status['def']) {
+  snapshot(c: Cast, s: Command<'AddBuff'>, target: Actor, d: Status['def']) {
     if (!d.dotPower && !d.dotFlat) return 0
     const raw = (c.actor.attack * d.dotPower + d.dotFlat) * s.factor
     return this.value(c.actor, target, raw, 'tick', d.element, c, s)

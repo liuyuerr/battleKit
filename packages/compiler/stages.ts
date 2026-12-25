@@ -1,3 +1,4 @@
+import { conditionAtoms, parseCondition } from './conditions'
 import type { Skill, Step } from '../schema/model'
 import { validate } from './validate'
 
@@ -50,13 +51,22 @@ export function extractStage(source: Skill, id: string): Skill {
   // A standalone strike has no next stage to reserve. Remove only a pure
   // continuation lock. Keep windows that drive damage, buffs or any other effect.
   const refers = (s: Step, id: string) =>
-    s.on?.startsWith(id + '.') || s.when?.replace(/^!/, '').startsWith(id + '.')
+    s.on?.startsWith(id + '.') ||
+    conditionAtoms(s.when).some((c) => c.kind === 'signal' && c.name.startsWith(id + '.'))
+  const onlyNegates = (when: string | undefined, signal: string) => {
+    const c = when && parseCondition(when)
+    return c && c.kind === 'signal' && c.name === signal && c.negated
+  }
   for (const [key, step] of Object.entries(steps)) {
     if (step.op !== 'InputWindow') continue
     const signal = key + '.accept'
     if (
       !Object.values(source.steps).some(
-        (x) => x.op === 'BeginStage' && !x.disabled && x.start! >= end && x.when === signal,
+        (x) =>
+          x.op === 'BeginStage' &&
+          !x.disabled &&
+          x.start! >= end &&
+          conditionAtoms(x.when).some((c) => c.kind === 'signal' && c.name === signal),
       )
     )
       continue
@@ -66,7 +76,7 @@ export function extractStage(source: Skill, id: string): Skill {
         ([id, x]) =>
           x.op === 'AddCancelPoint' &&
           ((x.on === signal && !x.when && x.allowMove === false) ||
-            (x.when === '!' + signal && !x.on && x.allowMove !== false)) &&
+            (!x.on && x.allowMove !== false && onlyNegates(x.when, signal))) &&
           !Object.values(steps).some((y) => refers(y, id)),
       )
     )

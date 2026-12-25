@@ -1,3 +1,4 @@
+import { conditionAtoms, rewriteCondition } from '../../packages/compiler/conditions'
 import { projectileLibrary, buffLibrary as defaultBuffs, skills as builtins } from '../../content'
 import {
   CATALOG,
@@ -8,7 +9,14 @@ import {
   isId,
 } from '../../packages/schema/catalog'
 import { referenceId, timedTarget } from './commands'
-import { validate, diagnose, stepEnd, linkProjectiles, validateBuffLibrary } from '../../packages/compiler'
+import {
+  validate,
+  diagnose,
+  stepEnd,
+  landingLauncher,
+  linkProjectiles,
+  validateBuffLibrary,
+} from '../../packages/compiler'
 import { isHitEvent, type InputKey, type Op, type Skill, type Step } from '../../packages/schema/model'
 import type { TimelineItem } from './timeline'
 import type { rehearse } from './rehearse'
@@ -437,23 +445,38 @@ function redirect(a: Step, names: Record<string, string>) {
     const ref = a[key]
     if (ref?.startsWith('shot:') && Object.hasOwn(names, ref.slice(5))) a[key] = 'shot:' + names[ref.slice(5)]
   }
-  for (const ref of ['when', 'on'] as const) {
-    if (!a[ref]) continue
-    const value = a[ref]!.replace(/^!/, ''),
-      [id, sig] = value.split('.')
-    if (sig && value.split('.').length === 2 && Object.hasOwn(names, id))
-      a[ref] = (a[ref]!.startsWith('!') ? '!' : '') + names[id] + '.' + sig
+  function signal(value: string) {
+    const parts = value.split('.')
+    return parts.length === 2 && Object.hasOwn(names, parts[0]) ? names[parts[0]] + '.' + parts[1] : value
   }
+  if (a.on) a.on = signal(a.on)
+  if (a.when) a.when = rewriteCondition(a.when, (c) => (c.kind === 'signal' ? signal(c.name) : undefined))
 }
 export function dependencies(s: Skill, ids: string[]) {
   const remove = new Set(ids)
+  const writers = new Map<string, string[]>()
+  const sources = Object.entries(s.steps).map(([id, a]) => {
+    if (a.op === 'SetVariable' && a.variable) {
+      const ids = writers.get(a.variable) ?? []
+      ids.push(id)
+      writers.set(a.variable, ids)
+    }
+    const atoms = conditionAtoms(a.when)
+    const counters = atoms.filter((c) => c.kind === 'var').map((c) => c.name)
+    const signals = atoms.filter((c) => c.kind === 'signal').map((c) => c.name)
+    if (a.on) signals.push(a.on)
+    const owners = signals.filter((v) => v.split('.').length === 2).map((v) => v.split('.')[0])
+    const launcher = landingLauncher(a)
+    if (launcher) owners.push(launcher)
+    return { id, owners, counters }
+  })
   for (;;) {
     const n = remove.size
-    for (const [id, a] of Object.entries(s.steps)) {
+    for (const { id, owners, counters } of sources) {
+      // Multiple steps may supply the same counter. Removing one does not orphan its readers.
       if (
-        [a.when, a.on].some(
-          (k) => k && k.split('.').length === 2 && remove.has(k.replace(/^!/, '').split('.')[0]),
-        )
+        owners.some((owner) => remove.has(owner)) ||
+        counters.some((name) => writers.get(name)?.every((writer) => remove.has(writer)))
       )
         remove.add(id)
     }

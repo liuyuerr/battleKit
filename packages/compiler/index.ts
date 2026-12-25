@@ -1,28 +1,60 @@
+import { conditionAtoms, usesBuff } from './conditions'
+import type { FieldKey, ProjectileFieldKey, SpanOp } from '../schema/catalog'
 import { PROJECTILE_CATALOG, BUFF_FIELDS, CATALOG, PROJECTILE_FIELDS, defaults } from '../schema/catalog'
 import {
   isHitEvent,
   type Skill,
   type StepFields,
+  type BuiltinOp,
   type Buff,
   type ProjectileAction,
   type ProjectileStep,
+  type ProjectileOp,
   type Projectile,
 } from '../schema/model'
 import { commandHandler, type CommandHandler } from '../runtime/commands'
-import { isPublic, parseCondition, validate, type Condition } from './validate'
+import { isPublic, landingLauncher, parseCondition, validate, type Condition } from './validate'
 export * from './validate'
 
-export type Instruction = Required<StepFields> & {
-  id: string
-  condition?: Condition
-  index: number
+type Header = Pick<StepFields, 'start' | 'on' | 'when' | 'repeat' | 'every'> &
+  Required<Pick<StepFields, 'order' | 'element' | 'label'>> & {
+    id: string
+    condition?: Condition
+    index: number
+  }
+// Only catalog parameters have defaults. Scheduling fields keep their actual optionality.
+export type Command<O extends BuiltinOp> = O extends BuiltinOp
+  ? Header & { op: O; handler?: never; signals?: never } & Required<Pick<StepFields, FieldKey<O>>> &
+      (O extends SpanOp ? { start: number; endExclusive: number } : { endExclusive?: never }) &
+      (O extends 'BeginStage' ? { start: number } : {})
+  : never
+export type SpanCommand = Command<SpanOp>
+export type ExtensionInstruction = Header & {
+  op: string
   handler?: CommandHandler
-  signals?: readonly string[]
+  signals: readonly string[]
+  endExclusive?: never
+  target?: StepFields['target']
 }
-export type ProjectileMove = Required<ProjectileStep> & { op: 'MoveProjectile'; id: string }
-export type ProjectileSearch = Instruction & { op: 'FindTarget'; reacquire: boolean }
-export type ProjectileCommand =
-  ProjectileMove | ProjectileSearch | (Instruction & { op: 'HitEvent' | 'PlayCue' | 'EmitSignal' })
+export type Instruction = Command<Exclude<BuiltinOp, 'Damage'>> | ExtensionInstruction
+// A projectile command has its own timing and a smaller field set than its character namesake.
+export type ProjectileCommand<O extends ProjectileOp = ProjectileOp> = O extends ProjectileOp
+  ? Pick<ProjectileStep, 'start' | 'on'> & {
+      op: O
+      id: string
+      label: string
+      element: Skill['element']
+    } & Required<Pick<ProjectileStep, ProjectileFieldKey<O>>> &
+      (O extends 'MoveProjectile'
+        ? { start: number; endExclusive: number }
+        : O extends 'HitEvent'
+          ? { metric: 'none'; target: 'hit'; on: 'hit' }
+          : O extends 'FindTarget'
+            ? { start: number }
+            : {})
+  : never
+export type ProjectileMove = ProjectileCommand<'MoveProjectile'>
+export type ProjectileSearch = ProjectileCommand<'FindTarget'>
 export type ProjectileActionPlan = Omit<ProjectileAction, 'steps'> & {
   schedule: Record<string, ProjectileCommand[]>
 }
@@ -141,7 +173,7 @@ export function compile(data: unknown): Program {
       ...(handler ? { handler, signals: d.signals } : {}),
     } as Instruction
     // Legacy fall prototypes stored the launch height in the definition. A step may override it.
-    if (op === 'SpawnProjectile' && src.offsetY === undefined) {
+    if (!i.signals && i.op === 'SpawnProjectile' && src.offsetY === undefined) {
       const def = projectiles[i.projectile]
       if (def.motion === 'fall' && (!i.socket || i.anchor === 'point' || i.anchor === 'world'))
         i.offsetY = def.height
@@ -176,16 +208,22 @@ export function stripEditorData(s: Skill): Skill {
   delete out.category
   delete out.variantOf
   delete out.demo
+  const conditions = new Map(Object.values(out.steps).map((step) => [step, conditionAtoms(step.when)]))
   for (const [key, step] of Object.entries(out.steps)) {
     delete step.label
     if (
       step.disabled &&
       !Object.values(out.steps).some((x) => {
-        const condition = x.when ? parseCondition(x.when) : undefined
         return (
           x.on?.startsWith(key + '.') ||
-          (condition?.kind === 'signal' && condition.name.startsWith(key + '.')) ||
-          (step.op === 'SetVariable' && condition?.kind === 'var' && condition.name === step.variable)
+          landingLauncher(x) === key ||
+          conditions
+            .get(x)!
+            .some(
+              (c) =>
+                (c.kind === 'signal' && c.name.startsWith(key + '.')) ||
+                (step.op === 'SetVariable' && c.kind === 'var' && c.name === step.variable),
+            )
         )
       })
     )
@@ -200,7 +238,6 @@ export function stripEditorData(s: Skill): Skill {
     if (
       references('buff', id) ||
       used.some((x) => {
-        const c = x.when ? parseCondition(x.when) : undefined
         return (
           (x.op === 'SettleBuff' && !x.buff && x.tag === out.buffs![id].tag) ||
           (isHitEvent(x.op) &&
@@ -209,8 +246,7 @@ export function stripEditorData(s: Skill): Skill {
             !x.buff &&
             (!x.tag || x.tag === out.buffs![id].tag)) ||
           x.on?.startsWith('buff.' + id + '.') ||
-          (c?.kind === 'signal' && c.name.startsWith('buff.' + id + '.')) ||
-          ((c?.kind === 'self' || c?.kind === 'target') && c.name === id)
+          conditions.get(x)!.some((c) => usesBuff(c, id))
         )
       })
     )

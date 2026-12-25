@@ -1,9 +1,23 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
+// Embed only the short design reference in both editors. The full guide stays in docs.
+const craftBrief = readFileSync('docs/skill-craft-guide.md', 'utf8')
+  .replaceAll('\r\n', '\n')
+  .match(/<!-- battlekit:brief -->([\s\S]*?)<!-- \/battlekit:brief -->/)?.[1]
+  .trim()
+
+export function buildDefines(label = buildLabel()) {
+  return {
+    __BK_LABEL__: JSON.stringify(label),
+    __BK_CRAFT_BRIEF__: JSON.stringify(craftBrief ?? ''),
+  }
+}
+
 /** The same source produces the same build label in both web and offline builds. */
 export function buildLabel() {
   const h = createHash('sha256')
+  h.update(craftBrief ?? '').update('\0')
   const files = [
     'index.html',
     'play.html',

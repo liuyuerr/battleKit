@@ -123,6 +123,7 @@
       "op": "PlaySound",
       "label": "离手",
       "start": 19,
+      "when": "aim.captured",
       "soundId": "cast",
       "gain": 0.84,
       "minGap": 6
@@ -131,6 +132,7 @@
       "op": "SceneDim",
       "label": "坠星掩光",
       "start": 19,
+      "when": "aim.captured",
       "ticks": 53,
       "opacity": 0.53,
       "fadeIn": 19,

@@ -243,6 +243,7 @@ export interface StepFields {
   ticks?: number
   cue?: Cue
   bindCast?: boolean
+  bindLanding?: boolean
   positiveOnly?: boolean
   accentAt?: number
   poseHold?: number

@@ -31,6 +31,12 @@ const numbers: Record<string, [number, number, boolean]> = {
   playerHp: [1, 1e8, true],
   targetHp: [1, 1e8, true],
   distance: [0.5, 12, false],
+  walkSpeed: [0, 1e5, false],
+  knockbackDecay: [0, 0.9999, false],
+  respawnTicks: [1, 1e5, true],
+  playerRadius: [0, 1e5, false],
+  targetRadius: [0, 1e5, false],
+  enemyAttack: [0, 1e5, false],
   incomingAt: [-1, 35999, true],
   interruptAt: [0, 35999, true],
 }
@@ -48,7 +54,14 @@ function drill(raw: unknown): Drill {
         (!int || Number.isInteger(v))
       )
         continue
-    } else if ((k === 'autoInput' || k === 'visuals') && typeof v === 'boolean') continue
+    } else if ((k === 'autoInput' || k === 'visuals' || k === 'respawn') && typeof v === 'boolean') continue
+    else if (
+      k === 'bounds' &&
+      obj(v) &&
+      Object.keys(v).length === 2 &&
+      [v.x, v.z].every((x) => typeof x === 'number' && x >= 0.1 && x <= 1e5)
+    )
+      continue
     else if (k === 'face' && (v === 1 || v === -1)) continue
     else if (
       k === 'keys' &&
@@ -120,7 +133,7 @@ export function verify(file = builtins, bank?: Record<string, Projectile>) {
         ...w.stats,
         heroHp: w.hero.hp,
         firstHp: w.enemies[0].hp,
-        remainingProjectiles: w.bullets.length,
+        remainingProjectiles: w.activeProjectiles,
         remainingEntities: w.entities.length,
       }
       const errors = Object.entries(row.expect).flatMap(([k, v]) =>

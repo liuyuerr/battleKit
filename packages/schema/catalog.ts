@@ -8,6 +8,7 @@ import {
   PROJECTILE_EVENTS,
   PROJECTILE_OPS,
   type ProjectileOp,
+  type ProjectileStep,
   INPUTS,
   POSES,
   SHAPES,
@@ -17,6 +18,7 @@ import {
   TARGET_SORTS,
   type BuiltinOp,
   type Field,
+  type StepFields,
   type Op,
   type Operation,
 } from './model'
@@ -31,29 +33,33 @@ export const PROJECTILE_ID_PATTERN = '^[A-Za-z0-9_\u3400-\u9fff][A-Za-z0-9_.:@/ 
 export const isProjectileId = (s: string) =>
   new RegExp(PROJECTILE_ID_PATTERN, 'u').test(s) && !['__proto__', 'constructor', 'prototype'].includes(s)
 export const isId = (s: string) => new RegExp(ID_PATTERN).test(s) && s !== 'constructor' && s !== 'prototype'
-export const n = (
-  key: string,
+// Keep literal field names for the compiler without keeping catalog data in timeline.mjs.
+type Keyed<K extends string> = Field & { key: K }
+type CoreField = Keyed<keyof StepFields>
+type CoreOperation = Omit<Operation, 'fields'> & { fields: CoreField[] }
+export const n = <K extends string>(
+  key: K,
   title: string,
   value: number,
   min: number,
   max: number,
   step = 1,
   unit = '',
-): Field => ({ key, title, type: 'number', default: value, min, max, step, unit })
+): Keyed<K> => ({ key, title, type: 'number', default: value, min, max, step, unit })
 const label = (values: readonly string[], names: string) =>
   values.map((v, i) => [v, names.split('|')[i]] as const)
-const choice = (
-  key: string,
+const choice = <K extends string>(
+  key: K,
   title: string,
   options: readonly (readonly [string, string])[],
   def = options[0][0],
-): Field => ({ key, title, type: 'choice', default: def, options })
-const art = (
-  key: string,
+): Keyed<K> => ({ key, title, type: 'choice', default: def, options })
+const art = <K extends string>(
+  key: K,
   title: string,
   options: NonNullable<Field['options']>,
   def = options[0][0],
-): Field => ({
+): Keyed<K> => ({
   key,
   title,
   type: 'text',
@@ -62,7 +68,7 @@ const art = (
   pattern: ART_ID_PATTERN,
   hint: '输入项目资源 ID，或从建议选择内置资源。可先填写，再到特效库导入同名图片。',
 })
-const ref = (key: 'buff' | 'projectile', title: string): Field => ({
+const ref = <K extends 'buff' | 'projectile'>(key: K, title: string): Keyed<K> => ({
   key,
   title,
   type: key,
@@ -70,7 +76,7 @@ const ref = (key: 'buff' | 'projectile', title: string): Field => ({
   required: true,
   pattern: key === 'projectile' ? PROJECTILE_ID_PATTERN : ID_PATTERN,
 })
-const id = (key: string, title: string, value: string): Field => ({
+const id = <K extends string>(key: K, title: string, value: string): Keyed<K> => ({
   key,
   title,
   type: 'text',
@@ -94,26 +100,26 @@ const anchors = [...TARGETS, 'point', 'world', 'object'] as const
 const anchor = (def = 'self') =>
   choice('anchor', '坐标原点', label(anchors, '施法者|事件位置|最近敌人|已记录位置|世界原点|指定对象'), def)
 const point = { ...id('point', '位置名称', 'aim'), required: false }
-const object: Field = {
+const object = {
   key: 'object',
   title: '对象 ID',
   type: 'text',
   default: '100',
   hint: '演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。',
-}
-const socket: Field = {
+} satisfies CoreField
+const socket = {
   key: 'socket',
   title: '挂点名称',
   type: 'text',
   default: '',
   hint: '留空使用默认原点。可填 head、chest、hand 或项目挂点名。',
-}
+} satisfies CoreField
 const offsetY = n('offsetY', '高度偏移 Y', 0, -24, 36, 0.1, 'm')
 const element = () => choice('element', '元素', ELEMENT_LABELS, 'physical')
 const offset = [n('forward', '前向偏移', 0, -15, 15, 0.1, 'm'), n('offsetZ', '纵深偏移', 0, -8, 8, 0.1, 'm')]
 const movement = [n('distance', '前进距离', 2, -16, 16, 0.1, 'm'), n('depth', '纵深位移', 0, -8, 8, 0.1, 'm')]
 const list = { ...id('list', '目标列表', 'targets'), required: false }
-const selection: Field[] = [
+const selection = [
   choice('side', '目标阵营', label(TARGET_SIDES, '敌方|友方（含自身）|全部')),
   { key: 'excludeSelf', type: 'boolean', title: '排除自己', default: false },
   choice(
@@ -129,7 +135,7 @@ const selection: Field[] = [
     required: false,
     hint: '可留空。由项目的战斗接口读取，如 boss_first。演武场默认按上面的设置选取。',
   },
-]
+] satisfies CoreField[]
 const volume = [
   anchor(),
   point,
@@ -145,20 +151,20 @@ const volume = [
 ]
 const factor = [n('power', '攻击倍率', 1, 0, 100, 0.05, '×'), n('flat', '附加数值', 0, 0, 99999)]
 const ticks = (t: number) => n('ticks', '持续帧数', t, 1, 300, 1, '帧')
-const bindCast: Field = {
+const bindCast = {
   key: 'bindCast',
   title: '随动作结束收起',
   default: false,
   type: 'boolean',
   hint: '用于蓄力、引导等依赖施法的特效。已脱手的投射物效果通常保持关闭。',
-}
-const positiveOnly: Field = {
+} satisfies CoreField
+const positiveOnly = {
   key: 'positiveOnly',
   title: '仅正数结算时播放',
   default: false,
   type: 'boolean',
   hint: '监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。',
-}
+} satisfies CoreField
 const minGap = {
   ...n('minGap', '最小触发间隔', 1, 1, 600, 1, '帧'),
   hint: '同一次施放的同一事件按世界帧合并，同帧多目标只触发一次。',
@@ -173,7 +179,7 @@ const filterTag = { ...id('tag', '状态标签', ''), required: false, hint: '�
 const filterBuff = { ...ref('buff', '指定状态'), required: false }
 const takeStacks = n('stacks', '消耗层数 · 0 为全部', 0, 0, 100)
 
-const hitEvent: Operation = {
+const hitEvent = {
   name: '命中事件',
   track: '判定',
   color: '#ef7263',
@@ -199,9 +205,9 @@ const hitEvent: Operation = {
     n('perUnit', '每单位增伤', 0, 0, 100, 0.05, '×'),
     n('cap', '计数上限', 100, 1, 9600),
   ],
-}
+} satisfies CoreOperation
 
-const coreCatalog: Record<BuiltinOp, Operation> = {
+const coreCatalog = {
   Pose: {
     name: '角色动作',
     track: '动画',
@@ -541,6 +547,13 @@ const coreCatalog: Record<BuiltinOp, Operation> = {
       ticks(16),
       n('scale', '大小', 1, 0.1, 6, 0.05, '×'),
       bindCast,
+      {
+        key: 'bindLanding',
+        title: '绑定弹体落点',
+        type: 'boolean',
+        default: false,
+        hint: '指定对象填 shot:发射事件ID。发射后在该弹体的落点播放，落地帧后结束，提前销毁时立即收起。',
+      },
       positiveOnly,
       { key: 'sound', title: '播放配套音效', default: true, type: 'boolean' },
     ],
@@ -631,7 +644,12 @@ const coreCatalog: Record<BuiltinOp, Operation> = {
     signals: instant,
     fields: [id('signal', '信号名', 'phase_change')],
   },
-}
+} satisfies Record<BuiltinOp, CoreOperation>
+
+export type FieldKey<O extends BuiltinOp> = (typeof coreCatalog)[O]['fields'][number]['key']
+export type SpanOp = {
+  [O in BuiltinOp]: (typeof coreCatalog)[O] extends { span: number } ? O : never
+}[BuiltinOp]
 
 /** Live metadata only. Executable handlers are kept outside the authoring catalog. */
 export const CATALOG: Record<Op, Operation> = Object.assign(operationTable, coreCatalog)
@@ -644,8 +662,10 @@ export function commandTiming(op: Op) {
 
 /** The projectile editor shares the command descriptors that make sense for a moving object.
  * Character movement, inputs and cast-local variables cannot escape into this scope. */
-const only = (op: BuiltinOp, keys: string[]) => CATALOG[op].fields.filter((f) => keys.includes(f.key))
-export const PROJECTILE_CATALOG: Record<ProjectileOp, Operation> = {
+const only = <O extends BuiltinOp, K extends FieldKey<O>>(op: O, keys: K[]) =>
+  CATALOG[op].fields.filter((field): field is Keyed<K> => keys.some((key) => key === field.key))
+type LocalOperation = Omit<Operation, 'fields'> & { fields: Keyed<keyof ProjectileStep>[] }
+const projectileCatalog = {
   MoveProjectile: {
     name: '飞行控制',
     track: '位移',
@@ -702,8 +722,11 @@ export const PROJECTILE_CATALOG: Record<ProjectileOp, Operation> = {
     hint: '在投射物或命中点播放特效，不绑定角色动作。',
     fields: only('PlayCue', ['cue', 'element', 'ticks', 'scale', 'sound']),
   },
-  EmitSignal: { ...CATALOG.EmitSignal, hint: '可选。用自定义名称把当前位置和目标传给发射步骤的监听器。' },
-}
+  EmitSignal: { ...coreCatalog.EmitSignal, hint: '可选。用自定义名称把当前位置和目标传给发射步骤的监听器。' },
+} satisfies Record<ProjectileOp, LocalOperation>
+export type ProjectileFieldKey<O extends ProjectileOp> =
+  (typeof projectileCatalog)[O]['fields'][number]['key']
+export const PROJECTILE_CATALOG: Record<ProjectileOp, Operation> = projectileCatalog
 /** Projectile actions have local events and timing rules, even for names shared with character commands. */
 export function projectileCommandInfo() {
   const cueTiming = 'start | on=' + PROJECTILE_EVENTS.join(',')

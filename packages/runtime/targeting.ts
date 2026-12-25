@@ -1,6 +1,7 @@
+import type { ProjectileSearch } from '../compiler'
 import type { TargetSide, TargetSort } from '../schema/model'
 import { dist2, touches, type Point, type Volume } from './geometry'
-import type { Actor, Cast, Instruction } from './model'
+import type { Actor, Cast, Command, Instruction } from './model'
 import type { World } from './world'
 
 export type TargetPurpose =
@@ -28,7 +29,7 @@ export interface TargetQuery extends TargetOptions {
   sort: TargetSort
   maxTargets: number
   cast?: Cast
-  step?: Instruction
+  step?: Instruction | ProjectileSearch
 }
 
 /** All objects are borrowed during a synchronous call. Neither the candidate pool nor its order is modified. */
@@ -37,7 +38,7 @@ export function queryFor(
   purpose: TargetPurpose,
   options: TargetOptions,
   cast?: Cast,
-  step?: Instruction,
+  step?: Instruction | ProjectileSearch,
 ): TargetQuery {
   const caster = cast?.actor ?? options.caster ?? w.hero
   return {
@@ -141,7 +142,7 @@ interface SavedList {
 export class TargetLists {
   private readonly lists = new WeakMap<Cast, Map<string, SavedList>>()
 
-  save(cast: Cast, step: Instruction, selected: Actor[]) {
+  save(cast: Cast, step: Command<'FindTarget'>, selected: Actor[]) {
     let slots = this.lists.get(cast)
     if (!slots) this.lists.set(cast, (slots = new Map()))
     slots.set(step.list, {

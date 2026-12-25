@@ -34,12 +34,17 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
   protected abstract target(cast: Cast<T>, by: string, context: Context<T>, step: Instruction): T | undefined
   protected abstract notice(cast: Cast<T>, kind: TraceKind, id: string, note: string, amount?: number): void
 
-  private matches(c: Condition, cast: Cast<T>, ctx: Context<T>) {
+  private matches(c: Condition, cast: Cast<T>, target: () => T | undefined): boolean {
+    if ('items' in c) {
+      const matches = (item: Condition) => this.matches(item, cast, target)
+      const result = c.kind === 'all' ? c.items.every(matches) : c.items.some(matches)
+      return c.negated ? !result : result
+    }
     let value = 0
     if (c.kind === 'signal') value = Number(cast.flagged.has(c.name))
     else if (c.kind === 'var') value = cast.vars.get(c.name) ?? 0
     else {
-      const a = c.kind === 'self' ? cast.actor : ctx.target
+      const a = c.kind === 'self' ? cast.actor : target()
       value = a ? this.stacks(cast, a, c.name) : 0
     }
     const result =
@@ -184,10 +189,16 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
   private execute(c: Cast<T>, s: Instruction, ctx: Context<T>) {
     if (this.exhausted) return
     if (s.condition) {
-      const check =
-        !ctx.target && s.condition.kind === 'target'
-          ? { ...ctx, target: this.target(c, s.target, ctx, s) }
-          : ctx
+      // A short-circuited branch never asks the host to resolve a target.
+      let resolved = !!ctx.target
+      let target = ctx.target
+      const check = () => {
+        if (!resolved) {
+          resolved = true
+          target = this.target(c, 'target' in s ? (s.target ?? 'hit') : 'hit', ctx, s)
+        }
+        return target
+      }
       if (!this.matches(s.condition, c, check)) {
         if (s.op === 'BeginStage') this.end(c)
         return
@@ -206,6 +217,11 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
       })
       if (s.op === 'Move') this.notice(c, 'move', s.id, '位移', s.distance)
       this.raise(c, s.id + '.start', { target: a })
+      return
+    }
+    if (s.signals) {
+      this.raise(c, s.id + '.start', ctx)
+      this.command(c, s, ctx)
       return
     }
     if (s.op === 'BeginStage') {
@@ -243,7 +259,7 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
 /** Build artifact for a game that already implements command handlers. Only exchange validated
  * author JSON with tools. Compiled plans are trusted, versioned, build-time data. */
 export interface TimelinePlan extends Omit<Program, 'ops' | 'schedule' | 'listeners'> {
-  format: 1
+  format: 1 | 2
   ops: Instruction[]
   schedule: [number, number[]][]
   listeners: [string, number[]][]
@@ -255,7 +271,8 @@ function indices<K>(table: ReadonlyMap<K, Instruction[]>): [K, number[]][] {
 export function makePlan(p: Program): TimelinePlan {
   return {
     ...p,
-    format: 1,
+    // Old schedulers must reject groups rather than interpret them as a single stack check.
+    format: p.ops.some((s) => s.condition && 'items' in s.condition) ? 2 : 1,
     ops: p.ops.map(({ handler: _ignored, ...op }) => op),
     schedule: indices(p.schedule),
     listeners: indices(p.listeners),
@@ -265,7 +282,7 @@ export function makePlan(p: Program): TimelinePlan {
 /** Fail at load time if a gameplay capability has not been implemented in this host. */
 export function loadPlan(plan: TimelinePlan, supported: Iterable<string>): Program {
   const { format, ops, schedule, listeners, ...rest } = plan
-  if (format !== 1) throw new Error('不支持的时间轴版本')
+  if (format !== 1 && format !== 2) throw new Error('不支持的时间轴版本')
   const allowed = new Set(supported)
   for (const op of [
     'InputWindow',

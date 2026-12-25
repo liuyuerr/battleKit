@@ -47,6 +47,21 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 
 **分清演示与实际输入。** 运行时精简数据不带 `demo`。直接使用 `World` 时明确传入目标数和站位，并逐帧发送当前按住的键。要复核作者稿录入的连段，使用 `Preview` 配合已展开引用并保留 `demo` 的作者稿，或将演示数据存进独立测试夹具。
 
+## 场地与操控
+
+参考战斗使用 XZ 平面，角色沿 X 轴朝左或朝右，Y 高度用于表现。下面的默认值可在每个 `World` 或 `Preview` 中独立覆盖，`world.options` 返回本场实际配置。角色移动、击退、瞬移和复活都受场地限制。角色半径参与碰撞，空气墙限制角色中心。
+
+| WorldOptions 字段 | 默认值 | 用途 |
+| --- | --- | --- |
+| `bounds` | `{ x: 7.2, z: 3.4 }` | 以原点为中心的两个半轴长度，单位米 |
+| `walkSpeed` | 0.069 | 每帧步行米数，之后应用状态、项目倍率和输入强度 |
+| `knockbackDecay` | 0.76 | 每帧保留的速度比例，范围 0～0.9999。初速度为推拉距离乘以一减该比例，填 0 时下一帧走完 |
+| `respawnTicks` | 85 | 开启 `respawn` 后从死亡到复活的世界帧数 |
+| `playerRadius`、`targetRadius` | 0.32、0.38 | 玩家和敌方的初始碰撞半径，单位米 |
+| `enemyAttack` | 85 | 敌方初始攻击力，也用于模拟来袭 |
+
+`players` 可设置 1～10 名同队演练角色。`step(input, incoming, interrupt)` 将同一组按键交给所有玩家角色，后两个开关仅作用于 `hero`，即 `players[0]`。空闲敌人默认面向主角。可按角色调用 `cast`、`walk` 和 `interrupt(actor)`。独立玩家输入由宿主按角色驱动 Timeline。
+
 ## 标准命令与项目扩展
 
 | 分工 | 命令 | 约定 |
@@ -74,7 +89,9 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 - 每帧依次处理可选打断、状态到期与周期、击退、玩家输入与双方动作、训练来袭、投射物、临时实体、跳转。推进动作帧时先处理到期区间的结束信号，再执行本帧的定时步骤。`BeginStage` 必须填 `start`，在这些定时步骤中优先检查它的 `when`。条件不成立则立即收招。其余按帧事件依 `order` 及稳定 ID 升序执行。持续事件使用 `[start, endExclusive)`，先开启区间，再推进本帧动作和移动、输入、窗口判定。`AreaQuery` 属于执行时立即查询。信号监听同步执行。
 - `HitStop` 令后续指定帧暂停当前动作。按键边沿、状态、弹道仍随世界更新。`Transition` 只允许向后续动作帧跳转，或用 -1 结束，下一次动作推进时生效。跳转清理旧区间，已跳过的帧不会补发。`interrupt` 停止动作，不合成正常结束事件。已施加的状态继续，弹道依 `onInterrupt` 继续或销毁。
 - `InputWindow` 的 `hold` 要求连续动作帧，`press` 和 `release` 按世界帧缓存边沿，`bufferTicks` 是可提前的帧数。一个边沿只被消费一次。成功发 `.accept`，未接续自然结束发 `.miss`。网页把正在施放的技能键或触屏「施放」映射为 `attack`，把闪避键或闪避按钮映射为 `dodge`。默认 K 闪避、J 独立施放影遁反击。网页宿主按 `apps/playground/loadout.json` 中的技能槽和快捷键建立查找表。Tab 与 Shift+Tab 只切换选择。其他技能按键不能延续先前的蓄力或确认其连击。蓄力由技能的 `InputWindow` 决定，填 `input=attack`、`mode=hold` 和 `holdTicks`。旧稿 `charge` 会从同一次攻击输入获得兼容映射。独立宿主可以自行映射语义按键。
-- `on` 选择触发信号，`when` 检查单个门槛。`cut.hit` 表示这次施放中已发生的信号，`var:combo>=2` 检查本次计数，`target:burn>=2`、`self:evade` 分别检查当前事件目标和施法者身上对应状态的当前层数。私有状态只读本次技能 ID 和施加者，公共状态按共享范围读取。前置 `!` 取反。
+- `on` 选择触发信号，`when` 在步骤执行时检查条件。`cut.hit` 表示这次施放中已发生的信号，`var:combo>=2` 检查本次计数，`target:burn>=2`、`self:evade` 分别检查当前事件目标和施法者身上对应状态的当前层数。私有状态只读本次技能 ID 和施加者，公共状态按共享范围读取。前置 `!` 取反。
+- `when` 是最长 512 字符的字符串。按 `!`、`&&`、`||` 的优先级求值，可嵌套 16 层括号。支持整数比较 `==`、`>=`、`<=`、`>`、`<`，省略时按 `>=1` 判断。例如 `target:burn && (!self:slow || var:combo>=2)` 要求目标有灼烧，且施法者未减速或连击达到两次。所有分支在编译时校验，执行时按从左到右的顺序短路。没有目标时目标层数为 0。
+- 单条件仍生成格式 1 的预编译计划。含组合条件的计划使用格式 2，需配套更新 `timeline.mjs`。当前 `loadPlan` 可读两种格式。技能作者稿仍为 v1。
 
 ### 命中、伤害与状态
 
@@ -92,7 +109,7 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 2. `HitEvent` 将目标、元素、倍率等交给宿主。默认网页战斗对未无敌的存活目标计算 `max(0, round((attack × power + flat) × stacks × (1 + 增伤) × (1 + 易伤) × 100 / (100 + defense)))`。属性读取结算时的值，`stacks` 取当前状态事件的层数，缺省为 1。先吸收护盾，实际扣血不超过剩余生命。
 3. 实际扣血后发 `.applied`，击倒后发 `.kill`。无敌、护盾完全吸收或取整后为零触发 `.blocked`。累计伤害只统计对外造成的生命损失。`Heal` 按攻击倍率与固定值取整，封顶至最大生命。
 4. 状态独立于动作时钟。先处理到期，然后处理周期，再执行该帧技能。死亡清空状态。共享范围和计时策略见下文。
-5. 设置来袭世界帧会让最近敌人以攻击力 85 攻击一次。`combat.incoming`、`combat.blocked` 和 `combat.damaged` 表示此次训练攻击开始、被抵挡和造成实际伤害，仅在有活动施法时向其派发。格挡反击监听防守方的 `<窗口 ID>.block`。日志的 `caster` 为攻击者。演武场默认木桩，自动来袭关闭，H 或训练设置可开启测试。启用敌方 AI 时暂停这两种模拟来袭。敌人使用自己的动作、范围与 HitEvent 发起普通直击，照常受格挡、霸体和打断规则约束。编辑器和命令行使用预设，`Drill.incomingAt=-1` 可关闭。
+5. 设置来袭世界帧会让最近敌人以默认攻击力 85 攻击一次。`combat.incoming`、`combat.blocked` 和 `combat.damaged` 表示此次训练攻击开始、被抵挡和造成实际伤害，仅在有活动施法时向其派发。格挡反击监听防守方的 `<窗口 ID>.block`。日志的 `caster` 为攻击者。演武场默认木桩，自动来袭关闭，H 或训练设置可开启测试。启用敌方 AI 时暂停这两种模拟来袭。敌人使用自己的动作、范围与 HitEvent 发起普通直击，照常受格挡、霸体和打断规则约束。编辑器和命令行使用预设，`Drill.incomingAt=-1` 可关闭。
 
 ## 连段与受击
 
@@ -104,7 +121,7 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 
 ## 主动取消
 
-在动作帧执行 `AddCancelPoint`，分别设 `allowMove` 和 `allowSkill`。最新执行的标记覆盖上一个，持续到下一段入口或本次动作结束。两项都关可关闭窗口。动作自然播放时不跳帧。演武场用移动输入或新技能请求尝试打断，冷却失败、锁定、停顿期间不消耗动作。默认按 `onCancel` 保留或移除发出的弹体，省略时继承 `onInterrupt`。强制打断直接按 `onInterrupt` 处理。被强制移除的弹体不会触发落地爆炸。
+在动作帧执行 `AddCancelPoint`，分别设 `allowMove` 和 `allowSkill`。最新执行的标记覆盖上一个，持续到下一段入口或本次动作结束。两项都关可关闭窗口。动作自然播放时不跳帧。演武场用移动输入或新技能请求尝试打断，冷却失败、锁定、停顿期间不消耗动作。默认按 `onCancel` 保留或移除发出的弹体，省略时继承 `onInterrupt`。强制打断直接按 `onInterrupt` 处理。被强制移除的弹体不会触发落地爆炸。主动销毁、打断销毁和独立动作弹体失去宿主（`ownerLost`）都只记一次 `projectileEnd`，标有 `forced: true` 和 `reason`。自然到期、正常动作结束和穿透用尽会派发 `.expire`。弹体在结束回调前释放名额，回调中新生的弹体从下一世界帧开始飞行。同步回调里读 `world.activeProjectiles` 可获得存活数，遍历 `world.bullets` 时跳过 `removed`，遍历结束后数组自动清理。
 
 [环身剑阵](../content/skills/orbit_blades.json) 第 14 帧出剑并开放两项权限，F15 结束动作，独立飞剑继续跟随。只删姿势轨道不会缩短动作时长。反例见 [疾风旋斩](../content/skills/whirlwind.json)，全程不放主动取消点，允许受击打断。演武场的闪避也遵循接招权限。独立 Timeline 只保存 `cast.cancelPoint`，接招条件、冷却校验和实体清理由宿主决定。
 
@@ -158,6 +175,8 @@ const program = compile(linkProjectiles(author, prototypes, library))
 | `PlaySound` | 用 `soundId`、`gain` 发出一次短音请求。编辑器向后定位时静音。网页使用已有音效，项目自定义 ID 保留在 JSON 中，交给宿主映射 |
 
 这四个表现命令都可用 `start` 定时或用 `on` 监听信号。`positiveOnly: true` 表示仅在上下文的 `amount > 0` 时播放，适合过滤 `Heal.applied` 的满血回复。碰撞的 `.hit` 和固定帧没有结算量，不要在这些步骤启用。`bindCast: true` 可让特效、暗化或震屏随原动作的结束、中断或取消回收。脱手弹体与落点反馈通常独立存活。
+
+`PlayCue.bindLanding: true` 配合 `anchor: "object"` 和 `object: "shot:发射步骤ID"`，读取本次施法中该步骤最新存活弹体的固定落点，再应用表现偏移。没有存活弹体或固定落点就跳过。参考 World 在创建时记录 `effect.boundProjectile`，该弹体强制销毁时立即移除，正常落地最多显示到落地当帧。`ticks` 和 `bindCast` 仍可让它提前结束。见[提前预警](projectiles.md#提前预警)。
 
 暗化、震屏和独立短音的 `minGap` 默认 1 帧。同一施放中同一步骤按世界帧去重，多人同帧中招只发一次。不同施放各自计算。局部 `PlayCue` 仍然逐个目标执行。弹体独立动作内沿用精简命令集，用 `PlayCue` 或向技能发送信号，再由技能触发镜头和独立音效。
 

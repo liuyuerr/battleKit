@@ -2,7 +2,6 @@ import {
   compile,
   clamp,
   dist2,
-  LIMITS,
   type Actor,
   type World,
   type Volume,
@@ -178,7 +177,7 @@ export const createOpponents: OpponentFactory = (w, mode) => {
       if (now - a.hurtAt < recovery || (a.deadAt >= 0 && now - a.deadAt < 105) || w.locked(a, 'advance'))
         continue
       if (expert) {
-        if (scan && threats.length) unit.flee = escapeDirection(a, threats, hero)
+        if (scan && threats.length) unit.flee = escapeDirection(a, threats, hero, w.options.bounds)
         if (unit.flee && !w.locked(a, 'walk')) {
           if (scan) dodge(a, unit.flee)
           else w.walk(unit.flee.x, unit.flee.z, a)
@@ -227,8 +226,16 @@ export const createOpponents: OpponentFactory = (w, mode) => {
       }
       // Form short rows at distinct Z offsets rather than piling every actor onto one point.
       const lane = rank % 3
-      const x = clamp(hero.x + sign * (1.16 + Math.floor(rank / 3) * 0.87), -LIMITS.x, LIMITS.x)
-      const z = clamp(hero.z + (lane === 0 ? 0 : lane === 1 ? -0.96 : 0.96), -LIMITS.z, LIMITS.z)
+      const x = clamp(
+        hero.x + sign * (1.16 + Math.floor(rank / 3) * 0.87),
+        -w.options.bounds.x,
+        w.options.bounds.x,
+      )
+      const z = clamp(
+        hero.z + (lane === 0 ? 0 : lane === 1 ? -0.96 : 0.96),
+        -w.options.bounds.z,
+        w.options.bounds.z,
+      )
       if (Math.abs(x - a.x) > 0.04 || Math.abs(z - a.z) > 0.04) {
         if (!(candidate === i && canSpell)) w.walk(x - a.x, z - a.z, a, pursuitPace[mode])
       }
@@ -250,7 +257,12 @@ export const createOpponents: OpponentFactory = (w, mode) => {
       const cast = actor.cast
       if (!cast?.active || cast.frame < 0) continue
       for (const step of cast.program.ops) {
-        if ((step.op !== 'AreaQuery' && step.op !== 'HitWindow') || step.on || step.start <= cast.frame)
+        if (
+          step.signals ||
+          (step.op !== 'AreaQuery' && step.op !== 'HitWindow') ||
+          step.start === undefined ||
+          step.start <= cast.frame
+        )
           continue
         const area = w.projectArea(cast, step)
         if (area)

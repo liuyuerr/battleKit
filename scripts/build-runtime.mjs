@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 
-const { buildLabel } = await tsImport('./stamp.ts', import.meta.url)
+const { buildLabel, buildDefines } = await tsImport('./stamp.ts', import.meta.url)
 const label = buildLabel()
 const buildOptions = {
   bundle: true,
@@ -15,7 +15,7 @@ const buildOptions = {
   legalComments: 'eof',
   target: 'es2020',
   charset: 'utf8',
-  define: { 'process.env.NODE_ENV': '"production"', __BK_LABEL__: JSON.stringify(label) },
+  define: { 'process.env.NODE_ENV': '"production"', ...buildDefines(label) },
   metafile: true,
 }
 const files = {}

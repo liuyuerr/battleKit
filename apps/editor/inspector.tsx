@@ -809,15 +809,15 @@ function StepEditor({ d, id, s }: { d: Desk; id: string; s: Step }) {
           <TextBox
             name="生效条件"
             value={s.when ?? ''}
-            max={100}
+            max={512}
             placeholder="始终执行"
             mono
             onChange={(v) => update({ when: v || undefined })}
           />
         </Row>
         <small className="note">
-          条件支持事件信号、target:burn、var:combo&gt;=2。前置 !
-          表示取反。同帧优先检查连段入口，再按顺序从小到大，数值相同则按 ID 执行。
+          可组合事件、状态和计数，如 target:burn &amp;&amp; (!self:slow || var:combo&gt;=2)。 先判断 !，再判断
+          &amp;&amp;、||。同帧先检查连段入口，再按顺序和 ID 执行。
         </small>
       </Section>
     </>

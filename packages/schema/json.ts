@@ -67,8 +67,9 @@ function stepSchema(op: Op) {
     start: int(0, MAX_DURATION - 1),
     order: int(-999, 999),
     when: {
-      ...text(100),
-      description: '前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。',
+      ...text(512),
+      description:
+        '前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。',
     },
     ...fields(d.fields, isExtension(op)),
   }

@@ -1,6 +1,6 @@
 # BattleKit 0.14.1 · 动作技能设计与编辑框架
 
-用一份可读的 JSON 描述动作、命中窗口、连段条件、投射物和状态。编辑器、命令行、独立演武场共用 60 Hz 的本地模拟。核心可脱离浏览器和渲染器运行。
+BattleKit 是面向 2.5D 横版动作的 Web 技能工作台，用一份可读的 JSON 描述动作、命中窗口、连段条件、投射物和状态。编辑器、命令行、独立演武场共用 60 Hz 的本地模拟。核心可脱离浏览器和渲染器运行。
 
 **[在线编辑器](https://liuyuerr.github.io/battleKit/)** · **[在线演武场](https://liuyuerr.github.io/battleKit/play.html)** · [下载离线版](https://liuyuerr.github.io/battleKit/BattleKit-Offline.zip) · [技能截图](docs/images/gallery.png) · [实测数据](docs/performance.md)
 
@@ -101,6 +101,7 @@
 源码已包含两个项目级 Skill。做技能时先描述玩家操作和预期反馈，AI 交付前自行查[命令行手册](docs/cli.md)，用实际稿件验证。用编程助手打开含 `package.json` 的目录，按下面的例子提需求。未自动发现时可让助手直接读对应的 `SKILL.md`。单独的 AI-Skills 压缩包只带指引，解到同版本源码根目录，保留 `.agents/skills` 目录结构。
 
 - [技能设计](.agents/skills/battlekit-design/SKILL.md)　`$battlekit-design 做一个火系突刺，接触就亮刀光，扣血后才挂灼烧，验证打空和零伤害。` [实测作者稿](examples/scorch_thrust.json)
+- [设计经验包](docs/skill-craft-guide.md)　未指定风格时参考默认包。也可以[写自己的 Markdown](docs/skill-craft-guide.md#写自己的经验包)，让助手整包替换或只改一项偏好。网页用户可将风格说明贴进「AI 上下文」的需求框。
 - [项目扩展](.agents/skills/battlekit-extend/SKILL.md)　`$battlekit-extend 让精英只免疫击退，保留伤害和牵引，用同一招对照普通和精英两个目标。` [仅免击退的示例](docs/integration.md#只让精英免疫击退) · [游戏自定义命令](examples/host/project.mjs) · [召唤命令示例](examples/wisp.json)
 
 - [敌方策略](docs/opponents.md)　`$battlekit-extend 把高级敌人的落雷改成先锁定脚下，0.9 秒后才落地。预警和实际判定保持一致，验证走开、原地、打断三种结果。`

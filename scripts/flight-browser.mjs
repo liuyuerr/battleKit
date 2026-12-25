@@ -177,6 +177,9 @@ try {
   legacy.name = '旧版直落'
   legacy.id = 'legacy_fall'
   delete legacy.steps.aim
+  // Pre-capture drafts play these directly, without an aim.captured condition.
+  delete legacy.steps.launch.when
+  delete legacy.steps.eclipse.when
   // Pre-capture projects had no additional reticles anchored to the saved impact point.
   delete legacy.steps.aim_lock
   delete legacy.steps.landing_warn

@@ -1,4 +1,4 @@
-import type { Actor, Cast, Instruction, Status, StatusLayer } from './model'
+import type { Actor, Cast, Command, Status, StatusLayer } from './model'
 import type { Step } from '../schema/model'
 
 export type BuffQuery = Pick<Step, 'metric' | 'buff' | 'tag' | 'source'>
@@ -60,7 +60,7 @@ function sync(b: Status) {
   if (b.def.kind === 'shield') b.shield = Math.min(b.shield, Math.round(b.def.value * b.stacks))
 }
 
-export function grant(b: Status, c: Cast, s: Instruction, now: number, amount: number) {
+export function grant(b: Status, c: Cast, s: Command<'AddBuff'>, now: number, amount: number) {
   const d = b.def
   const end = d.refresh === 'extend' && b.stacks ? b.expires + d.duration : now + d.duration
   const split = d.refresh === 'independent' || d.timing === 'perLayer' || d.scope === 'target'

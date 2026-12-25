@@ -444,8 +444,9 @@ function paintHud() {
 
   const upcoming = game.active?.windows.find((w) => w.start > (cast?.frame ?? -1))
   const window = cast?.spans.find((s) => s.step.op === 'InputWindow' && !s.accepted)
-  const hold = window?.step.mode === 'hold'
-  const wanted = window?.step.input === 'charge' ? 'attack' : window?.step.input
+  const input = window?.step.op === 'InputWindow' ? window.step : undefined
+  const hold = input?.mode === 'hold'
+  const wanted = input?.input === 'charge' ? 'attack' : input?.input
   const active = game.active
   const selectedKey = coarse.matches ? '' : skillKey(selected)
   const counterKey = label(layout.controls.counter),
@@ -479,12 +480,12 @@ function paintHud() {
           ? '格挡中 · 点模拟受击'
           : '格挡中 · 按 ' + incomingKey + ' 测试'
   else if (guardNow) message = coarse.matches ? '现在点反击格挡' : '现在按 ' + counterKey + ' 格挡'
-  else if (window) {
+  else if (window && input) {
     const key = wanted === 'attack' ? attackLabel : coarse.matches ? '闪避' : dodgeKey
     message = hold ? '按住 ' + key + ' 蓄力' : '按 ' + key + (wanted === 'attack' ? ' 接续' : ' 闪避')
-    if (window.step.mode === 'release') message = '松开 ' + key
-    if (window.step.mode === 'hold' && window.step.holdTicks > 1)
-      message += '  ' + Math.floor((window.hold / window.step.holdTicks) * 100) + '%'
+    if (input.mode === 'release') message = '松开 ' + key
+    if (input.mode === 'hold' && input.holdTicks > 1)
+      message += '  ' + Math.floor((window.hold / input.holdTicks) * 100) + '%'
   } else if (upcoming)
     message =
       upcoming.input === 'dodge'

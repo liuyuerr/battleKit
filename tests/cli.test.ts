@@ -6,8 +6,10 @@ import { gunzipSync } from 'node:zlib'
 import { afterAll, describe, expect, it } from 'vitest'
 import { buffLibrary, skills } from '../content'
 import { describeCommand } from '../apps/editor/commands'
+import { readSource } from '../packages/ai-tools/files'
+import { validateJson, prepareSkillImport } from '../apps/editor/doc'
 import { runCLI } from '../packages/ai-tools/run'
-import { compile, loadPlan, makePlan, stripEditorData } from '../packages/runtime'
+import { compile, linkProjectiles, diagnose, loadPlan, makePlan, stripEditorData } from '../packages/runtime'
 import { skillSchema } from '../packages/schema/json'
 import { OPS, type Skill } from '../packages/schema/model'
 
@@ -154,7 +156,10 @@ describe('BattleKit author CLI', () => {
     const legacy = JSON.parse(readFileSync(file, 'utf8'))
     expect(old.commands).toBe(2)
     expect(legacy.ops[1].op).toBe('HitEvent')
-    expect(loadPlan(legacy, ['HitWindow', 'HitEvent']).listeners.get('pulse.hit')?.[0].power).toBe(1.5)
+    expect(loadPlan(legacy, ['HitWindow', 'HitEvent']).listeners.get('pulse.hit')?.[0]).toMatchObject({
+      op: 'HitEvent',
+      power: 1.5,
+    })
     expect(json(['plan', input, '--out', input], 1).error).toContain('覆盖')
     expect(json(['inspect', input])).toEqual(sample)
   })
@@ -542,4 +547,85 @@ describe('BattleKit author CLI', () => {
   ])('rejects misuse of %s without silently changing parameters', (...args) => {
     expect(json(args, 2)).toMatchObject({ ok: false, error: expect.any(String) })
   })
+})
+
+describe('author schema and linked runtime contract', () => {
+  const actions = { out: { name: 'out', duration: 2, steps: {} } }
+  const p = (props: object) => ({
+    projectiles: { bolt: { name: 'bolt', motion: 'actions', lifetime: 3, radius: 1, ...props } },
+  })
+  it.each([
+    ['valid public reference', { buffRefs: ['burn'] }, true, true],
+    ['uniqueItems', { buffRefs: ['burn', 'burn'] }, false, false],
+    ['valid action', p({ actions, startAction: 'out' }), true, true],
+    ['minProperties', p({ actions: {}, startAction: 'out' }), false, false],
+    ['then.actions', p({ startAction: 'out' }), false, false],
+    ['then.startAction', p({ actions }), false, false],
+    ['else.actions', p({ motion: 'line', actions }), false, false],
+    ['else.startAction', p({ motion: 'line', startAction: 'out' }), false, false],
+    ['missing initial action id', p({ actions, startAction: 'gone' }), true, false],
+    ['semantic frame overflow', { demo: { frame: sample.duration } }, true, false],
+  ] as const)('%s', (_title, patch, schemaValid, ok) => {
+    const raw = { ...sample, ...patch }
+    const text = JSON.stringify(raw)
+    const cli = readSource(fixture('schema-parity.json', text))
+    expect(cli.schemaValid).toBe(schemaValid)
+    expect(!!cli.skill).toBe(ok)
+    expect(validateJson(text).errors.length === 0).toBe(ok)
+    const importOne = () => prepareSkillImport(text, { list: [], buffLibrary })
+    const runtime = () => compile(linkProjectiles(raw, {}, buffLibrary))
+    if (ok) {
+      expect(importOne().skill.id).toBe(sample.id)
+      expect(runtime().id).toBe(sample.id)
+    } else {
+      expect(importOne).toThrow()
+      expect(runtime).toThrow()
+    }
+    if (!('buffRefs' in raw)) expect(!diagnose(raw).some((i) => i.level === 'error')).toBe(ok)
+  })
+})
+
+it('diagnoses structural errors before resolving business references', () => {
+  const bolt = { name: 'bolt', motion: 'actions', lifetime: 3, radius: 1, startAction: 'out' }
+  expect(diagnose({ ...sample, buffRefs: ['burn', 'burn'] })[0].message).toContain('重复')
+  for (const [fields, key] of [
+    [{ actions: {} }, 'actions'],
+    [{}, 'actions'],
+    [{ motion: 'line' }, 'startAction'],
+  ] as const) {
+    const issues = diagnose({ ...sample, projectiles: { p: { ...bolt, ...fields } } })
+    expect(issues[0].path).toBe('/projectiles/p/' + key)
+  }
+})
+
+it('uses the same condition plan and per-level options in CLI verification', () => {
+  const source = fixture('gates.json', {
+    ...sample,
+    steps: {
+      cast: { op: 'EmitSignal', signal: 'go', start: 0 },
+      hit: { op: 'HitEvent', start: 1, target: 'nearest', when: 'cast.start && !combat.blocked' },
+    },
+  })
+  const plan = join(folder, 'gates.plan.json')
+  expect(json(['plan', source, '--out', plan]).format).toBe(2)
+  const file = fixture('arena.cases.json', [
+    {
+      id: 'custom_world',
+      skill: 'gates.json',
+      frames: 3,
+      options: {
+        walkSpeed: 0.1,
+        knockbackDecay: 0.5,
+        respawnTicks: 3,
+        respawn: true,
+        enemyAttack: 77,
+        incomingAt: 2,
+        playerRadius: 0.25,
+        targetRadius: 0.45,
+        bounds: { x: 8, z: 4 },
+      },
+      expect: { damage: 100, firstHp: 900, heroHp: 923 },
+    },
+  ])
+  expect(json(['verify', file])).toMatchObject({ checked: 1, failures: 0 })
 })

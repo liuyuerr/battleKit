@@ -44,6 +44,8 @@ description: 在 BattleKit 宿主或源码工作台接入自有战斗、选敌�
 2. 项目库先校验。需要公共状态或外部弹体时用 `linkProjectiles(author, projectiles, buffs)`，再一次性编译并复用 Program。仅有 Buff 引用可用 `linkBuffs`。独立计划用 `npm run -s battle -- plan 文件 --out 输出.plan.json`。`loadPlan(plan, supported)` 只加载可信的同版本计划，显式列出宿主支持的命令，含弹体内命令。计划不带处理器。
 3. 改了默认注册后检查 `npm run -s battle -- commands 命令名 --json`，用 `npm run -s battle -- schema --out docs/skill.schema.json` 同步。验证表单、AI 上下文、导入导出和离线试玩。只改宿主时不改公共 Schema。
 
+内置命令参数类型由 `packages/schema/catalog.ts` 推导。独立时间轴只引入类型，保持构建依赖检查。组合条件的计划格式为 2，单条件仍为 1。参考场地和角色参数见 `docs/runtime.md` 的「场地与操控」。投射物、状态驱动、表现与日志按职责查 `packages/runtime/` 中的 `projectiles.ts`、`statusSystem.ts`、`output.ts`。
+
 ## 调整演武场
 
 - `apps/playground/enemies/` 的 slash 和 bolt 控制单招。核对前摇、预警位置和真实出手帧。选招、走位、阵型放在 `enemy-ai.ts`，由 `Training` 第三个参数 `OpponentFactory` 注入，木桩不启动，切档或重置时停止旧策略。`threats.ts` 按动作与弹体规避，别读取玩家按键。

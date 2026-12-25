@@ -101,6 +101,7 @@ async function exercise(width, height, touch) {
   await act(page.locator('.brief'))
   const prompt = await field('AI 上下文预览').inputValue()
   const instructions = prompt.split('\n当前技能\n')[0]
+  assert(instructions.includes('默认经验包　按本次玩法和操作目标安排节奏。'))
   assert(instructions.includes('probe.detected'))
   assert(instructions.includes('buff.burn.applied'))
   assert(!instructions.includes('buff.burn.tick'))

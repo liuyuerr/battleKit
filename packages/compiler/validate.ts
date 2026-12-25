@@ -1,3 +1,5 @@
+import { conditionAtoms } from './conditions'
+export { parseCondition, type Condition } from './conditions'
 import {
   BUFF_SIGNALS,
   CATALOG,
@@ -49,15 +51,17 @@ export function signals(skill: Skill) {
   ]
 }
 const has = (obj: object | undefined, k: string) => !!obj && Object.hasOwn(obj, k)
-const comparators = /^(self|target|var):([a-z][a-z0-9_]{0,47})(?:(>=|<=|==|>|<)(-?\d+))?$/
-export function parseCondition(s: string) {
-  const negated = s.startsWith('!')
-  const main = negated ? s.slice(1) : s
-  const m = comparators.exec(main)
-  if (m) return { negated, kind: m[1], name: m[2], compare: m[3] ?? '>=', value: Number(m[4] ?? 1) }
-  return { negated, kind: 'signal', name: main, compare: '>=', value: 1 }
+
+/** A landing binding requires an actual launcher, unlike a host-resolved object key. */
+export function landingLauncher(step: Step) {
+  if (
+    step.op === 'PlayCue' &&
+    step.bindLanding &&
+    step.anchor === 'object' &&
+    step.object?.startsWith('shot:')
+  )
+    return step.object.slice(5)
 }
-export type Condition = ReturnType<typeof parseCondition>
 
 /** Runtime validator for exactly the closed schema emitted in schema/json.ts. Avoids bundling
  * a dynamic JS compiler in the player. The CLI additionally checks the draft with Ajv. */
@@ -98,12 +102,27 @@ export function diagnose(value: unknown): Issue[] {
     } else if (rule.type === 'array') {
       if (!Array.isArray(v) || v.length > rule.maxItems)
         return err(path, '需要不超过 ' + rule.maxItems + ' 项的数组')
+      // The only unique arrays in the author schema contain primitive IDs.
+      if (rule.uniqueItems && new Set(v).size !== v.length) err(path, '数组元素不能重复')
       v.forEach((item, i) => typecheck(item, rule.items, path + '/' + i))
     } else if (rule.type === 'object') {
       if (!v || Array.isArray(v) || typeof v !== 'object') return err(path, '需要对象')
+      if (rule.minProperties && Object.keys(v).length < rule.minProperties)
+        return err(path, '至少需要 ' + rule.minProperties + ' 项')
       if (rule.maxProperties && Object.keys(v).length > rule.maxProperties)
         return err(path, '数量上限为 ' + rule.maxProperties)
       for (const k of rule.required ?? []) if (!has(v, k)) err(path + '/' + k, '缺少必填字段')
+      // Generated conditional subset: constant discriminators, required keys and forbidden alternatives.
+      if (rule.if) {
+        const matches = Object.keys(rule.if.properties).every(
+          (k) => !has(v, k) || v[k] === rule.if.properties[k].const,
+        )
+        const branch = matches ? rule.then : rule.else
+        for (const k of branch?.required ?? []) if (!has(v, k)) err(path + '/' + k, '当前模式缺少必填字段')
+        for (const alternative of branch?.not?.anyOf ?? [])
+          if (alternative.required.every((k: string) => has(v, k)))
+            err(path + '/' + alternative.required[0], '当前模式不支持此字段')
+      }
       if (rule.oneOf && has(v, 'on') === has(v, 'start')) err(path, '需要选择一种执行时机，填写 start 或 on')
       for (const k of Object.keys(v)) {
         const p = path + '/' + k.replaceAll('~', '~0').replaceAll('/', '~1')
@@ -170,8 +189,7 @@ export function diagnose(value: unknown): Issue[] {
             err(at + '/signal', '动作信号不能与发射内置事件或时间点重名')
         }
       }
-    } else if (def.actions !== undefined || def.startAction !== undefined)
-      err(path + '/actions', '只有独立动作模式可配置动作')
+    }
     if (def.motion === 'wave') {
       const path = '/projectiles/' + id.replaceAll('~', '~0').replaceAll('/', '~1')
       if ((def.waveEnd ?? 4.5) <= (def.waveStart ?? 0)) err(path + '/waveEnd', '外端半径必须大于内端半径')
@@ -278,12 +296,17 @@ export function diagnose(value: unknown): Issue[] {
     if (isHitEvent(a.op) && (a.metric ?? 'none') === 'none' && a.perUnit)
       err(path + '/metric', '增伤需要选择状态计数方式')
     if (a.when) {
-      const c = parseCondition(a.when)
-      if (c.kind === 'signal' && !sig.has(c.name))
-        err(path + '/when', '条件应为现有信号，或 self:状态、target:状态、var:计数，可前置 ! 取反')
-      if ((c.kind === 'target' || c.kind === 'self') && !has(s.buffs, c.name))
-        err(path + '/when', '条件引用的状态不存在')
-      if (c.kind === 'var' && !vars.has(c.name)) err(path + '/when', '条件引用的计数不存在')
+      try {
+        for (const c of conditionAtoms(a.when)) {
+          if (c.kind === 'signal' && !sig.has(c.name))
+            err(path + '/when', '条件应为现有信号，或 self:状态、target:状态、var:计数。请检查 ' + c.name)
+          if ((c.kind === 'target' || c.kind === 'self') && !has(s.buffs, c.name))
+            err(path + '/when', '条件引用的状态不存在 ' + c.name)
+          if (c.kind === 'var' && !vars.has(c.name)) err(path + '/when', '条件引用的计数不存在 ' + c.name)
+        }
+      } catch (error) {
+        err(path + '/when', error instanceof Error ? error.message : '条件语法错误')
+      }
     }
     if (isHitEvent(a.op) && a.start !== undefined && (a.target ?? 'hit') === 'hit')
       warn(path + '/target', '定时命中事件需要选择施法者或最近敌人，事件目标来自命中信号')
@@ -323,6 +346,21 @@ export function diagnose(value: unknown): Issue[] {
       warn(path + '/list', '没有启用的查找目标写入此列表，遍历时将触发 empty')
     if (a.anchor === 'point' && !slots.has(a.point ?? 'aim'))
       warn(path + '/point', '没有对应的记录位置，执行时会跳过')
+    if (a.op === 'PlayCue' && a.bindLanding) {
+      const launcher = landingLauncher(a)
+      const fire = launcher && s.steps[launcher]
+      if (!fire || fire.op !== 'SpawnProjectile')
+        err(path + '/bindLanding', '绑定落点需要指定对象 shot:发射事件ID')
+      else {
+        const def = s.projectiles?.[fire.projectile!]
+        if (
+          def &&
+          def.motion !== 'fall' &&
+          !(def.motion === 'arc' && fire.endAnchor && fire.endAnchor !== 'auto')
+        )
+          warn(path + '/bindLanding', '弹体没有固定落点，表现会跳过')
+      }
+    }
     if (
       (a.op === 'SpawnProjectile' || a.op === 'CapturePoint') &&
       a.socket &&

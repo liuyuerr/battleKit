@@ -358,6 +358,7 @@ export function Fields({
   function include(k: string) {
     if (custom) return true
     if (k === 'positiveOnly') return !!obj.on || !!obj.positiveOnly
+    if (k === 'bindLanding') return obj.anchor === 'object' || !!obj.bindLanding
     if (k === 'poseHold') return !!obj.accentAt || !!obj.poseHold
     if (k === 'edgePower' || k === 'nearMoveScale') return fromWave(String(obj.on ?? ''))
     if (k === 'excludeSelf') return obj.side === 'all' || obj.side === 'ally'

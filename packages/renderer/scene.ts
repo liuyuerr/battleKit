@@ -267,7 +267,7 @@ export class Scene {
       else if (show && isBehind(e)) this.effect(e, w)
     }
     for (const b of w.bullets)
-      if (b.wave || b.def.appearance === 'sanctuary') {
+      if (!b.removed && (b.wave || b.def.appearance === 'sanctuary')) {
         const p = this.project(b)
         drawBullet(
           g,
@@ -277,12 +277,12 @@ export class Scene {
           this.actorSize,
           this.scale,
           opts.boxes ? this.zScale : 0,
-          w.bullets.length > 96,
+          w.activeProjectiles > 96,
           this.zScale,
         )
       }
     for (const a of units) this.paintUnit(a, w)
-    const count = w.bullets.length
+    const count = w.activeProjectiles
     const dense = count > 96
     const variants = dense ? new Map<object, number>() : undefined
     for (const ent of w.entities) {
@@ -317,7 +317,7 @@ export class Scene {
     }
     this.bulletPixels.clear()
     for (const b of w.bullets) {
-      if (b.wave || b.def.appearance === 'sanctuary') continue
+      if (b.removed || b.wave || b.def.appearance === 'sanctuary') continue
       const p = this.project(b)
       if (p.x < -64 || p.x > W + 64) continue
       if (dense && !opts.boxes && b.def.motion !== 'arc' && b.def.motion !== 'fall') {

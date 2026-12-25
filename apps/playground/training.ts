@@ -23,8 +23,12 @@ export type SkillButtons = { pressed?: number; held: Set<number> }
 
 function prepare(skill: Skill, slot: number) {
   const program = compile(skill)
-  const stages = program.ops.filter((op) => op.op === 'BeginStage').sort((a, b) => a.start - b.start)
-  const windows = program.ops.filter((i) => i.op === 'InputWindow').sort((a, b) => a.start - b.start)
+  const stages = program.ops
+    .filter((op) => !op.signals && op.op === 'BeginStage')
+    .sort((a, b) => a.start - b.start)
+  const windows = program.ops
+    .filter((i) => !i.signals && i.op === 'InputWindow')
+    .sort((a, b) => a.start - b.start)
   return {
     skill,
     slot,
@@ -32,7 +36,7 @@ function prepare(skill: Skill, slot: number) {
     windows,
     legacyCharge: windows.some((w) => w.input === 'charge'),
     finalStage: stages.length > 1 ? stages.at(-1) : undefined,
-    guard: program.ops.find((op) => op.op === 'GuardWindow'),
+    guard: program.ops.find((op) => !op.signals && op.op === 'GuardWindow'),
   }
 }
 

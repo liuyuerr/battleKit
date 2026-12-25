@@ -72,7 +72,7 @@ export class Preview {
       skill: this.skill.id,
       frames: w.time + 1,
       ...w.stats,
-      remainingProjectiles: w.bullets.length,
+      remainingProjectiles: w.activeProjectiles,
       units: w.actors.map((a) => ({
         id: a.id,
         hp: a.hp,

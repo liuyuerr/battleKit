@@ -21,6 +21,7 @@
       "label": "挥刀",
       "start": 13,
       "endExclusive": 40,
+      "accentAt": 7,
       "pose": "slash"
     },
     "arc": {

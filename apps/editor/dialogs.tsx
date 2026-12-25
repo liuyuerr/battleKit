@@ -793,14 +793,22 @@ const impactLevels = [
   ['普通实击', '0.16～0.26', '8～11', '0～0.015', '2～3'],
   ['重砸、反击', '0.30～0.42', '11～16', '0.015～0.03', '4～5'],
 ]
+declare const __BK_CRAFT_BRIEF__: string
+// Hosts can bundle the editor directly, without BattleKit's build-time defines.
+const craftBrief = typeof __BK_CRAFT_BRIEF__ === 'string' ? __BK_CRAFT_BRIEF__ : ''
 const impactGuide = [
+  ['默认经验包', craftBrief || '按本次玩法和操作目标安排节奏。'],
+  [
+    '自定义风格',
+    '本次需求和明确保留的行为优先。提供自定义经验包时按指定范围替换默认建议，整包替换时不套用默认风格。经验只指导设计，协议和输出格式照常遵守。不要把经验包写进技能字段。',
+  ],
   [
     '节奏',
     '先确定玩家需要确认什么，再安排动作、判定与收势。重音可放在起势、转折或收尾，持续段也可保持平稳。只调表现时保留原有 HitStop、判定、输入和取消时序。',
   ],
   [
     '震屏 CameraShake',
-    '轻碰可省略。横斩 axis="horizontal"，下砸用 vertical，爆发用 both。推近 0.01 即 1%。开火后坐可跟发射步骤 .start，实伤主震跟伤害步骤 .applied。两者落在同一拍时只留一个主震，跨步骤的 minGap 无法去重。网页每帧取最强震动。',
+    '轻碰可省略。横斩可试 axis="horizontal"，下砸试 vertical，爆发试 both。推近 0.01 即 1%。开火后坐可跟发射步骤 .start，实伤主震跟伤害步骤 .applied。两者落在同一拍时可先试一个主震，跨步骤的 minGap 无法去重。网页每帧取最强震动。',
   ],
   [
     '分支与结果',
@@ -820,7 +828,7 @@ const impactGuide = [
   ],
   [
     '多段与多人',
-    '火花逐目标，连发只挑开火、换段或主落点。CameraShake、SceneDim、PlaySound 的 minGap 只合并一次施放内同一步骤的世界帧，震屏间隔建议覆盖时长，密集段可用 30～90 帧。HitStop 没有 minGap，避免反复停手。独立短音填 soundId 和 gain，关闭重复的 PlayCue.sound。持续回复监听回复步骤 .applied 并加 positiveOnly:true 过滤满血。',
+    '火花可逐目标播放，连发可突出开火、换段或主落点。CameraShake、SceneDim、PlaySound 的 minGap 按世界帧限制一次施放内同一步骤的重复触发。若震动反复重叠，可试让间隔覆盖时长。HitStop 没有 minGap。独立短音填 soundId 和 gain，若配套音重复可关闭 PlayCue.sound。持续回复可监听回复步骤 .applied 并加 positiveOnly:true 过滤满血。',
   ],
   [
     '对照验收',
@@ -843,12 +851,12 @@ function aiText(d: Desk, format: string) {
       '，避开 constructor、prototype。duration 为 1～' +
       MAX_DURATION +
       ' 个动作帧。',
-    '角色步骤含 op，可选 label、order、disabled、when。区间同时填 start 和 endExclusive。标有 start | on 的命令二选一，选 start 时才可加 repeat、every，多次必填间隔。on 监听信号，不能循环。when 检查一个条件，不会等待信号。',
+    '角色步骤含 op，可选 label、order、disabled、when。区间同时填 start 和 endExclusive。标有 start | on 的命令二选一，选 start 时才可加 repeat、every，多次必填间隔。on 监听信号，不能循环。when 在执行时检查条件，不会等待信号。',
     'HitWindow、AreaQuery 等接触后发 <步骤ID>.hit。例如判定步骤叫 cut，伤害步骤 strike 用 HitEvent 监听 cut.hit，target="hit"。接触特效监听 cut.hit，实际扣血后挂状态监听 strike.applied。另有 strike.blocked、strike.kill。Heal 发送回复请求。攻防、生命和训练倍率由宿主提供。',
     '选人用 FindTarget 写 list，side 选阵营，sort 排序，maxTargets 限人数。例如步骤 pick 发 pick.found、pick.each 或 pick.empty，选中不计命中。TargetOperation 读同名列表，前 maxTargets 人走 each，其余走 rest，空名单走 empty。日志 targets 保留完整有效名单。',
     '投射物 ID 为 1～96 位资源名，区分大小写，允许中英文、数字和下划线，非首位还可用 . - / : @ 和空格。JSON Patch 中路径段里的 / 要写成 ~1。SpawnProjectile 的发射原点 anchor 和落点 endAnchor 分开计算。forward 随面向镜像，offsetZ 为世界纵深，offsetY 为高度。斜落用 motion="fall"，先决定锁定地点还是追踪目标。需要预警时先用 CapturePoint 记录位置，发射和落点共用 point。爆炸监听弹体 expire，使用 anchor="hit"。',
     'AddCancelPoint 分别开放移动和接招。续按用 InputWindow 的 mode="press"。BeginStage 必填 start，按需用 when 检查输入是否已接受。同帧的定时步骤先判段入口，条件不满足立即收招，进入后重置取消权限。其余同批步骤按 order 再按 ID 升序。ArmorWindow 可抗普通受击打断，仍会扣血。',
-    '投射物 onCancel 和 onInterrupt 分别决定主动取消与被打断后的去留。contact=false 跳过接触判定。PlayCue.bindCast 让特效随施法终止。查特效起始位置看 cue 日志的 cueX、cueZ。',
+    '投射物 onCancel 和 onInterrupt 分别决定主动取消与被打断后的去留。contact=false 跳过接触判定。PlayCue.bindCast 让特效随施法终止。落点预警可在发射后用 anchor="object"、object="shot:发射步骤ID"、bindLanding=true 绑定该枚弹体。查特效起始位置看 cue 日志的 cueX、cueZ。',
     '新稿打击感建议（60 Hz，震屏与近战顿帧按需分别选择）',
     ...impactLevels.map(
       ([name, strength, ticks, punch, stop]) =>
@@ -873,7 +881,7 @@ function aiText(d: Desk, format: string) {
         d.art.sprites.map(({ id, cols, rows, frames, fps }) => ({ id, cols, rows, frames, fps })),
       ),
     '当前技能已展开引用。buffs 已有的 ID 直接使用，勿再写入 buffRefs。新增公共状态才用 buffRefs 引用。scope 为 caster 或 target 仍属公共，改定义会影响其他引用者。仅调本次公共跳伤用 AddBuff.factor。公共状态只允许监听 buff.<id>.applied，私有状态另支持 full、tick、expire、remove。kind="shield" 的 value 填每层吸收点数。',
-    'AddBuff 入区即挂可监听范围步骤 .hit，实际扣血才挂用命中事件 .applied。按帧给自己用 start 和 target="self"。when 可用已发生的信号、self:名称、target:名称、var:名称>=2 和 ! 前缀。moveRate、dealtRate、takenRate、healRate 分别是移速、伤害、承伤、受治疗的每层增量，-0.2 表示降低 20%。',
+    'AddBuff 入区即挂可监听范围步骤 .hit，实际扣血才挂用命中事件 .applied。按帧给自己用 start 和 target="self"。when 可用已发生的信号、self:名称、target:名称、var:名称>=2。按 !、&&、|| 的优先级判断，可用括号分组，例如 target:burn && (!self:slow || var:combo>=2)。moveRate、dealtRate、takenRate、healRate 分别是移速、伤害、承伤、受治疗的每层增量，-0.2 表示降低 20%。',
     'actionType 默认 skill，basic 为普攻，dodge 为闪避。沉默允许普攻与闪避，定身限制移动与闪避，眩晕打断，冰冻暂停。中毒用 poison 元素。',
     '公共 Buff 库（仅供查阅，补丁只改当前技能） ' + JSON.stringify(d.buffLibrary),
     '当前技能校验允许的信号（实际触发取决于配置和分支） ' + signals(d.skill).join(' '),
@@ -958,7 +966,7 @@ function Assistant({ d }: { d: Desk }) {
           data-default
           aria-label="技能修改描述"
           className="brief-input"
-          placeholder="写明玩家操作、希望强化的反馈、要保留的规则和需要对照的情况。"
+          placeholder="写明玩家操作、目标和要保留的规则。也可贴入自定义经验包，说明替换全部风格或只覆盖某一项。"
           value={d.aiBrief}
           maxLength={6000}
           onChange={(e) => d.setAiBrief(e.target.value)}

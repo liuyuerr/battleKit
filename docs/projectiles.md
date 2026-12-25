@@ -130,6 +130,8 @@ npm run -s battle -- play my-skill.json --projectiles my-projectiles.json --art 
 
 ## 提前预警
 
+**先锁地、后发射**　[陨星坠落](../content/skills/meteor_rain.json)在起手时记录落点。离手音和压暗用 `when: "aim.captured"` 检查锁点是否成功。起手时没有活目标就不会播放，锁定后目标离开仍按记录点落下。
+
 | 世界帧 | 斜落示例里的操作 | 影响 |
 | --- | --- | --- |
 | 0 | `aim` 用 `CapturePoint` 将最近敌人的位置存入 `impact` | `warn` 监听 `aim.captured`，以事件位置绘制预警 |
@@ -137,6 +139,10 @@ npm run -s battle -- play my-skill.json --projectiles my-projectiles.json --art 
 | 58 | `impact` 监听 `rock.expire`，按 `anchor="hit"` 做一次 `AreaQuery` | `hit` 监听 `impact.hit`，逐目标提交命中事件，爆炸也从落点播放 |
 
 默认站位下有一次弹体接触和三次范围接触，只有范围接触发出伤害请求，结果是三个目标各扣 228。要做一人一枚的即刻发射，可监听范围查询的 `.hit`，用 `anchor="hit"`、`endAnchor="origin"`。同一施法内重复写相同位置名称会覆盖上次记录。逐目标延迟落下时，可在命中事件中直接生成各自的弹体，分别持有起点和终点。
+
+**逐枚发射、逐个预警**　[锁敌剑雨](../content/skills/marked_blades.json)的 `drop` 和 `warn` 都监听 `release.each`。先发射，再用 `order: 1` 播放预警。给 `PlayCue` 选择「指定对象」，填 `shot:drop` 并勾选「绑定弹体落点」即 `bindLanding: true`。每次取本次施法中该步骤最新的存活弹体，绑定后不会被下一枚替换。一次发射多枚只取最后一枚。
+
+落点来自坠落弹体或指定了终点的抛物线弹体。预警最多保留 `ticks` 帧，正常落地当帧仍能显示，强制销毁立即撤掉。要让主动走位后留下的飞剑继续显示预警，可保持 `bindCast` 关闭。W16 出剑，W17 分别走位和打断，对照预警数量与 W39 的伤害。
 
 ## 参数约定
 
@@ -150,7 +156,7 @@ npm run -s battle -- play my-skill.json --projectiles my-projectiles.json --art 
 | `endForward` / `endOffsetZ` | 相对落点原点的水平偏移。与预警共用记录时应直接改记录位置，保持一致 |
 | `motion` | `fall` 沿两点间直线加速下落，指定落点的 `arc` 按两点插值并附加弧高。这两种轨迹只在落地时检测 XZ，速度和散射不改变指定落点。`line`、`homing`、`orbit` 沿途扫掠，忽略落点字段。环绕通过发射时选定对象的位置加中心偏移跟随 |
 
-普通到期和穿透耗尽能发出 `.expire`，强制销毁不会触发。主动取消与强制打断的弹体策略见 [运行约定](runtime.md)。
+普通到期和穿透耗尽能发出 `.expire`。命中、脉冲或时间点回调引起的强制销毁，以及独立动作弹体失去宿主（`ownerLost`），只留下带 `forced: true` 的 `projectileEnd` 记录，跳过后续飞行和 `.expire`。主动取消与强制打断的弹体策略见 [运行约定](runtime.md)。
 
 ## 资源名和宿主
 

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import type { Handle } from '../../packages/renderer/scene'
 import { samplePresentation, sampleShake } from '../../packages/renderer/presentation'
-import { LIMITS, Preview, RAD, type Point } from '../../packages/runtime'
+import { Preview, RAD, type Point } from '../../packages/runtime'
 import type { Skill, Step } from '../../packages/schema/model'
 import { DEFAULT_SHAKE_STRENGTH } from '../../packages/schema/catalog'
 import { EditorScene, type FieldOptions } from './field'
@@ -320,8 +320,8 @@ export function Stage({ d }: { d: Desk }) {
     } else if (op.actor !== undefined && op.origin) {
       const next = {
         id: op.actor,
-        x: clamp(round(op.origin.x + p.x - op.point.x), -LIMITS.x, LIMITS.x),
-        z: clamp(round(op.origin.z + p.z - op.point.z), -LIMITS.z, LIMITS.z),
+        x: clamp(round(op.origin.x + p.x - op.point.x), -d.world.options.bounds.x, d.world.options.bounds.x),
+        z: clamp(round(op.origin.z + p.z - op.point.z), -d.world.options.bounds.z, d.world.options.bounds.z),
       }
       const positions = [...(d.drill.positions ?? []).filter((a) => a.id !== op.actor), next]
       op.options = { ...d.drill, positions }

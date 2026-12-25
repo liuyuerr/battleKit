@@ -3,6 +3,7 @@
  * Use direct imports, never import the runtime barrel from this file.
  */
 import { registerCommand } from './commands'
+import type { StepFields } from '../schema/model'
 import type { BattleRules } from './rules'
 
 /** Return independent rules if a project needs per-battle state. Caller overrides win. */
@@ -12,7 +13,7 @@ export function projectRules(): BattleRules {
 
 // Built-in example of the same API available to a host. Damage, buffs and other
 // reactions are authored separately as listeners of <step>.pulse.
-registerCommand({
+registerCommand<Required<Pick<StepFields, 'summonKind' | 'ticks' | 'interval' | 'offset'>>>({
   op: 'Summon',
   name: '召唤伙伴',
   track: '状态',

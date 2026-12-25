@@ -1,5 +1,5 @@
 import { OPS, TRACKS, type Cue, type Field, type Op, type Operation } from '../schema/model'
-import type { Actor, Cast, Context, Instruction } from './model'
+import type { Actor, Cast, Context, ExtensionInstruction } from './model'
 import type { TargetOptions } from './targeting'
 
 export interface SpawnOptions {
@@ -11,7 +11,7 @@ export interface SpawnOptions {
 
 /** A synchronous callback for trusted application code. Context is valid only during this step. */
 export interface CommandContext<Params extends object = {}> {
-  step: Instruction & Params & Record<string, unknown>
+  step: ExtensionInstruction & Params & Record<string, unknown>
   cast: Cast
   caster: Actor
   target?: Actor

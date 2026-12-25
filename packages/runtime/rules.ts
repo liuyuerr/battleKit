@@ -16,7 +16,7 @@ export type DamageFormula = (
   source: Exclude<DamageSource, 'settle'>,
   element: Element,
   cast: Cast,
-  step: Instruction | undefined,
+  step: HitEvent['step'],
 ) => number
 
 /** Trusted synchronous project code. These function references are bound once per World.

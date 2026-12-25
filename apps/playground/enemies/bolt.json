@@ -59,6 +59,7 @@
       "point": "impact",
       "cue": "shockwave",
       "ticks": 15,
+      "sound": false,
       "scale": 0.68
     },
     "hit": {

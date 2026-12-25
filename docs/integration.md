@@ -1,6 +1,6 @@
 # 把 BattleKit 技能接入游戏
 
-先确定生命、目标选择和状态由谁维护，再选择入口。
+先确定生命、目标选择和状态由谁维护，再选择入口。随项目提供的运行时为 JS/TS。Unity、UE 等原生宿主需要自行对接动画、骨骼挂点和碰撞，并按 [本地行为用例](../content/cases/local.json) 对照输入、总量和事件顺序。
 
 - **从 GitHub 源码开始**。在包含 `package.json` 的根目录用 Node.js 22.12+，首次执行 `npm ci`，再执行 `npm run build`。下文的 Node 示例读取 `dist/runtime/` 和 `dist/data/`，修改源码后要重新构建。`npm run dev` 只启动开发服务。
 - **从 Runtime 包开始**。在解压后有 `runtime/` 和 `data/` 的根目录直接运行 `node examples/local.mjs`，应看到一次命中、240 伤害、剩余生命 760。下文的 npm 命令和工作台修改需要完整源码。
@@ -14,7 +14,11 @@
 
 两种 JS 入口共用 Timeline 的时钟、窗口、输入、条件、分支和事件顺序。完整包已经包含该逻辑，选其中一个即可。编辑器、React、视频工具、命令行和 AI Skill 均不属于游戏运行时。
 
+角色命令的参数类型随命令目录生成。消费 `Instruction` 时先用 `if (step.signals)` 处理项目扩展，再按 `step.op` 区分内置命令。自定义命令通过 `registerCommand<参数类型>` 声明处理器参数。预编译计划仅带数据。组合条件需要支持格式 2 的调度器，详见[时间和条件](runtime.md#时间和条件)。
+
 ## 敌方施法和试玩策略
+
+[场地与操控](runtime.md#场地与操控)可按关卡设置边界、半径、行走速度和击退衰减。`players` 用于同输入多实体演练。
 
 使用参考战斗时，在 `new World({ enemyCasts: true })` 中显式授权，调用 `world.cast(program, world.enemies[0])`，随后正常 `world.step()`。施法者必须属于当前世界，默认仍只允许玩家。选敌、连锁和弹体接触按施法者阵营解析。敌方动作不会收到玩家的按键。移动用 `world.walk(dx, dz, actor, pace)`，可选速度系数为 0 到 1，保留状态修正与动作锁。
 

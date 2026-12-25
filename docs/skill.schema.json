@@ -350,8 +350,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "pose": {
           "title": "动作 ID",
@@ -420,8 +420,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "distance": {
           "title": "前进距离",
@@ -493,8 +493,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "distance": {
           "title": "前进距离",
@@ -575,8 +575,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -652,8 +652,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "anchor": {
           "title": "坐标原点",
@@ -843,8 +843,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "anchor": {
           "title": "坐标原点",
@@ -1053,8 +1053,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "list": {
           "title": "目标列表",
@@ -1266,8 +1266,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "list": {
           "title": "目标列表",
@@ -1349,8 +1349,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "slot": {
           "title": "保存为",
@@ -1486,8 +1486,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "projectile": {
           "title": "投射物 ID",
@@ -1688,8 +1688,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "anchor": {
           "title": "坐标原点",
@@ -1841,8 +1841,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2010,8 +2010,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2179,8 +2179,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2272,8 +2272,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2357,8 +2357,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2467,8 +2467,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2571,8 +2571,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "target": {
           "title": "作用对象",
@@ -2690,8 +2690,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         }
       },
       "required": [
@@ -2729,8 +2729,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "endExclusive": {
           "type": "integer",
@@ -2774,8 +2774,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "endExclusive": {
           "type": "integer",
@@ -2819,8 +2819,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "allowMove": {
           "title": "移动可取消",
@@ -2897,8 +2897,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "input": {
           "title": "输入",
@@ -2980,8 +2980,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "to": {
           "title": "跳转帧",
@@ -3054,8 +3054,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "variable": {
           "title": "变量名",
@@ -3147,8 +3147,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "ticks": {
           "title": "持续帧数",
@@ -3221,8 +3221,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "cue": {
           "title": "特效 ID",
@@ -3316,6 +3316,12 @@
           "default": false,
           "type": "boolean"
         },
+        "bindLanding": {
+          "title": "绑定弹体落点",
+          "description": "指定对象填 shot:发射事件ID。发射后在该弹体的落点播放，落地帧后结束，提前销毁时立即收起。",
+          "default": false,
+          "type": "boolean"
+        },
         "positiveOnly": {
           "title": "仅正数结算时播放",
           "description": "监听伤害或回复的 .applied 时，可过滤实际数值为 0 的反馈。没有结算数值的事件也会跳过。",
@@ -3391,8 +3397,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "ticks": {
           "title": "持续帧数",
@@ -3509,8 +3515,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "ticks": {
           "title": "持续帧数",
@@ -3630,8 +3636,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "soundId": {
           "title": "音效 ID",
@@ -3727,8 +3733,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "signal": {
           "title": "信号名",
@@ -3802,8 +3808,8 @@
         "when": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 100,
-          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1，前缀 ! 取反。"
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
         },
         "summonKind": {
           "title": "伙伴类型",

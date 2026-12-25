@@ -485,6 +485,16 @@ try {
   await button('撤销 (Ctrl+Z)').click()
   assert.deepEqual(await meter(), ['1', '210'])
   success('粘贴增量补丁，显示修改路径、原值冲突保护和一次撤销')
+  const gate = (value) => JSON.stringify([{ op: 'add', path: '/steps/strike/when', value }])
+  await editor.fill(gate('cut.hit && (!target:burn || missing.hit)'))
+  assert.equal(await button('应用 JSON').isDisabled(), true)
+  assert.match(await loc('.code-error').innerText(), /missing.hit/)
+  await editor.fill(gate('cut.hit && (target:burn || !cut.hit)'))
+  await button('应用 JSON').click()
+  assert.deepEqual(await meter(), ['1', '0'])
+  await button('撤销 (Ctrl+Z)').click()
+  assert.deepEqual(await meter(), ['1', '210'])
+  success('组合条件检查未执行分支的无效引用，命中后按条件跳过伤害并可撤销')
   await button('资源').click()
   await loc('.resource-row').first().click()
   await change('周期时间', 12)
@@ -596,7 +606,9 @@ try {
   assert.equal(marks.marks[0].label, '开始挥击')
   assert.ok(marks.marks[0].frame >= 1)
   await button('生成 AI 上下文').click()
-  await loc('textarea[aria-label="技能修改描述"]').fill('调整剑刃范围')
+  await loc('textarea[aria-label="技能修改描述"]').fill(
+    '调整剑刃范围。自定义经验包只覆盖镜头，取消所有震屏。',
+  )
   const prompt = await loc('textarea[aria-label="AI 上下文预览"]').inputValue()
   for (const phrase of ['开始挥击', '调整剑刃范围', 'ember_dash', 'AddBuff', 'buffs'])
     assert.ok(prompt.includes(phrase))
@@ -609,13 +621,25 @@ try {
   assert.ok(guide.some((s) => s.includes('CameraShake') && s.includes('.applied')))
   assert.ok(guide.some((s) => s.includes('后坐') && s.includes('.start') && s.includes('minGap')))
   assert.ok(guide.some((s) => s.includes('BeginStage') && s.includes('自身结果')))
-  assert.ok(guide.every((s) => !/[FW]\d+/.test(s)), '通用制作指引不应夹带具体动作帧表')
+  assert.ok(
+    guide.every((s) => !/[FW]\d+/.test(s)),
+    '通用制作指引不应夹带具体动作帧表',
+  )
   assert.ok(guide.some((s) => s.includes('afterimage') && s.includes('独立攻击')))
   assert.ok(guide.some((s) => s.includes('SceneDim') && s.includes('0.50～0.70')))
   assert.ok(guide.some((s) => s.includes('HitStop') && s.includes('poseHold')))
   assert.ok(prompt.includes('只返回 JSON Patch 数组'))
   await button('返回完整技能').click()
   const full = await loc('textarea[aria-label="AI 上下文预览"]').inputValue()
+  const craft = await readFile('docs/skill-craft-guide.md', 'utf8')
+  const brief = craft.match(/<!-- battlekit:brief -->([\s\S]*?)<!-- \/battlekit:brief -->/)?.[1].trim()
+  assert.ok(brief)
+  for (const context of [prompt, full]) {
+    assert.ok(context.includes(brief) && !context.includes('<!-- battlekit:brief -->'))
+    assert.ok(
+      context.includes('自定义经验包只覆盖镜头，取消所有震屏。') && context.includes('按指定范围替换'),
+    )
+  }
   assert.ok(full.includes('仅输出一份完整的 JSON 技能对象'))
   assert.ok(guide.every((s) => prompt.includes(s) && full.includes(s)))
   for (const [name, ...values] of levels) {

@@ -3,7 +3,7 @@ import { Ajv } from 'ajv'
 import { skills } from '../content'
 import { Training } from '../apps/playground/training'
 import { bindProjectile, renameProjectile, renamePoint } from '../apps/editor/commands'
-import { restoreLibrary, storeLibrary, fresh, rename } from '../apps/editor/doc'
+import { dependencies, pasteSteps, restoreLibrary, storeLibrary, fresh, rename } from '../apps/editor/doc'
 import { rehearse } from '../apps/editor/rehearse'
 import { changes, patchSkill } from '../packages/ai-tools/patch'
 import { skillSchema } from '../packages/schema/json'
@@ -292,6 +292,51 @@ describe('spawn origin, placement and airborne travel', () => {
     expect(w.bullets[1].x0).toBeCloseTo(w.hero.x + 0.2)
     expect(w.bullets[1]).toMatchObject({ z: 1, y: 1.5 })
   })
+  it('anchors a landing cue to a specific shot, even after renaming or ending the cast', () => {
+    const s = make({ motion: 'arc', contact: false }, { endAnchor: 'origin', endForward: 2, endOffsetZ: 1 })
+    s.duration = 3
+    s.steps.warn = {
+      op: 'PlayCue',
+      start: 0,
+      order: 1,
+      anchor: 'object',
+      object: 'shot:fire',
+      cue: 'warning',
+      bindLanding: true,
+      ticks: 60,
+    }
+    rename(s, 'fire', 'drop')
+    const p = new Preview(s, { face: -1 }).seek(0)
+    const w = p.world
+    const { id, path } = w.bullets[0]
+    expect(w.effects.find((e) => e.step === 'warn')).toMatchObject({ ...path!.to, boundProjectile: id })
+    expect(w.traces.find((t) => t.step === 'warn')).toMatchObject({ launcher: 'drop', shot: id })
+    p.seek(10)
+    expect(w.hero.cast?.active).toBe(false)
+    expect(w.effects.some((e) => e.step === 'warn')).toBe(true)
+    p.seek(11)
+    expect(w.effects.some((e) => e.step === 'warn')).toBe(false)
+    s.steps.warn.object = '100'
+    expect(() => validate(s)).toThrow(/bindLanding/)
+  })
+  it('keeps landing references valid when copying, removing or stripping a launcher', () => {
+    const s = base('marked_blades')
+    const ids = dependencies(s, ['drop'])
+    expect(ids).toContain('warn')
+    const copy = structuredClone(s)
+    const pasted = pasteSteps(copy, Object.fromEntries(ids.map((id) => [id, s.steps[id]])), 16)
+    const launcher = pasted.find((id) => copy.steps[id].op === 'SpawnProjectile')!
+    expect(copy.steps[pasted.find((id) => copy.steps[id].bindLanding)!].object).toBe('shot:' + launcher)
+    for (const id of ids) delete copy.steps[id]
+    validate(copy)
+
+    // Only the landing cue references this disabled launcher, without a .hit or .expire listener.
+    for (const id of ids) if (id !== 'drop' && id !== 'warn') delete s.steps[id]
+    s.steps.drop.disabled = true
+    const compact = stripEditorData(s)
+    expect(compact.steps.drop.disabled).toBe(true)
+    expect(new Preview(compact).seek(16).world.effects.some((e) => e.step === 'warn')).toBe(false)
+  })
 })
 describe('editable string asset keys', () => {
   it('copies a unique cross-skill asset once, ignores property order and rejects conflicting donor data', () => {
@@ -338,7 +383,7 @@ describe('editable string asset keys', () => {
     const skill = make()
     bindProjectile(skill, 'fire', 'projectile', id)
     const program = compile(stripEditorData(skill))
-    expect(program.ops[0].projectile).toBe(id)
+    expect(program.ops[0]).toMatchObject({ op: 'SpawnProjectile', projectile: id })
     expect(Object.keys(program.projectiles)).toEqual([id])
     expect(patchSkill(make(), changes(make(), skill))).toEqual(skill)
   })

@@ -40,6 +40,7 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
   if (
     program.ops.some(
       (op) =>
+        !op.signals &&
         op.op === 'SpawnProjectile' &&
         op.count * (op.repeat ?? 1) * (drill.targets ?? s.demo?.targets ?? 3) > 12500,
     )

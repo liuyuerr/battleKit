@@ -1,3 +1,4 @@
+import { rewriteCondition } from '../../packages/compiler/conditions'
 import { CATALOG, isId } from '../../packages/schema/catalog'
 import type { Skill } from '../../packages/schema/model'
 
@@ -33,15 +34,15 @@ export function moveMarker(skill: Skill, projectile: string, from: string, to?: 
     if (step.op === 'SpawnProjectile' && step.projectile === projectile)
       links.set(id + '.' + from, id + '.' + to)
   for (const [id, step] of Object.entries(skill.steps)) {
-    for (const attr of ['on', 'when'] as const) {
-      const text = step[attr]
-      if (!text) continue
-      const prefix = text.startsWith('!') ? '!' : ''
-      const key = links.get(text.slice(prefix.length))
-      if (!key) continue
+    function update(signal: string) {
+      const key = links.get(signal)
+      if (!key) return signal
       if (!to) throw new Error('「' + (step.label || id) + '」仍在引用此时间点，请先更换监听事件或条件')
-      step[attr] = prefix + key
+      return key
     }
+    if (step.on) step.on = update(step.on)
+    if (step.when)
+      step.when = rewriteCondition(step.when, (c) => (c.kind === 'signal' ? update(c.name) : undefined))
   }
   if (to) rows[to] = rows[from]
   delete rows[from]

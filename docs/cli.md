@@ -190,7 +190,7 @@ npm run -s battle -- simulate artifacts/expanded.json --distance 8.1 --json
 - 60 Hz，距离单位为米。`duration` 描述从起手到收招的 1～1800 个动作帧。`demo` 按相对起手的世界帧填写。初始定位 `frame` 和来袭 `incomingAt` 均须满足 `0 ≤ 帧号 < duration`，按键区间满足 `0 ≤ start < endExclusive ≤ duration`。这些跨字段限制由 `validate` 检查，确认 `ok: true`，只看 `schemaValid` 会漏掉它们。
 - **收招后的效果也能查看。** 例如 `duration: 42` 时 `demo.frame` 最大为 41。若弹体在世界帧 52 落地，保持原来的动作长度，点时间轴标尺按 `End` 看结算，或用 `simulate 稿件路径 --frames 53 --trace --json` 检查到 W52。
 - `commands <名称> --json` 的 `timing` 决定写法。区间填 `start` 和 `endExclusive`，结束帧不参与。`BeginStage` 只用 `start`。标注 `start | on` 的命令二选一，只有定时写法能加 `repeat` 和 `every`，重复多次必须填间隔。
-- `on` 监听具体步骤 ID 发出的信号，`when` 在执行时检查一个条件，如 `target:burn>=2`、`!self:evade`、`var:combo>=2` 或本次施放已发生的 `cut.hit`。状态和变量须有定义。`when` 不会延迟执行，也不会自动绑定上次命中的目标。
+- `on` 监听具体步骤 ID 发出的信号，`when` 在执行时检查条件，如 `target:burn>=2`、`!self:evade`、`var:combo>=2` 或本次施放已发生的 `cut.hit`。可用 `!`、`&&`、`||` 和括号组合，如 `target:burn && (!self:slow || var:combo>=2)`。全式最多 512 字符，状态和变量须有定义。`when` 不会延迟执行，也不会自动绑定上次命中的目标。
 - 三连第二段用 `{"op":"BeginStage","start":24,"when":"follow.accept"}`。在同帧的定时步骤中先检查段入口，条件不满足立即收招，进入后重置取消权限。其他同批步骤按 `order` 再按步骤 ID 升序。同帧 `AreaQuery` 立即查询，`HitWindow` 在本帧移动和输入后判定。信号监听同步执行。详见[帧内顺序](runtime.md#时间和条件)。
 - 提前允许走路或接招用 `AddCancelPoint`，每段分别设定。`ArmorWindow` 保护出手，若只保护强化分支可用 `when: "hold.accept"`。引导特效设 `bindCast: true` 随施法终止。分别测试无输入、移动、换招、冷却失败和被打断。
 
@@ -303,7 +303,7 @@ npm run -s battle -- simulate counter --incoming=-1
 
 - `skill` 填内置 ID 或**相对用例文件**的路径，如 `./my_skill.json`。每例从全新战场自动起手。更多组合见[内置用例](../content/cases/local.json)。
 - `keys` 逐世界帧写当帧按住的语义键，未填帧视为松开。单独测试自己的输入时设 `autoInput: false`，否则会并入演示按键。只在 W16 续按能打出两段，共 260。漏掉 W16、只按 W42 时，第一段已收招，只有 72。保留 W16 再在 W42 续按，三段共 590。`hold` 按窗口内连续动作帧计，`press` 和 `release` 用 `bufferTicks` 缓存提前的按键边沿。
-- `interruptAt` 在动作前强制打断，不扣血。`incomingAt` 在动作后模拟普通来袭。`face: -1` 可反向测试，`positions` 可传 `[{"id":100,"x":1.2,"z":0}]` 调整第一个敌人。这些是用例的 `options`，CLI 模拟普通来袭的参数名是 `--incoming`。
+- `interruptAt` 在动作前强制打断，不扣血。`incomingAt` 在动作后模拟普通来袭。`face: -1` 可反向测试，`positions` 可传 `[{"id":100,"x":1.2,"z":0}]` 调整第一个敌人。用例的 `options` 也能设置 [场地与操控](runtime.md#场地与操控) 中的场地边界、速度、击退、碰撞半径、敌方攻击力和复活参数。CLI 模拟普通来袭的参数名是 `--incoming`。
 - 不带文件的 `verify` 只跑内置用例。`validate all` 只查内置技能、公共 Buff 和投射物库。自定义稿要另传路径。目录校验会递归把 JSON 当技能读，避免把用例、补丁或 `.art.json` 放进待校验的技能目录。
 
 ## 让多招读写同一个公共状态

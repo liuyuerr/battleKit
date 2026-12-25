@@ -133,6 +133,12 @@ describe('skill presentation', () => {
     const counter = builtin('counter')
     expect(rows(new Preview(counter, { incomingAt: 29 }).seek(45), 'ghost')).toEqual([29])
     expect(rows(new Preview(counter, { incomingAt: 30 }).seek(45), 'counter_view')).toEqual([])
+    const block = new Preview(counter).seek(18).world.effects
+    expect(block.find((e) => e.step === 'trail')).toMatchObject({ cue: 'dash', sound: false })
+    expect(block.filter((e) => e.t === 18 && e.step && e.sound).map((e) => e.step)).toEqual([
+      'deflect',
+      'riposte',
+    ])
   })
 
   it('keeps repeated local effects while limiting screen and sound cues', () => {
@@ -175,6 +181,55 @@ describe('skill presentation', () => {
     expect(rows(marks, 'fall')).toEqual([])
     expect(rows(marks, 'rain_view')).toEqual([])
     expect(rows(new Preview(builtin('blade_fan')).seek(76), 'recoil')).toEqual([21])
+  })
+
+  it('only announces the meteor when a landing point was captured', () => {
+    const p = new Preview(builtin('meteor_rain'), { targets: 1 })
+    p.world.enemies[0].hp = 0
+    p.seek(19)
+    expect(p.world.activeProjectiles).toBe(0)
+    expect(rows(p, 'launch')).toEqual([])
+    expect(rows(p, 'eclipse')).toEqual([])
+
+    const locked = new Preview(builtin('meteor_rain'), { targets: 1 }).seek(0)
+    locked.world.enemies[0].hp = 0
+    locked.seek(58)
+    expect(rows(locked, 'launch')).toEqual([19])
+    expect(rows(locked, 'eclipse')).toEqual([19])
+    expect(rows(locked, 'crater')).toEqual([58])
+  })
+
+  it.each(['interrupt', 'hit', 'move', 'skill'] as const)(
+    'keeps sword warnings exactly where live swords will land after %s',
+    (reason) => {
+      const p = new Preview(builtin('marked_blades'), { incomingAt: reason === 'hit' ? 17 : -1 }).seek(16)
+      const w = p.world
+      const warnings = () => w.effects.filter((e) => e.step === 'warn').map(({ x, z }) => ({ x, z }))
+      const landings = w.bullets.map((b) => b.path!.to)
+      expect(landings).toHaveLength(3)
+      expect(warnings()).toEqual(landings)
+      const cast = w.hero.cast!
+      if (reason === 'interrupt') w.interrupt()
+      if (reason === 'move') w.walk(1, 0)
+      if (reason === 'skill') w.cast(compile(builtin('heavy_strike')))
+      p.seek(17)
+      expect(cast.endReason).toBe(reason)
+      const keep = reason === 'move' || reason === 'skill'
+      expect(w.activeProjectiles).toBe(keep ? 3 : 0)
+      expect(warnings()).toEqual(keep ? landings : [])
+      p.seek(39)
+      expect(w.stats.damage).toBe(keep ? 360 : 0)
+      expect(rows(p, 'flash')).toHaveLength(keep ? 3 : 0)
+      p.seek(40)
+      expect(warnings()).toEqual([])
+    },
+  )
+
+  it('only marks the actual landing of each successfully spawned sword', () => {
+    const p = new Preview(builtin('marked_blades'), { spawnLimit: 1, face: -1 }).seek(16)
+    expect(p.world.bullets).toHaveLength(1)
+    const { x, z } = p.world.bullets[0].path!.to
+    expect(p.world.effects.filter((e) => e.step === 'warn')).toMatchObject([{ x, z }])
   })
 
   it('round trips through host plans and scopes concurrent casts to their owners', () => {

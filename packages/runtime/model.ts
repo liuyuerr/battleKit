@@ -5,6 +5,9 @@ import type {
   ProjectileSearch,
   Condition,
   Instruction,
+  Command,
+  ExtensionInstruction,
+  SpanCommand,
   Program,
   ProjectilePlan,
 } from '../compiler'
@@ -15,7 +18,18 @@ export interface WorldOptions {
   rules?: BattleRules
   targets?: number
   distance?: number
+  /** Drill actors share step(input). The first actor receives simulated incoming hits and interrupts. */
   players?: number
+  /** Positive XZ half-extents around (0,0), in metres. */
+  bounds?: Readonly<Point>
+  /** Metres per tick, before moveRate, host rules and input scaling. */
+  walkSpeed?: number
+  /** Velocity retained on the next tick. Zero delivers the entire distance at once. */
+  knockbackDecay?: number
+  respawnTicks?: number
+  playerRadius?: number
+  targetRadius?: number
+  enemyAttack?: number
   /** Permit the host to cast on behalf of opposing actors. Does not install a controller. */
   enemyCasts?: boolean
   targetHp?: number
@@ -75,6 +89,8 @@ export interface Trace extends Point {
   endZ?: number
   skill?: string
   buff?: string
+  /** Forced projectile destruction suppresses the .expire signal. */
+  forced?: boolean
   reason?: string
   remaining?: number
   consumed?: number
@@ -108,6 +124,7 @@ export interface Effect extends Point {
   target?: number
   t: number
   boundCast?: number
+  boundProjectile?: number
   /** Different defenses can prevent a hit. Give renderers the actual outcome. */
   defense?: 'guard' | 'invulnerable' | 'absorbed'
   cue: Cue | 'damage' | 'healNumber' | 'shieldNumber' | 'blocked' | 'death' | 'trail' | 'arc' | 'incoming'
@@ -143,6 +160,7 @@ export interface Status {
   shield: number
   moveScale?: number
 }
+export const DEFAULT_RADII = { player: 0.32, enemy: 0.38 } as const
 export class Actor implements Point, Attributes {
   id: number
   x: number
@@ -175,6 +193,7 @@ export class Actor implements Point, Attributes {
     hp: number,
     attack: number,
     defense: number,
+    radius: number = team === 'player' ? DEFAULT_RADII.player : DEFAULT_RADII.enemy,
   ) {
     this.id = id
     this.team = team
@@ -185,7 +204,7 @@ export class Actor implements Point, Attributes {
     this.attack = attack
     this.defense = defense
     this.facing = team === 'player' ? 1 : -1
-    this.radius = team === 'player' ? 0.32 : 0.38
+    this.radius = radius
   }
   has(kind: Buff['kind']) {
     for (const b of this.statuses) if (b.def.kind === kind) return true
@@ -208,7 +227,7 @@ export class Actor implements Point, Attributes {
   }
 }
 export interface Span {
-  step: Instruction
+  step: SpanCommand
   start: number
   hold: number
   accepted: boolean
@@ -221,14 +240,14 @@ export class Cast<T = Actor> {
   active = true
   interrupted = false
   endReason?: 'finish' | 'interrupt' | 'move' | 'skill' | 'hit' | 'death'
-  stage?: Instruction
+  stage?: Command<'BeginStage'>
   /** Only the reference world needs to prune bound visuals at the end of this cast. */
   hasBoundCues?: boolean
   presentationAt?: Map<number, number>
   /** Optional per-cast instrumentation after condition and budget checks. Does not emit combat events. */
   observeStep?: (step: Instruction) => void
   /** The latest permission marker in this cast. Input acceptance remains up to the game. */
-  cancelPoint?: Instruction
+  cancelPoint?: Command<'AddCancelPoint'>
   flagged = new Set<string>()
   vars = new Map<string, number>()
   points?: Map<string, WorldPoint & { stepId: string; facing: number }>
@@ -268,6 +287,7 @@ export interface ProjectileState {
 }
 export interface Bullet extends Point {
   action?: ProjectileState
+  hasBoundCues?: boolean
   /** Height is for display only. All contact tests stay on XZ. */
   y?: number
   dy?: number
@@ -288,7 +308,7 @@ export interface Bullet extends Point {
   angle: number
   cast: Cast
   def: ProjectilePlan
-  step: Instruction
+  step: Command<'SpawnProjectile'>
   start: number
   age: number
   hits: number
@@ -297,7 +317,7 @@ export interface Bullet extends Point {
 }
 export interface Entity extends Point {
   kind: string
-  step: Instruction
+  step: ExtensionInstruction
   cast: Cast
   target?: Actor
   start: number
@@ -321,4 +341,17 @@ export interface CollisionFrame {
   chains: { id: string; from: Point; to?: Point; range: number }[]
   travelled: Bullet[]
 }
-export type { Condition, Instruction, Program, Element, Pose, InputKey, Point, Volume, Cue }
+export type {
+  Command,
+  ExtensionInstruction,
+  SpanCommand,
+  Condition,
+  Instruction,
+  Program,
+  Element,
+  Pose,
+  InputKey,
+  Point,
+  Volume,
+  Cue,
+}

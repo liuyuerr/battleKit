@@ -31,7 +31,13 @@ function landingRadius(b: Bullet) {
   let radius = b.def.contact === false ? 0 : b.def.radius
   const { program } = b.cast
   for (const step of program.listeners.get(b.step.id + '.expire') ?? []) {
-    if (step.anchor !== 'hit' || step.side === 'ally') continue
+    if (
+      step.signals ||
+      (step.op !== 'AreaQuery' && step.op !== 'SpawnProjectile') ||
+      step.anchor !== 'hit' ||
+      ('side' in step && step.side === 'ally')
+    )
+      continue
     if (step.op === 'AreaQuery') radius = Math.max(radius, step.radius)
     if (step.op === 'SpawnProjectile') {
       const field = program.projectiles[step.projectile]
@@ -49,7 +55,13 @@ export function readThreats(w: World, out: Threat[], vx: number, vz: number) {
   if (cast?.active && cast.frame >= 6) {
     for (const s of cast.program.ops) {
       // Treat alternate shapes during a windup as possible threats. A feint can waste the dodge.
-      if (s.on || s.side === 'ally' || (s.op !== 'HitWindow' && s.op !== 'AreaQuery')) continue
+      if (
+        s.signals ||
+        s.start === undefined ||
+        (s.op !== 'HitWindow' && s.op !== 'AreaQuery') ||
+        s.side === 'ally'
+      )
+        continue
       const end = s.op === 'HitWindow' ? s.endExclusive : s.start + 1
       if (cast.next >= end || s.start > cast.next + horizon) continue
       if (s.anchor !== 'self' && s.anchor !== 'point' && s.anchor !== 'world') continue
@@ -70,6 +82,7 @@ export function readThreats(w: World, out: Threat[], vx: number, vz: number) {
       if (!b.def.frames && !b.def.interval) continue
       for (const op of b.cast.program.ops) {
         if (
+          op.signals ||
           op.op !== 'AreaQuery' ||
           op.side === 'ally' ||
           !op.on?.startsWith(b.step.id + '.') ||
@@ -123,7 +136,7 @@ export const dodgeRange = 2.45
 
 /** Choose a reachable exit, testing possible directions against every perceived hazard.
  * Return undefined when already safe. No teleport or immunity is granted. */
-export function escapeDirection(a: Actor, threats: Threat[], hero: Actor) {
+export function escapeDirection(a: Actor, threats: Threat[], hero: Actor, bounds: Point = LIMITS) {
   const body = a.radius + margin
   let danger: Threat | undefined
   for (const t of threats)
@@ -135,8 +148,8 @@ export function escapeDirection(a: Actor, threats: Threat[], hero: Actor) {
   let best = -Infinity,
     chosen: Point | undefined
   for (const d of directions) {
-    const x = clamp(a.x + d.x * dodgeRange, -LIMITS.x, LIMITS.x)
-    const z = clamp(a.z + d.z * dodgeRange, -LIMITS.z, LIMITS.z)
+    const x = clamp(a.x + d.x * dodgeRange, -bounds.x, bounds.x)
+    const z = clamp(a.z + d.z * dodgeRange, -bounds.z, bounds.z)
     const length = Math.hypot(x - a.x, z - a.z)
     if (length < 0.35) continue
     let value = length + Math.hypot(x - danger.start.x, z - danger.start.z) * 0.5
