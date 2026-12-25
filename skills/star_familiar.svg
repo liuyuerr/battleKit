@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round">
+  <title>日冕贯界</title>
+  <defs>
+    <radialGradient id="sky" cx=".32" cy=".61" r=".8">
+      <stop stop-color="#ff9232"/><stop offset=".42" stop-color="#a32331"/>
+      <stop offset=".73" stop-color="#401638"/><stop offset="1" stop-color="#120f27"/>
+    </radialGradient>
+    <linearGradient id="fire" x1="0" y1="1" x2=".75" y2="0">
+      <stop stop-color="#ff2459"/><stop offset=".46" stop-color="#ffe86e"/><stop offset=".62" stop-color="#fffbd4"/><stop offset="1" stop-color="#ff7c28"/>
+    </linearGradient>
+    <path id="sun" d="M0-57 6-36 4-27 0-24-5-30-6-36Z" fill="url(#fire)" stroke="#ffcf64" stroke-width="1.3"/>
+    <g id="quart">
+      <use href="#sun"/><use href="#sun" transform="rotate(30) scale(.8)"/><use href="#sun" transform="rotate(60) scale(.8)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h128v128H0z"/>
+  <path fill="#ff4b22" d="M0 12l41 55L15 9l25 33 8-38 7 56L106 0H90L42 73l86-15v19l-61 2 40 30-61-17 37 36H0z" opacity=".46"/>
+  <g transform="translate(39 79) rotate(-32)">
+    <g transform="scale(.71 1)">
+      <circle r="41" fill="#430e2f" stroke="#ffcd55" stroke-width="3"/>
+      <circle r="32" fill="#ff5a23" stroke="#ffec88" stroke-width="2"/>
+      <use href="#quart"/><use href="#quart" transform="rotate(90)"/><use href="#quart" transform="rotate(180)"/><use href="#quart" transform="rotate(270)"/>
+      <circle r="23" fill="#631636" stroke="#ffcc5b" stroke-width="4"/>
+    </g>
+    <path fill="#fc383f" d="M-2 0 114-36v63L0 8Z"/>
+    <path fill="url(#fire)" d="M-6-1 119-25 116 24 4 7Z"/>
+    <path fill="#fff" d="M-27 0-9-6 1-31 6-10 118-12 113 6 11 4 1 29-4 7Z"/>
+    <g fill="none" stroke="#ffed90">
+      <ellipse cx="47" rx="9" ry="32" stroke-width="3"/>
+      <ellipse cx="54" rx="11" ry="38" stroke-width="1.6"/>
+    </g>
+    <path d="M25-17 98-46 121-46ZM35 19 109 29 116 35ZM-18 19-34 41-20 33Z" fill="#ffd134"/>
+  </g>
+  <path fill="#fffbc4" d="M92 70l4 12 13 2-13 4-4 12-3-12-14-4 14-2ZM60 9l2 8 9 3-9 2-2 9-2-9-9-2 9-3Z"/>
+</svg>
