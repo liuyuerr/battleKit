@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "id": "split_shot",
+  "name": "穿羽分岔",
+  "job": "archer",
+  "icon": "split_shot",
+  "element": "wind",
+  "description": "射中分出五箭。若目标被定身，优先折射冰羽，减速周围敌人。",
+  "category": "弓术与箭阵",
+  "design": "母箭接触定身目标时记录冰钉位置。选附近最远三人，向仍可移动的人各抛一枚冰羽，落地才检查碰撞。未弹射时走五箭扇射。用缚足箭起手，再接长空雁阵。",
+  "duration": 38,
+  "cooldown": 43,
+  "steps": {
+    "aim": {
+      "op": "Pose",
+      "label": "拧腰斜弓",
+      "start": 0,
+      "endExclusive": 34,
+      "pose": "bow_fork",
+      "accentAt": 11,
+      "poseHold": 1
+    },
+    "raise": {
+      "op": "PlayCue",
+      "label": "分羽预备",
+      "start": 0,
+      "cue": "fork_feathers",
+      "ticks": 12,
+      "scale": 0.67,
+      "anchor": "self",
+      "sound": false
+    },
+    "swift": {
+      "op": "ActionSpeed",
+      "label": "快速开弓",
+      "start": 0,
+      "endExclusive": 8,
+      "rate": 1.6
+    },
+    "loose": {
+      "op": "SpawnProjectile",
+      "label": "母箭直射",
+      "start": 11,
+      "projectile": "Reed_Arrow",
+      "socket": "bow"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 11,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 16,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "damage": {
+      "op": "HitEvent",
+      "label": "母箭冲击",
+      "on": "loose.hit",
+      "power": 0.84
+    },
+    "light": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "damage.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.57,
+      "anchor": "hit",
+      "sound": false
+    },
+    "thud": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "damage.applied",
+      "soundId": "hit",
+      "gain": 0.45,
+      "minGap": 6
+    },
+    "fork": {
+      "op": "SpawnProjectile",
+      "label": "接触点后方分裂",
+      "on": "loose.hit",
+      "projectile": "Reed_Arrow",
+      "anchor": "hit",
+      "forward": 0.63,
+      "offsetY": 0.9,
+      "count": 5,
+      "spread": 116,
+      "when": "!fanout.start",
+      "order": 2
+    },
+    "gust": {
+      "op": "PlayCue",
+      "label": "五羽裂开",
+      "on": "fork.start",
+      "cue": "fork_feathers",
+      "anchor": "hit",
+      "ticks": 17,
+      "scale": 1.24,
+      "sound": false,
+      "forward": 0.53
+    },
+    "noise": {
+      "op": "PlaySound",
+      "label": "箭羽分叉",
+      "on": "fork.start",
+      "soundId": "projectile",
+      "gain": 0.55,
+      "minGap": 6
+    },
+    "secondary": {
+      "op": "HitEvent",
+      "label": "后排穿刺",
+      "on": "fork.hit",
+      "power": 0.73
+    },
+    "glint": {
+      "op": "PlayCue",
+      "label": "子箭命中",
+      "on": "secondary.applied",
+      "cue": "impact",
+      "anchor": "hit",
+      "ticks": 10,
+      "scale": 0.6,
+      "sound": false
+    },
+    "post": {
+      "op": "CapturePoint",
+      "label": "把冰钉作为弧射起点",
+      "on": "loose.hit",
+      "anchor": "hit",
+      "slot": "pin",
+      "when": "target:root"
+    },
+    "marks": {
+      "op": "FindTarget",
+      "label": "选择冰钉外侧三人",
+      "on": "post.captured",
+      "anchor": "point",
+      "point": "pin",
+      "shape": "circle",
+      "radius": 4.6,
+      "sort": "farthest",
+      "maxTargets": 3,
+      "list": "wings"
+    },
+    "fanout": {
+      "op": "SpawnProjectile",
+      "label": "冰钉向各落点反弹",
+      "on": "marks.each",
+      "anchor": "point",
+      "point": "pin",
+      "offsetY": 0.76,
+      "endAnchor": "hit",
+      "projectile": "Ice_Feather",
+      "when": "!target:root"
+    },
+    "hail": {
+      "op": "PlayCue",
+      "label": "标记折射落点",
+      "on": "fanout.start",
+      "cue": "reticle",
+      "anchor": "hit",
+      "element": "ice",
+      "ticks": 15,
+      "scale": 0.67,
+      "sound": false
+    },
+    "touch": {
+      "op": "AreaQuery",
+      "label": "冰羽落地复查",
+      "on": "fanout.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 0.66
+    },
+    "wing": {
+      "op": "HitEvent",
+      "label": "分羽入地",
+      "on": "touch.hit",
+      "element": "ice",
+      "power": 1.06
+    },
+    "slow": {
+      "op": "AddBuff",
+      "label": "霜羽减速",
+      "on": "wing.applied",
+      "target": "hit",
+      "buff": "slow"
+    },
+    "frost": {
+      "op": "PlayCue",
+      "label": "冰晶爆开",
+      "on": "wing.applied",
+      "cue": "shatter",
+      "anchor": "hit",
+      "element": "ice",
+      "ticks": 15,
+      "scale": 0.7,
+      "sound": false
+    },
+    "guided": {
+      "op": "EmitSignal",
+      "label": "冰钉折射",
+      "on": "fanout.start",
+      "signal": "guided",
+      "when": "!guided.start",
+      "hudText": "冰钉折射",
+      "order": 10
+    }
+  },
+  "demo": {
+    "frame": 20,
+    "distance": 4.2,
+    "targets": 6
+  },
+  "buffRefs": [
+    "root",
+    "slow"
+  ]
+}

@@ -1,5 +1,13 @@
 /** Authoring contract. Coordinates use metres on a horizontal X/Z plane. */
 export const TICKS = 60
+export const JOBS = ['swordsman', 'assassin', 'archer', 'mage'] as const
+export type Job = (typeof JOBS)[number]
+export const JOB_NAMES: Record<Job, string> = {
+  swordsman: '剑士',
+  assassin: '刺客',
+  archer: '弓箭手',
+  mage: '法师',
+}
 export const MAX_DURATION = 1800
 export const MAX_STEPS = 192
 export const ICONS = [
@@ -23,6 +31,40 @@ export const ICONS = [
   'poison_mist',
   'pulse_ring',
   'returning_sword',
+  'sword_basic',
+  'wind_draw',
+  'aegis_cut',
+  'skyfall',
+  'sword_echo',
+  'knife_basic',
+  'twin_fang',
+  'shadow_pass',
+  'veil_step',
+  'hook_blade',
+  'last_light',
+  'venom_edge',
+  'venom_burst',
+  'shade_mark',
+  'night_rush',
+  'falling_knives',
+  'phantom_dance',
+  'bow_basic',
+  'split_shot',
+  'full_draw',
+  'vault_shot',
+  'pinning_arrow',
+  'echo_arrow',
+  'hawk_eye',
+  'firing_line',
+  'thorn_trap',
+  'star_rain',
+  'spiral_shot',
+  'gale_quiver',
+  'sun_arrow',
+  'staff_basic',
+  'frost_step',
+  'star_familiar',
+  'astral_gate',
 ] as const
 export const ELEMENTS = ['fire', 'ice', 'lightning', 'wind', 'physical', 'shadow', 'poison'] as const
 // These IDs were available to custom v1 art packs before the presentation update.
@@ -42,6 +84,169 @@ export const ACCENT_CUES = [
   'crescent',
   'fan',
 ] as const
+export const TECHNIQUE_POSES = [
+  'sword_command',
+  'sword_rift',
+  'sword_wall',
+  'knife_sting',
+  'wire_cast',
+  'wire_snap',
+  'knife_sheathe',
+  'hook_cast',
+  'bow_vault',
+  'bow_solar',
+  'bow_retreat',
+  'staff_mirror',
+  'staff_orbit',
+  'staff_collapse',
+  'staff_bloom',
+  'staff_frost',
+  'sword_guide',
+  'sword_circle',
+  'sword_decree',
+  'knife_lob',
+  'bow_kneel',
+  'bow_listen',
+  'bow_rack',
+  'staff_conduct',
+  'knife_flurry',
+  'knife_pass',
+  'knife_recoil',
+  'knife_smoke',
+  'knife_toss',
+  'knife_dive',
+  'knife_slide',
+  'knife_reap',
+  'knife_fan',
+  'knife_wheel',
+  'knife_land',
+  'hook_reel',
+  'staff_open',
+  'staff_close',
+  'sword_gather',
+  'sword_drive',
+  'sword_flare',
+  'sword_riposte',
+  'sword_vault',
+  'sword_drop',
+  'sword_turn',
+  'sword_charge',
+  'sword_break',
+  'sword_chase',
+  'sword_reverse',
+  'bow_fork',
+  'bow_anchor',
+  'bow_punch',
+  'bow_siege',
+  'bow_rhythm',
+  'bow_brace',
+  'bow_spike',
+  'bow_fuse',
+  'bow_guide',
+  'bow_snap',
+  'staff_kindle',
+  'staff_scribe',
+  'staff_rune',
+  'staff_stamp',
+  'staff_crush',
+  'staff_comet',
+  'staff_cyclone',
+  'staff_chime',
+  'staff_zenith',
+  'staff_beam',
+  'staff_overload',
+] as const
+export const TECHNIQUE_CUES = [
+  'sword_crown',
+  'sword_seal',
+  'sky_sword',
+  'ice_ridge',
+  'cross_scar',
+  'thread',
+  'ice_pin',
+  'feather_wake',
+  'wing_mark',
+  'feather_fall',
+  'sun_dial',
+  'sun_aperture',
+  'sun_trail',
+  'prism_burst',
+  'implosion',
+  'grapple',
+  'frost_shackle',
+  'sonar',
+  'knife_rake',
+  'knife_lift',
+  'smoke_bomb',
+  'knife_spiral',
+  'twin_drop',
+  'toxin_edge',
+  'harvest_blades',
+  'shadow_fan',
+  'frost_door',
+  'frost_cage',
+  'frost_fan',
+  'draw_line',
+  'ember_arc',
+  'steel_wall',
+  'sword_plunge',
+  'turning_edge',
+  'sword_wedge',
+  'sword_oath',
+  'upstroke',
+  'fork_feathers',
+  'bow_sight',
+  'punch_wake',
+  'armor_break',
+  'thorn_jaws',
+  'fuse_spark',
+  'fuse_burst',
+  'bolt_rack',
+  'fire_coil',
+  'brand_one',
+  'brand_two',
+  'brand_three',
+  'cinder_pinch',
+  'comet_sky',
+  'ice_bloom',
+  'cloud_spiral',
+  'chime',
+  'life_tree',
+  'reaper_feather',
+  'glass_spill',
+  'muzzle',
+  'corona_halo',
+  'corona_sight',
+  'corona_ray',
+  'corona_flare',
+  'corona_break',
+  'corona_shard',
+] as const
+export const TECHNIQUE_APPEARANCES = [
+  'snare',
+  'fuse_arrow',
+  'solar_arrow',
+  'dark_star',
+  'sky_arrow',
+  'wind_plume',
+  'prism_guard',
+  'prism_star',
+  'void_gate',
+  'shadow_knives',
+  'orbit_saber',
+  'fall_saber',
+  'steel_arrow',
+  'crystal_arrow',
+  'echo_arrow',
+  'hawk_arrow',
+  'briar_seed',
+  'gale_bolt',
+  'magma_rock',
+  'poison_vial',
+  'barbed_hook',
+  'corona_lens',
+  'corona_core',
+] as const
 export const POSES = [
   'idle',
   'run',
@@ -55,6 +260,19 @@ export const POSES = [
   'guard',
   'jump',
   ...ACCENT_POSES,
+  'draw_sword',
+  'cross_cut',
+  'reverse_cut',
+  'knife_throw',
+  'fade_step',
+  'bow_draw',
+  'bow_shot',
+  'bow_release',
+  'bow_high',
+  'staff_bolt',
+  'staff_ritual',
+  'staff_strike',
+  ...TECHNIQUE_POSES,
 ] as const
 export const CUES = [
   'slash',
@@ -73,6 +291,7 @@ export const CUES = [
   'pulse',
   'sound',
   ...ACCENT_CUES,
+  ...TECHNIQUE_CUES,
 ] as const
 export const APPEARANCES = [
   'blade',
@@ -83,12 +302,16 @@ export const APPEARANCES = [
   'mist',
   'arc_ring',
   'jade_sword',
+  'arrow',
+  'dagger',
+  'comet',
+  ...TECHNIQUE_APPEARANCES,
 ] as const
 // Names are opaque registry keys. Never turn them into network or filesystem paths.
 export const ART_ID_PATTERN =
   '^(?!(?:constructor|prototype|__proto__|damage|healNumber|shieldNumber|blocked|death|trail|arc|incoming)$)[A-Za-z0-9_\u3400-\u9fff][A-Za-z0-9_.:@/ \u3400-\u9fff-]{0,95}$'
 export const INPUTS = ['attack', 'charge', 'dodge'] as const
-export const SHAPES = ['box', 'circle', 'sector'] as const
+export const SHAPES = ['box', 'circle', 'sector', 'segment'] as const
 export const STATUSES = [
   'mark',
   'freeze',
@@ -127,6 +350,7 @@ const builtins = [
   'TargetOperation',
   'CapturePoint',
   'SpawnProjectile',
+  'EndProjectile',
   'Chain',
   'HitEvent',
   'Damage',
@@ -142,6 +366,7 @@ const builtins = [
   'InputWindow',
   'Transition',
   'SetVariable',
+  'ActionSpeed',
   'HitStop',
   'PlayCue',
   'SceneDim',
@@ -183,6 +408,7 @@ export interface StepFields {
   repeat?: number
   every?: number
   pose?: Pose
+  rate?: number
   distance?: number
   depth?: number
   curve?: 'linear' | 'out' | 'in' | 'smooth'
@@ -193,6 +419,7 @@ export interface StepFields {
   endObject?: string
   slot?: string
   socket?: string
+  aim?: 'facing' | 'event' | 'nearest'
   offsetY?: number
   endAnchor?: 'auto' | 'origin' | Anchor
   endPoint?: string
@@ -205,6 +432,7 @@ export interface StepFields {
   angle?: number
   maxTargets?: number
   list?: string
+  consumeTargets?: boolean
   side?: TargetSide
   sort?: TargetSort
   excludeSelf?: boolean
@@ -212,6 +440,7 @@ export interface StepFields {
   targetRule?: string
   rehit?: number
   projectile?: string
+  launcher?: string
   count?: number
   spread?: number
   range?: number
@@ -259,7 +488,9 @@ export interface StepFields {
   scale?: number
   sound?: boolean
   signal?: string
-  summonKind?: 'wisp' | 'totem'
+  /** Optional short cue for the arena when this character signal actually fires. */
+  hudText?: string
+  summonKind?: 'wisp' | 'totem' | 'ballista'
   interval?: number
   offset?: number
 }
@@ -384,6 +615,11 @@ export interface Skill {
   design?: string
   category?: string
   variantOf?: string
+  /** Preferred character for previews. Does not restrict which actor can cast. */
+  job?: Job
+  /** HUD hint only. Input windows control how and when the cast ends. */
+  castMode?: 'charge' | 'channel'
+  ultimate?: boolean
   actionType?: 'skill' | 'basic' | 'dodge'
   duration: number
   cooldown?: number

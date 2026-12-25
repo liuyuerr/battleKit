@@ -2,11 +2,12 @@
   "version": 1,
   "id": "poison_mist",
   "name": "蚀骨毒雾",
+  "job": "assassin",
   "icon": "poison_mist",
   "element": "poison",
-  "description": "向前抛出毒弹，落地后在固定范围留下毒雾。站在雾中会逐渐中毒，最多 5 层。离开后不再叠层，已有的毒仍会发作。",
+  "description": "抛出毒瓶，落地碎成雾场。最多叠五层毒，离开后余毒仍会发作。",
   "category": "状态与结算",
-  "design": "F18 从手中抛向身前 3.2 米，出手即可移动或接招。F41 落地，F42 起每 15 帧检查半径 2.5 米内的敌人，共 5 轮。每层毒独立持续 90 帧，每 15 帧造成 10% 攻击力的毒伤。 抛出时手边留一缕毒气，落地才铺开雾场。每次施毒有贴地涟漪，毒雾渐散后只有中毒跳伤，没有持续震屏。",
+  "design": "F18 从手中抛向身前 3.2 米，出手即可移动或接招。F41 落地，F42 起每 15 帧检查半径 2.5 米内的敌人，共 5 轮。每层毒独立持续 90 帧，每 15 帧造成 10% 攻击力的毒伤。 药瓶从手中飞出，沿途留下一缕毒气，落地才铺开雾场。每次施毒有贴地涟漪，毒雾渐散后只有中毒跳伤，没有持续震屏。",
   "duration": 44,
   "cooldown": 126,
   "buffRefs": [
@@ -15,62 +16,31 @@
   "steps": {
     "cast": {
       "op": "Pose",
-      "label": "抛掷毒弹",
+      "label": "抛投毒瓶",
       "start": 0,
       "endExclusive": 30,
-      "pose": "cast",
+      "pose": "knife_lob",
       "accentAt": 18,
       "poseHold": 1
     },
     "prepare": {
       "op": "PlayCue",
-      "label": "凝聚毒素",
+      "label": "淬毒装瓶",
       "start": 0,
-      "cue": "charge",
+      "cue": "miasma",
       "ticks": 18,
       "bindCast": true,
-      "scale": 0.72
+      "scale": 0.44
     },
     "lob": {
       "op": "SpawnProjectile",
-      "label": "抛出毒弹",
+      "label": "投出玻璃毒瓶",
       "start": 18,
       "projectile": "Miasma_Orb",
       "anchor": "self",
       "socket": "hand",
       "endAnchor": "self",
       "endForward": 3.2
-    },
-    "splash": {
-      "op": "PlayCue",
-      "label": "落地溅射",
-      "on": "lob.expire",
-      "anchor": "hit",
-      "cue": "shockwave",
-      "ticks": 16,
-      "scale": 1.02,
-      "sound": false
-    },
-    "fog": {
-      "op": "SpawnProjectile",
-      "label": "落地生成毒雾",
-      "on": "lob.expire",
-      "anchor": "hit",
-      "projectile": "Miasma_Zone"
-    },
-    "search": {
-      "op": "AreaQuery",
-      "label": "雾区范围",
-      "on": "fog.breathe",
-      "anchor": "hit",
-      "shape": "circle",
-      "radius": 2.5
-    },
-    "toxin": {
-      "op": "AddBuff",
-      "label": "叠加中毒",
-      "on": "search.hit",
-      "buff": "poison"
     },
     "cancel": {
       "op": "AddCancelPoint",
@@ -97,6 +67,37 @@
       "soundId": "projectile",
       "gain": 0.68,
       "minGap": 6
+    },
+    "splash": {
+      "op": "PlayCue",
+      "label": "药瓶爆裂",
+      "on": "lob.expire",
+      "anchor": "hit",
+      "cue": "glass_spill",
+      "ticks": 16,
+      "scale": 1.02,
+      "sound": false
+    },
+    "fog": {
+      "op": "SpawnProjectile",
+      "label": "落地生成毒雾",
+      "on": "lob.expire",
+      "anchor": "hit",
+      "projectile": "Miasma_Zone"
+    },
+    "search": {
+      "op": "AreaQuery",
+      "label": "雾区范围",
+      "on": "fog.breathe",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.5
+    },
+    "toxin": {
+      "op": "AddBuff",
+      "label": "叠加中毒",
+      "on": "search.hit",
+      "buff": "poison"
     },
     "plume": {
       "op": "PlayCue",

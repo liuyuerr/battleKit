@@ -326,6 +326,8 @@ export function diagnose(value: unknown): Issue[] {
     }
     if (a.op === 'SpawnProjectile') {
       const proto = s.projectiles?.[a.projectile!]
+      if (a.aim === 'event' && a.start !== undefined)
+        warn(path + '/aim', '定时发射没有事件目标，请选施法朝向或瞄准最近敌人')
       if (a.endAnchor === 'hit' && a.start !== undefined)
         warn(path + '/endAnchor', '定时发射没有事件位置，请选择最近敌人或已记录位置')
       if (a.endAnchor === 'point' && !slots.has(a.endPoint ?? 'aim'))
@@ -342,8 +344,14 @@ export function diagnose(value: unknown): Issue[] {
       )
         warn(path + '/spread', '指定落点的投射物共用轨迹，按不同目标发射请监听查找目标的 each')
     }
+    if (a.op === 'EndProjectile' && !a.disabled && s.steps[a.launcher!]?.op !== 'SpawnProjectile')
+      warn(path + '/launcher', '需要本技能的投射物发射步骤，否则只会触发 empty')
     if (a.op === 'TargetOperation' && !a.disabled && !lists.has(a.list ?? 'targets'))
       warn(path + '/list', '没有启用的查找目标写入此列表，遍历时将触发 empty')
+    if (a.shape === 'segment' && !slots.has(a.endPoint ?? 'aim'))
+      warn(path + '/endPoint', '没有对应的连线终点，判定会跳过')
+    if (a.op === 'PlayCue' && a.endPoint && !slots.has(a.endPoint))
+      warn(path + '/endPoint', '没有对应的特效终点，表现会跳过')
     if (a.anchor === 'point' && !slots.has(a.point ?? 'aim'))
       warn(path + '/point', '没有对应的记录位置，执行时会跳过')
     if (a.op === 'PlayCue' && a.bindLanding) {
@@ -384,6 +392,7 @@ export function diagnose(value: unknown): Issue[] {
     path.add(id)
     const a = s.steps[id]
     const outgoing = stepSignals(s, a).map((x) => id + '.' + x)
+    if (a.op === 'EndProjectile') outgoing.push(a.launcher + '.expire')
     if (a.op === 'AddBuff') outgoing.push('buff.' + a.buff + '.applied', 'buff.' + a.buff + '.full')
     if (a.op === 'RemoveBuff' || a.op === 'SettleBuff') {
       for (const [name, def] of Object.entries(s.buffs ?? {}))

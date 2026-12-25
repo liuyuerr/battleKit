@@ -2,9 +2,10 @@
   "version": 1,
   "id": "pulse_ring",
   "name": "回澜电环",
+  "job": "mage",
   "icon": "pulse_ring",
   "element": "lightning",
-  "description": "释放一道跟随自身的雷光环，向外展开再回收。每个方向可各击中同一敌人一次，越远伤害和减速越强。",
+  "description": "雷环跟随自身，扩散与回收各电击一次。越靠外缘，伤害和减速越强。",
   "category": "独立飞行物",
   "design": "F12 生成波环并开放移动和接招。向外 48 帧到达 4.5 米，再用 48 帧收回。只扫过环带，身后留空，外扩和回收分别去重。命中造成 55%～145% 攻击力的雷伤，实际扣血后减速 10%～40%。角色移动可改变回程路线。 释放时水平方向舒展，抵达最远边界时弧光与回声标记折返。回收时光环向内合拢，沿途多次电击只留小电花。",
   "duration": 34,
@@ -15,10 +16,10 @@
   "steps": {
     "cast": {
       "op": "Pose",
-      "label": "引雷",
+      "label": "杖尾叩地发波",
       "start": 0,
-      "endExclusive": 29,
-      "pose": "cast",
+      "endExclusive": 33,
+      "pose": "staff_chime",
       "accentAt": 12,
       "poseHold": 2
     },
@@ -26,9 +27,9 @@
       "op": "PlayCue",
       "label": "聚电",
       "start": 0,
-      "cue": "charge",
-      "ticks": 12,
-      "scale": 0.77,
+      "cue": "chime",
+      "ticks": 14,
+      "scale": 0.89,
       "bindCast": true
     },
     "ring": {
@@ -45,6 +46,23 @@
       "allowMove": true,
       "allowSkill": true,
       "label": "可移动或接招"
+    },
+    "wave_out": {
+      "op": "PlayCue",
+      "label": "音叉震鸣",
+      "start": 12,
+      "cue": "chime",
+      "ticks": 17,
+      "scale": 1.07,
+      "sound": false
+    },
+    "wave_sound": {
+      "op": "PlaySound",
+      "label": "去程",
+      "start": 12,
+      "soundId": "cast",
+      "gain": 0.73,
+      "minGap": 6
     },
     "zap": {
       "op": "HitEvent",
@@ -70,30 +88,13 @@
       "scale": 0.51,
       "sound": false
     },
-    "wave_out": {
-      "op": "PlayCue",
-      "label": "电环起浪",
-      "start": 12,
-      "cue": "crescent",
-      "ticks": 17,
-      "scale": 0.79,
-      "sound": false
-    },
-    "wave_sound": {
-      "op": "PlaySound",
-      "label": "去程",
-      "start": 12,
-      "soundId": "cast",
-      "gain": 0.73,
-      "minGap": 6
-    },
     "outer": {
       "op": "PlayCue",
       "label": "外缘回旋",
       "on": "ring.peak",
-      "cue": "crescent",
+      "cue": "sonar",
       "ticks": 18,
-      "scale": 0.87,
+      "scale": 0.72,
       "sound": false,
       "anchor": "hit"
     },

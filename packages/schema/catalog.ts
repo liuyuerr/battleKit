@@ -112,7 +112,7 @@ const socket = {
   title: '挂点名称',
   type: 'text',
   default: '',
-  hint: '留空使用默认原点。可填 head、chest、hand 或项目挂点名。',
+  hint: '留空使用默认原点。可填 head、chest、hand、feet、bow、dagger、staff 或项目挂点名。',
 } satisfies CoreField
 const offsetY = n('offsetY', '高度偏移 Y', 0, -24, 36, 0.1, 'm')
 const element = () => choice('element', '元素', ELEMENT_LABELS, 'physical')
@@ -140,7 +140,12 @@ const volume = [
   anchor(),
   point,
   object,
-  choice('shape', '区域形状', label(SHAPES, '矩形|圆形|扇形')),
+  choice('shape', '区域形状', label(SHAPES, '矩形|圆形|扇形|连线')),
+  {
+    ...id('endPoint', '连线终点', 'aim'),
+    required: false,
+    hint: '填写记录位置的名称。连线两端为半圆，半径决定判定宽度。',
+  },
   ...offset,
   n('width', '前向长度', 3, 0.1, 30, 0.1, 'm'),
   n('depth', '纵深宽度', 2, 0.1, 16, 0.1, 'm'),
@@ -219,7 +224,10 @@ const coreCatalog = {
       art(
         'pose',
         '动作 ID',
-        label(POSES, '待机|跑动|冲刺|挥斩|突刺|施法|蓄力|受击|倒地|格挡|跳跃|下砸|横扫'),
+        label(
+          POSES,
+          '待机|跑动|冲刺|挥斩|突刺|施法|蓄力|受击|倒地|格挡|跳跃|下砸|横扫|拔剑|双刃交斩|反手挑刺|投掷飞刀|俯身潜行|开弓|平射|满弓松弦|仰射|挥杖|举杖引导|法杖点地|抬剑敕令|低身穿阵|横剑藏锋|反握毒刺|双匕投线|交腕绞线|收刀归鞘|旋刃抛钩|腾身仰射|沉肩贯日|后跃平射|悬镜|引力升空|反杖坍缩|屈膝布阵|旋杖扩冰|剑指引锋|回身展阵|擎剑敕落|抛投毒瓶|跪姿压弓|收弓听弦|俯身架弩|引电横杖|双匕三折|翻肩越身|错步回刺|低身掷烟|反跳散刃|俯冲倒刺|滑步割踝|割腕回镰|双臂飞刃|腾身轮刃|双匕钉地|扯链横切|侧杖开门|屈指碎镜|压鞘听风|低肩冲阵|焰刃上撩|卸力回斩|踏剑起跳|倒握钉山|展臂旋身|双手举剑|弓步劈山|弓身追刺|回身撩天|侧弓分羽|后仰张满|强弓反震|远射越阵|腰弓快拨|沉肩连弩|伏弦弹匣|引线雷弦|举臂导雷|断弦遥爆|掌心搓焰|侧杖刻印|翻杖复刻|举杖封印|握拳引爆|托举陨星|旋杖呼云|杖尾叩地|举杖托日|贯日推杖|扩束后坐',
+        ),
         'slash',
       ),
       {
@@ -248,10 +256,10 @@ const coreCatalog = {
     name: '瞬移',
     track: '位移',
     color: '#47b0fd',
-    hint: '立刻移动到相对位置。',
+    hint: '以所选坐标为原点偏移后瞬移。设为事件位置可追身，设为已记录位置可回到原处。定身或找不到原点时跳过。',
     triggerable: true,
     signals: instant,
-    fields: movement,
+    fields: [anchor(), point, object, ...movement],
   },
   FaceTarget: {
     name: '转向目标',
@@ -305,7 +313,17 @@ const coreCatalog = {
     hint: '按原顺序读取有效目标的当前位置。日志 targets 保留完整有效名单，前 maxTargets 人逐个触发 each，其余触发 rest，空名单触发 empty。',
     triggerable: true,
     signals: ['start', 'each', 'rest', 'empty'],
-    fields: [list, n('maxTargets', '取前几名', 100, 1, 100)],
+    fields: [
+      list,
+      n('maxTargets', '取前几名', 100, 1, 100),
+      {
+        key: 'consumeTargets',
+        type: 'boolean',
+        title: '从列表移除已取目标',
+        default: false,
+        hint: '派发事件前从本次施法的名单中取走前几名。重复执行可逐个点名，未勾选则保留原名单。',
+      },
+    ],
   },
   CapturePoint: {
     name: '记录位置',
@@ -344,6 +362,14 @@ const coreCatalog = {
       offsetY,
       {
         ...choice(
+          'aim',
+          '起射方向',
+          label(['facing', 'event', 'nearest'], '施法朝向|瞄准事件目标|瞄准最近敌人'),
+        ),
+        hint: '从实际起射点瞄准，展开角以瞄准线为中心。事件目标无效时不发射，最近敌人缺失时按原朝向发射。不会转动角色，固定落点仍由轨迹决定。',
+      },
+      {
+        ...choice(
           'endAnchor',
           '落点原点',
           label(
@@ -360,6 +386,15 @@ const coreCatalog = {
       n('count', '发射数量', 1, 1, 64),
       n('spread', '展开角度', 0, 0, 360, 1, '°'),
     ],
+  },
+  EndProjectile: {
+    name: '提前引爆',
+    track: '投射物',
+    color: '#f2985a',
+    hint: '结束本次施法指定发射步骤最新的一枚存活弹体，在当前位置触发发射步骤的 expire。未找到时只发 empty。用 expire 组装爆炸或分裂。',
+    triggerable: true,
+    signals: ['start', 'ended', 'empty'],
+    fields: [id('launcher', '发射步骤', 'spawn_projectile')],
   },
   Chain: {
     name: '连锁选敌',
@@ -392,10 +427,18 @@ const coreCatalog = {
     name: '击退',
     track: '位移',
     color: '#57abed',
-    hint: '沿远离施法者的方向推动目标，负数向内拉。',
+    hint: '沿远离原点的方向推动目标，负数向内拉。以记录位置为中心时可聚怪，拉力不超过与该点的距离。',
     triggerable: true,
     signals: ['start', 'applied', 'blocked'],
-    fields: [target(), n('force', '击退距离', 0.6, -10, 10, 0.1, 'm')],
+    fields: [
+      target(),
+      choice('anchor', '推拉原点', [
+        ['self', '施法者'],
+        ['point', '已记录位置'],
+      ]),
+      point,
+      n('force', '击退距离', 0.6, -10, 10, 0.1, 'm'),
+    ],
   },
   AddBuff: {
     name: '施加状态',
@@ -514,6 +557,20 @@ const coreCatalog = {
       n('value', '数值', 1, -99999, 99999),
     ],
   },
+  ActionSpeed: {
+    name: '动作变速',
+    track: '动画',
+    color: '#26b7ad',
+    hint: '按动作帧设置当前施法的倍率。动作、位移、判定和取消同步变速。重叠时后启动的区间优先，结束后自动恢复。世界时间不变。',
+    span: 10,
+    signals: elapsed,
+    fields: [
+      {
+        ...n('rate', '动作倍率', 1.5, 0.1, 4, 0.05, '×'),
+        hint: '0.5 倍时每两个世界帧走一帧，2 倍时逐一执行跨过的动作帧。需要暂停请使用命中停顿。',
+      },
+    ],
+  },
   HitStop: {
     name: '命中停顿',
     track: '逻辑',
@@ -536,7 +593,7 @@ const coreCatalog = {
         '特效 ID',
         label(
           CUES,
-          '弧光斩击|疾行光迹|爆发|火花|蓄力|冲击波|闪电|冰锥|旋风|格挡|治疗|预警圈|坠星|脉冲|仅音效|蓄满辉印|劈落刀光|地裂飞石|穿刺风压|锁定准星|碎晶|毒雾翻涌|回春花瓣|烬印|动作残像|受击裂光|回旋刃光|扇形刃光',
+          '弧光斩击|疾行光迹|爆发|火花|蓄力|冲击波|闪电|冰锥|旋风|格挡|治疗|预警圈|坠星|脉冲|仅音效|蓄满辉印|劈落刀光|地裂飞石|穿刺风压|锁定准星|碎晶|毒雾翻涌|回春花瓣|烬印|动作残像|受击裂光|回旋刃光|扇形刃光|悬剑列阵|七锋阵眼|巨剑天降|霜脊裂隙|十字刃痕|牵丝|霜钉|展翼羽光|箭排落区|羽矢入地|日晷|合拍金环|逐日火线|棱镜花冠|星核坍缩|牵引钩索|冰箭镣环|回声声纹|三叠刃线|反挑血月|乌烟遁形|双月飞轮|双刃坠刺|蛇牙淬刃|回镰绞刃|玄羽开扇|竖立霜镜|合拢冰棺|碎镜晶锥|一字拔剑|烈火上挑|列剑成壁|落剑震石|剑锋回旋|重刃地楔|敕令剑印|撩空逆斩|五羽裂箭|强弓准绳|贯星风锥|甲片崩解|伏弩合齿|雷弦蓄电|悬雷放电|连弩装填|聚火涡|烬印初刻|烬印交叠|烬印封合|余焰内收|星火天窗|六角霜花|引流上升|杖尾鸣响|回春新芽|黑羽收割|毒瓶爆裂|弹体出膛光|太阳星盘|日冕瞄线|日冕贯穿|日核喷焰|日冕扩束|破晓飞星',
         ),
       ),
       anchor(),
@@ -546,6 +603,11 @@ const coreCatalog = {
       element(),
       ticks(16),
       n('scale', '大小', 1, 0.1, 6, 0.05, '×'),
+      {
+        ...id('endPoint', '特效终点', ''),
+        required: false,
+        hint: '牵丝等连线表现可填写已记录的终点名。留空时沿用事件来源。',
+      },
       bindCast,
       {
         key: 'bindLanding',
@@ -639,10 +701,20 @@ const coreCatalog = {
     name: '外部信号',
     track: '逻辑',
     color: '#a68ef0',
-    hint: '记录自定义玩法消息，宿主可订阅。',
+    hint: '记录自定义玩法消息，宿主可订阅。可在演武场显示本次施法已触发的分支。',
     triggerable: true,
     signals: instant,
-    fields: [id('signal', '信号名', 'phase_change')],
+    fields: [
+      id('signal', '信号名', 'phase_change'),
+      {
+        key: 'hudText',
+        type: 'text',
+        title: '演武场提示',
+        default: '',
+        pattern: '^.{0,12}$',
+        hint: '最多 12 字。信号实际发出时在左侧技能窗显示，后续提示会替换上一条。',
+      },
+    ],
   },
 } satisfies Record<BuiltinOp, CoreOperation>
 
@@ -722,7 +794,11 @@ const projectileCatalog = {
     hint: '在投射物或命中点播放特效，不绑定角色动作。',
     fields: only('PlayCue', ['cue', 'element', 'ticks', 'scale', 'sound']),
   },
-  EmitSignal: { ...coreCatalog.EmitSignal, hint: '可选。用自定义名称把当前位置和目标传给发射步骤的监听器。' },
+  EmitSignal: {
+    ...coreCatalog.EmitSignal,
+    fields: only('EmitSignal', ['signal']),
+    hint: '可选。用自定义名称把当前位置和目标传给发射步骤的监听器。',
+  },
 } satisfies Record<ProjectileOp, LocalOperation>
 export type ProjectileFieldKey<O extends ProjectileOp> =
   (typeof projectileCatalog)[O]['fields'][number]['key']
@@ -828,7 +904,14 @@ export const PROJECTILE_FIELDS: Field[] = [
     hint: '抛物线的附加弧高。坠落模式未指定挂点和高度偏移 Y 时，作为默认生成高度。',
   },
   element(),
-  art('appearance', '外观 ID', label(APPEARANCES, '剑气|能量球|晶片|雷云|守护法阵|毒雾|雷光环|青玉飞剑')),
+  art(
+    'appearance',
+    '外观 ID',
+    label(
+      APPEARANCES,
+      '剑气|能量球|晶片|雷云|守护法阵|毒雾|雷光环|青玉飞剑|羽箭|飞刀|星芒|荆棘机关|悬雷箭头|贯日巨箭|暗星|天降羽箭|雁阵引导羽|棱镜卫星|折光棱星|星渊黑洞|三刃锁喉|冰锋环刃|垂天长剑|双翼穿甲箭|霜棱钉箭|鸣镝箭|鹰爪凿甲箭|折叠弩匣|追风弩矢|熔岩陨块|毒液瓶|牵引弯钩|聚光日轮|渡光日核',
+    ),
+  ),
   choice('onInterrupt', '施法被打断', label(['keep', 'destroy'], '继续飞行|立即销毁')),
   choice('onCancel', '主动取消时', label(['inherit', 'keep', 'destroy'], '同打断|继续飞行|立即销毁')),
 ]

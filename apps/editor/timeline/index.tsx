@@ -442,6 +442,8 @@ export default function Timeline(props: TimelineProps) {
         <div className="bktl-content" style={{ width: names + 2 * PAD + unit * duration }}>
           <Ruler
             clock={clock}
+            worldFrame={props.worldFrame}
+            onSeekWorld={props.onSeekWorld}
             trackCount={tracks.length}
             frame={frame}
             tail={props.tail}
@@ -462,6 +464,7 @@ export default function Timeline(props: TimelineProps) {
                 <div
                   key={h.column}
                   className="bktl-hold"
+                  data-slow={h.slow}
                   style={{ left: h.column * unit, width: h.ticks * unit }}
                 />
               ))}

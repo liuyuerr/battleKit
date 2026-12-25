@@ -224,6 +224,8 @@ export function Toolbar({
 
 type RulerProps = {
   clock: TimelineClock
+  worldFrame?: number
+  onSeekWorld?: TimelineProps['onSeekWorld']
   trackCount: number
   tail?: TimelineProps['tail']
   frame: number
@@ -238,6 +240,8 @@ type RulerProps = {
 
 export function Ruler({
   clock,
+  worldFrame,
+  onSeekWorld,
   trackCount,
   tail,
   frame,
@@ -288,7 +292,11 @@ export function Ruler({
     if (next !== undefined) {
       e.preventDefault()
       e.stopPropagation()
-      onSeek(clamp(next, 0, duration - 1))
+      // Multiple F columns can resolve to the same W. A single arrow step must
+      // still leave that W in both directions, including after a fast sweep.
+      if (worldFrame !== undefined && onSeekWorld && e.key.startsWith('Arrow'))
+        onSeekWorld(worldFrame + next - frame)
+      else onSeek(clamp(next, 0, duration - 1))
     }
   }
   return (
@@ -308,7 +316,7 @@ export function Ruler({
             ? '动作结束后，世界帧 ' + worldTick(frame)
             : '动作帧 ' +
               clock.action(frame) +
-              (clock.heldWorld(frame) !== undefined ? '，停顿中，世界帧 ' + clock.heldWorld(frame) : '')
+              (clock.heldWorld(frame) !== undefined ? '，世界帧 ' + clock.heldWorld(frame) : '')
         }
         tabIndex={0}
         onKeyDown={keyboard}
@@ -319,6 +327,7 @@ export function Ruler({
             <span
               key={h.column}
               className="bktl-hold"
+              data-slow={h.slow}
               style={{ left: h.column * unit, width: h.ticks * unit }}
             />
           ))}

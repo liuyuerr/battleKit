@@ -53,6 +53,8 @@ npm run -s battle -- inspect ember_dash --json
 npm run -s battle -- commands
 npm run -s battle -- commands HitWindow --json
 npm run -s battle -- commands HitEvent --json
+npm run -s battle -- commands ActionSpeed --json
+npm run -s battle -- simulate wind_draw --trace --json
 npm run -s battle -- commands Buff --json
 ```
 
@@ -183,7 +185,12 @@ npm run -s battle -- simulate artifacts/expanded.json --distance 8.1 --json
 
 ## 作者稿约定
 
+- 顶层 `job` 可选 `swordsman`、`assassin`、`archer`、`mage`。通用动作可以省略。角色、武器、挂点和动作示例见[职业技能表](skills.md#职业技能表)。
+- 动作变速可写 `{"op":"ActionSpeed","start":0,"endExclusive":6,"rate":0.5}`。区间按动作帧计，世界仍以 60 Hz 推进。用 `simulate --trace --json` 对照事件的 `t` 和 `frame`。听风拔剑的首次命中应为 W16、F13。
+
 ### 时间与触发
+
+- `ultimate: true` 标记奥义。`castMode` 可选 `charge` 或 `channel`。两者只提示玩家，输入和分支仍按动作帧判断。`EmitSignal.hudText` 最多 12 字，演武场只显示已经触发的消息。
 
 - 顶层必填 `version: 1`、`id`、`name`、`icon`、`element`、`duration` 和 `steps`。`description` 写玩家感受到的效果，`design` 写时机、命中条件和取消策略。自定义技能不需要 `category` 或 `variantOf`。参考[逐招拆解](skills.md)。
 - `steps` 是以步骤 ID 为键的对象，最多 192 步。技能、步骤、状态和位置名匹配 `^[a-z][a-z0-9_]{0,47}$`，避开 `constructor` 与 `prototype`。改名后更新所有引用，包括 `on`、`when`。表现字段填资源 ID，交图另附[特效包](resources.md)。
@@ -196,11 +203,16 @@ npm run -s battle -- simulate artifacts/expanded.json --distance 8.1 --json
 
 ### 选人和结算
 
+- [百影归鞘](../content/skills/phantom_dance.json) 同一名单每次取一人。用 `simulate phantom_dance --targets 1 --trace` 对比多人场景，只有一人时应提前回身，W53 触发 `duel`。逐次取走用 `consumeTargets: true`。
+- [寒丝封阵](../content/skills/falling_knives.json) 的 `side_a`、`side_b`、`close` 使用 `segment`，`endPoint` 指向已记录的位置，`radius` 为半宽。用相同终点画出牵丝，并检查目标身上的叠层。
+
 - 先选人再施放看[锁敌剑雨](../content/skills/marked_blades.json)。`FindTarget` 写入 `list`，本例 `find.each` 逐人标记。`TargetOperation` 日志的 `targets` 是读取时的完整有效名单。前 `maxTargets` 人触发 `release.each`，其余走 `release.rest`，无人走 `release.empty`。发射和接触要[分开计数](targeting.md#先试一遍锁敌剑雨)。
 - 命中时监听 `pulse.hit`，实际扣血后监听 `strike.applied`。无事件目标的定时伤害显式填 `target: "self"` 或 `"nearest"`。支持 `element` 的普通命令、私有状态和投射物省略元素时继承技能，公共状态省略时默认 `physical`。
 - `rehit: 0` 限制同一窗口或单枚普通投射物对每个目标命中一次。状态先到期再跳伤。「冰环余响」的私有印记在施加后第 31 帧结束，因此第 15 和 30 帧均可生效。同帧到期后重新施加会另起计时。
 
 ### 投射物
+
+- `EndProjectile.launcher` 填本次施法的发射步骤 ID。用 `simulate spiral_shot --trace` 与 `simulate spiral_shot --no-input --trace` 对照，示例按下与自然到期分别在 W48 和 W83 结算。其他发射步骤、前一次施法的同名弹体都不受影响。
 
 - 读角色技能用 `inspect returning_sword --json`，读原型用 `projectiles Returning_Sword --json`。`commands Projectile --json` 的 `actions` 才是弹体内命令表，含 `MoveProjectile`。弹体内 `HitEvent` 使用 `on: "hit"`，不要又在角色的发射步骤上重复结算。
 - 原型内 `actions.wait.duration` 和 `actions.wait.steps.stay.endExclusive` 控制悬停，`actions.strike.steps.seek` 决定搜索与排序，`actions.strike.steps.cut.power` 控制倍率。测无目标、失锁、移动回收、打断与寿命。命中看实际扫掠。
@@ -225,7 +237,7 @@ npm run -s battle -- simulate counter --incoming=-1
 
 重击点按在霸体起始帧受击，仍会造成直击 94 和流血 36，共 130 点伤害。反击在 W0 和 W29 都应反斩 248，在 W30 主角受伤 85，无人攻击时双方无伤。`--no-input` 只关闭演示按键，`counter` 仍有默认 W18 来袭。要空放用 `--incoming=-1`。真实格挡监听此招的 `parry.block`，目标是攻击者。`combat.blocked` 只对应模拟来袭被拒绝，护盾吸收也能触发。
 
-`demo.inputs` 供编辑器和默认模拟回放。演武场只读实际按键，连段要松开再按同一技能键。`G` 按装备的接招关系演示，不能代按续招或蓄力。新 ID 打开后先看所选名称，未装槽也可点右下「施放」。要绑定按键，进「键位」装槽并保存。站位不对时选中技能按 `R`，若设过固定参数则在训练设置里恢复推荐值。木桩下可按 `H` 或开启「按技能演示帧模拟来袭」，启用敌方 AI 时这两种模拟暂停。
+`demo.inputs` 供编辑器和默认模拟回放。演武场只读实际按键，连段要松开再按同一技能键。`G` 按装备的接招关系演示，不能代按续招或蓄力。新 ID 打开后先看所选名称，未装槽也可点技能名旁的「施放」。要绑定按键，进「键位」装槽并保存。站位不对时选中技能按 `R`，若设过固定参数则在训练设置里恢复推荐值。木桩下可按 `H` 或开启「按技能演示帧模拟来袭」，启用敌方 AI 时这两种模拟暂停。
 
 ## 按帧验收
 

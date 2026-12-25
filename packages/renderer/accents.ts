@@ -256,6 +256,7 @@ export function accent(g: G, e: Effect, p: Palette, t: number, key: number) {
       if (!drawSprite(g, pose, 0, height, 0, 0, 1, progress)) {
         drawActor(g, {
           kind: player ? 'hero' : e.source === 102 ? 'elite' : 'enemy',
+          job: e.afterimage?.job,
           x: 0,
           y: 0,
           height,

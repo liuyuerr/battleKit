@@ -48,7 +48,7 @@ async function smoke() {
   const pkg = await extract('Runtime', 'runtime-demo')
   const count = JSON.parse(await readFile(join(pkg.dir, 'data/skills.json'), 'utf8')).length
   const cases = JSON.parse(await readFile(join(pkg.dir, 'content/cases/local.json'), 'utf8')).length
-  assert.equal(count, 19)
+  assert.equal(count, 53)
   assert.ok(cases >= 68)
   assert.ok(pkg.contents['content/buffs/burn.json'] && pkg.contents['data/buffs.json'])
   for (const path of ['docs/ai.md', 'docs/skill-craft-guide.md', 'docs/cli.md'])
@@ -262,13 +262,13 @@ export async function use(data: ArrayBuffer) {
     assert.equal(await desktop.locator('[data-action="charge"]').count(), 0)
     const waitForPrompt = async (text) =>
       desktop.waitForFunction((text) => document.getElementById('prompt').textContent.includes(text), text)
-    await desktop.keyboard.press('j')
+    await desktop.keyboard.press('l')
     await waitForPrompt('格挡中')
     await waitForPrompt('冷却')
     assert.equal(await desktop.locator('#hp').innerText(), '1000 / 1000')
     assert.equal(await desktop.locator('#damage').innerText(), '0')
     await desktop.keyboard.press('r')
-    await desktop.keyboard.press('j')
+    await desktop.keyboard.press('l')
     await waitForPrompt('格挡中')
     await desktop.keyboard.press('h')
     await desktop.waitForFunction(() => document.getElementById('damage').textContent === '248')
@@ -364,6 +364,8 @@ export async function use(data: ArrayBuffer) {
     await phone.screenshot({ path: join(out, 'touch.png') })
     await phone.waitForFunction(() => document.getElementById('damage').textContent === '240')
     await phone.locator('#reset').tap()
+    await phone.locator('#job-open').tap()
+    await phone.locator('#job-list [data-profile=mixed]').tap()
     await phone.locator('#slots button[data-skill-id=fireball]').tap()
     await phone.locator('#reset').tap()
     await phone.locator('button[data-action="attack"]').tap()

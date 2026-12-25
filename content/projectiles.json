@@ -44,7 +44,7 @@
     "motion": "fall",
     "lifetime": 24,
     "radius": 0.26,
-    "appearance": "blade",
+    "appearance": "fall_saber",
     "onCancel": "keep",
     "onInterrupt": "destroy"
   },
@@ -53,7 +53,7 @@
     "motion": "fall",
     "lifetime": 40,
     "radius": 0.36,
-    "appearance": "orb",
+    "appearance": "magma_rock",
     "onCancel": "keep",
     "onInterrupt": "keep"
   },
@@ -66,7 +66,7 @@
     "pierce": 40,
     "rehit": 18,
     "radius": 0.36,
-    "appearance": "blade",
+    "appearance": "orbit_saber",
     "onInterrupt": "keep",
     "onCancel": "keep"
   },
@@ -78,7 +78,7 @@
     "lifetime": 24,
     "radius": 0.19,
     "contact": false,
-    "appearance": "orb",
+    "appearance": "poison_vial",
     "element": "poison",
     "onCancel": "keep",
     "onInterrupt": "keep"
@@ -241,5 +241,444 @@
         }
       }
     }
+  },
+  "Reed_Arrow": {
+    "name": "青羽箭",
+    "motion": "line",
+    "appearance": "arrow",
+    "lifetime": 48,
+    "speed": 21,
+    "radius": 0.16,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "wind"
+  },
+  "Steel_Arrow": {
+    "name": "破甲长箭",
+    "motion": "line",
+    "appearance": "steel_arrow",
+    "lifetime": 48,
+    "speed": 26,
+    "radius": 0.21,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "pierce": 7,
+    "element": "physical"
+  },
+  "Raven_Knife": {
+    "name": "玄羽匕",
+    "motion": "line",
+    "appearance": "dagger",
+    "lifetime": 48,
+    "speed": 17,
+    "radius": 0.21,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "shadow"
+  },
+  "Star_Spark": {
+    "name": "弧光星弹",
+    "motion": "homing",
+    "appearance": "comet",
+    "lifetime": 60,
+    "speed": 14,
+    "radius": 0.21,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "degreesPerSecond": 410,
+    "element": "lightning"
+  },
+  "Quake_Ring": {
+    "name": "裂地波",
+    "motion": "wave",
+    "waveMode": "out",
+    "waveStart": 0,
+    "waveEnd": 3.25,
+    "lifetime": 13,
+    "radius": 0.36,
+    "followCenter": false,
+    "pierce": 24,
+    "appearance": "arc_ring",
+    "element": "physical",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "Shade_Seal": {
+    "name": "悬空影刃",
+    "motion": "line",
+    "appearance": "shadow_knives",
+    "lifetime": 40,
+    "speed": 0,
+    "radius": 1.7,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "contact": false,
+    "element": "shadow",
+    "timeline": {
+      "glow": {
+        "label": "刃尖内扣",
+        "start": 19
+      }
+    }
+  },
+  "Frost_Dagger": {
+    "name": "冰匕",
+    "motion": "fall",
+    "appearance": "dagger",
+    "lifetime": 21,
+    "speed": 8,
+    "radius": 0.2,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "ice"
+  },
+  "Ice_Arrow": {
+    "name": "凝霜箭",
+    "motion": "line",
+    "appearance": "crystal_arrow",
+    "lifetime": 48,
+    "speed": 19,
+    "radius": 0.2,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "ice"
+  },
+  "Echo_Arrow": {
+    "name": "回声箭",
+    "motion": "actions",
+    "appearance": "echo_arrow",
+    "element": "lightning",
+    "radius": 0.2,
+    "lifetime": 88,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "startAction": "coast",
+    "actions": {
+      "coast": {
+        "name": "沿直线出弦",
+        "duration": 11,
+        "next": "listen",
+        "steps": {
+          "flight": {
+            "op": "MoveProjectile",
+            "start": 0,
+            "endExclusive": 11,
+            "mode": "line",
+            "speed": 12
+          }
+        }
+      },
+      "listen": {
+        "name": "悬停蓄雷",
+        "duration": 12,
+        "next": "follow",
+        "steps": {
+          "wait": {
+            "op": "MoveProjectile",
+            "mode": "hover",
+            "start": 0,
+            "endExclusive": 12
+          },
+          "ring": {
+            "op": "PlayCue",
+            "start": 0,
+            "cue": "sonar",
+            "ticks": 12,
+            "scale": 0.91,
+            "sound": false
+          }
+        }
+      },
+      "follow": {
+        "name": "追逐破绽",
+        "duration": 60,
+        "steps": {
+          "lock": {
+            "op": "FindTarget",
+            "start": 0,
+            "sort": "lowestHpRatio",
+            "range": 9,
+            "reacquire": true
+          },
+          "target": {
+            "op": "EmitSignal",
+            "start": 1,
+            "signal": "sighted"
+          },
+          "flight": {
+            "op": "MoveProjectile",
+            "mode": "track",
+            "start": 0,
+            "endExclusive": 60,
+            "speed": 15,
+            "contact": true
+          },
+          "direct": {
+            "op": "HitEvent",
+            "on": "hit",
+            "power": 1.17
+          },
+          "ripple": {
+            "op": "EmitSignal",
+            "on": "hit",
+            "signal": "resonate"
+          }
+        }
+      }
+    }
+  },
+  "Hawk_Arrow": {
+    "name": "鹰眼箭",
+    "motion": "arc",
+    "appearance": "hawk_arrow",
+    "lifetime": 22,
+    "speed": 18,
+    "radius": 0.34,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "physical",
+    "height": 2.24
+  },
+  "Briar_Seed": {
+    "name": "棘种箭",
+    "motion": "arc",
+    "appearance": "briar_seed",
+    "lifetime": 21,
+    "speed": 12,
+    "radius": 0.21,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "poison",
+    "height": 0.99,
+    "contact": false
+  },
+  "Briar_Field": {
+    "name": "伏弩机关",
+    "motion": "line",
+    "appearance": "snare",
+    "lifetime": 120,
+    "speed": 0,
+    "radius": 1.25,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "contact": false,
+    "element": "poison",
+    "timeline": {
+      "sprout": {
+        "label": "机关张开",
+        "start": 0
+      },
+      "prick": {
+        "label": "探测踩踏",
+        "start": 12,
+        "every": 3,
+        "repeat": 36
+      }
+    }
+  },
+  "Rain_Arrow": {
+    "name": "星雨箭",
+    "motion": "fall",
+    "appearance": "sky_arrow",
+    "lifetime": 20,
+    "speed": 20,
+    "radius": 0.17,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "wind",
+    "contact": false
+  },
+  "Thunder_Arrow": {
+    "name": "悬雷矢",
+    "motion": "line",
+    "appearance": "fuse_arrow",
+    "lifetime": 70,
+    "speed": 6.75,
+    "radius": 0.31,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "lightning",
+    "pierce": 20
+  },
+  "Gale_Arrow": {
+    "name": "追风箭",
+    "motion": "actions",
+    "appearance": "gale_bolt",
+    "lifetime": 56,
+    "radius": 0.2,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "wind",
+    "startAction": "chase",
+    "actions": {
+      "chase": {
+        "name": "弩箭直追",
+        "duration": 56,
+        "steps": {
+          "lock": {
+            "op": "FindTarget",
+            "start": 0,
+            "sort": "nearest",
+            "range": 18,
+            "reacquire": true
+          },
+          "fly": {
+            "op": "MoveProjectile",
+            "start": 0,
+            "endExclusive": 56,
+            "mode": "track",
+            "speed": 14,
+            "degreesPerSecond": 0,
+            "contact": true
+          }
+        }
+      }
+    }
+  },
+  "Sun_Arrow": {
+    "name": "贯日箭",
+    "motion": "line",
+    "appearance": "solar_arrow",
+    "lifetime": 32,
+    "speed": 33,
+    "radius": 0.32,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "pierce": 12,
+    "element": "fire",
+    "timeline": {
+      "horizon": {
+        "label": "截取贯穿路径",
+        "start": 15
+      }
+    }
+  },
+  "Sun_Seed": {
+    "name": "火种",
+    "motion": "arc",
+    "appearance": "comet",
+    "lifetime": 17,
+    "speed": 17,
+    "radius": 0.24,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "height": 1.15,
+    "contact": false,
+    "element": "fire"
+  },
+  "Gate_Star": {
+    "name": "碎星",
+    "motion": "fall",
+    "appearance": "dark_star",
+    "lifetime": 16,
+    "speed": 12,
+    "radius": 0.56,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "shadow",
+    "contact": false
+  },
+  "Wind_Plume": {
+    "name": "阵羽",
+    "motion": "line",
+    "appearance": "wind_plume",
+    "element": "wind",
+    "lifetime": 53,
+    "speed": 5.5,
+    "contact": false,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "timeline": {
+      "volley": {
+        "label": "发出一排落箭",
+        "start": 1,
+        "every": 15,
+        "repeat": 4
+      }
+    }
+  },
+  "Folded_Blade": {
+    "name": "回锋",
+    "motion": "arc",
+    "speed": 15,
+    "height": 2.13,
+    "lifetime": 17,
+    "appearance": "jade_sword",
+    "element": "wind",
+    "contact": false,
+    "onInterrupt": "keep",
+    "onCancel": "keep"
+  },
+  "Prism_Guard": {
+    "name": "聚光日轮",
+    "motion": "line",
+    "appearance": "corona_lens",
+    "speed": 0,
+    "lifetime": 83,
+    "contact": false,
+    "element": "fire",
+    "onCancel": "destroy",
+    "onInterrupt": "destroy"
+  },
+  "Prism_Wave": {
+    "name": "灼地日环",
+    "motion": "wave",
+    "waveMode": "out",
+    "waveStart": 0,
+    "waveEnd": 3.45,
+    "followCenter": false,
+    "lifetime": 17,
+    "radius": 0.24,
+    "appearance": "arc_ring",
+    "element": "fire",
+    "onCancel": "keep",
+    "onInterrupt": "keep"
+  },
+  "Prism_Lance": {
+    "name": "渡光日核",
+    "motion": "arc",
+    "height": 0.1,
+    "appearance": "corona_core",
+    "lifetime": 31,
+    "contact": false,
+    "element": "fire",
+    "onCancel": "destroy",
+    "onInterrupt": "destroy"
+  },
+  "Void_Gate": {
+    "name": "星渊",
+    "motion": "line",
+    "speed": 0,
+    "lifetime": 125,
+    "contact": false,
+    "appearance": "void_gate",
+    "radius": 3.47,
+    "element": "shadow",
+    "onCancel": "destroy",
+    "onInterrupt": "destroy"
+  },
+  "Ice_Feather": {
+    "name": "折射冰羽",
+    "motion": "arc",
+    "appearance": "sky_arrow",
+    "lifetime": 16,
+    "speed": 15,
+    "radius": 0.15,
+    "height": 1.24,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "ice",
+    "contact": false
+  },
+  "Barbed_Hook": {
+    "name": "月牙钩",
+    "motion": "line",
+    "appearance": "barbed_hook",
+    "lifetime": 48,
+    "speed": 17,
+    "radius": 0.21,
+    "onCancel": "keep",
+    "onInterrupt": "keep",
+    "element": "wind"
   }
 }

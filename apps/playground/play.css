@@ -158,6 +158,64 @@ h1 {
   font-weight: 700;
   letter-spacing: 0.11em;
 }
+#job-open {
+  gap: 5px;
+  min-height: 29px;
+  margin-block: -5px;
+  color: var(--gold);
+  font: inherit;
+  line-height: 1;
+}
+#job-open svg {
+  width: 12px;
+  height: 10px;
+}
+#job-open:disabled svg {
+  display: none;
+}
+#job-close {
+  font-size: 24px;
+  width: 32px;
+  height: 32px;
+}
+#job-list {
+  display: grid;
+  gap: 7px;
+  margin: 14px 17px;
+}
+#job-list button {
+  display: grid;
+  grid-template-columns: 44px 64px 1fr;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: #202d40;
+  text-align: left;
+}
+#job-list button:hover {
+  background: #283b52;
+}
+#job-list [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #e4b566;
+  background: linear-gradient(100deg, #62402c, #2e292a);
+}
+#job-list img {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+}
+#job-list strong {
+  font-size: 16px;
+}
+#job-list small {
+  color: #d3deeb;
+  font-size: 13px;
+}
+#professions p {
+  margin: 0 23px 16px;
+}
 #hp {
   color: #dfe6ee;
   font: 500 12px var(--numbers);
@@ -540,6 +598,32 @@ header button:hover,
   text-overflow: ellipsis;
   overflow: hidden;
 }
+#selected-cast {
+  flex: none;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid #e8bf827a;
+  background: linear-gradient(#554432d9, #2a2121ed);
+  color: var(--gold);
+  font-size: 13px;
+  touch-action: none;
+}
+#selected-cast kbd {
+  font-weight: 700;
+}
+#selected-cast.wanted,
+#selected-cast:hover {
+  border-color: var(--gold);
+}
+#selected-cast.pressed {
+  background: #865730;
+  transform: scale(0.96);
+}
+#selected-cast.cooling {
+  color: #bdc5cf;
+  border-color: var(--edge);
+}
 #prompt {
   flex: none;
   font-size: 13px;
@@ -715,7 +799,7 @@ header button:hover,
   bottom: 0;
   left: 0;
 }
-#actions button[data-action='attack'] {
+#actions button[data-action='basic'] {
   right: 0;
   bottom: 4%;
   width: 53%;
@@ -739,7 +823,7 @@ header button:hover,
   font-size: 12px;
   border-radius: 5px;
 }
-#actions [data-action='attack'] kbd {
+#actions [data-action='basic'] kbd {
   color: #241d1a;
   background: var(--gold);
   border-color: #ffe7bb;
@@ -747,6 +831,15 @@ header button:hover,
 #actions svg {
   width: 38%;
   height: 38%;
+}
+#actions [data-weapon] {
+  display: none;
+}
+#actions [data-job='swordsman'] [data-weapon='swordsman'],
+#actions [data-job='assassin'] [data-weapon='assassin'],
+#actions [data-job='archer'] [data-weapon='archer'],
+#actions [data-job='mage'] [data-weapon='mage'] {
+  display: inline;
 }
 #actions button.cooling,
 #actions button:disabled {
@@ -922,7 +1015,7 @@ dialog p {
     font-size: 10px;
     gap: 1px;
   }
-  #actions button[data-action='attack'] {
+  #actions button[data-action='basic'] {
     font-size: 12px;
   }
   #actions kbd {
@@ -1016,7 +1109,7 @@ dialog p {
   .score div + div::before {
     height: 19px;
   }
-  #actions button[data-action='attack'] {
+  #actions button[data-action='basic'] {
     font-size: 13px;
   }
   #streak {
@@ -1254,10 +1347,36 @@ dialog p {
 
 @media (max-width: 370px) {
   .identity:has(#back:not([hidden])) h1 {
-    display: none;
+    display: block;
   }
   .identity:has(#back:not([hidden])) .vitals {
-    width: 73px;
+    width: 86px;
+  }
+  .identity:has(#back:not([hidden])) #hp {
+    display: none;
+  }
+}
+@media (max-width: 950px), (max-height: 510px) {
+  #selected-cast {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #selected-cast kbd {
+    display: none;
+  }
+  #prompt {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (pointer: coarse) {
+  #selected-cast {
+    min-height: 34px;
+    padding-inline: 12px;
+  }
+  #selected-cast kbd {
+    display: none;
   }
 }
 
@@ -1274,6 +1393,66 @@ dialog p {
   height: 16px;
   accent-color: var(--gold);
   margin: 0;
+}
+
+#setup .ai-protection {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ai-protection legend {
+  padding: 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.ai-protection small {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #b8c4d7;
+}
+#protection-options {
+  display: flex;
+  gap: 5px;
+}
+#protection-options label {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding: 8px 0;
+  background: #0b1223;
+  color: #c5d1e0;
+  border: 1px solid #374760;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#protection-options input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#protection-options label:has(:checked) {
+  border-color: var(--gold);
+  background: #543927;
+  color: #ffda9c;
+}
+#protection-options label:has(:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#setup {
+  scroll-padding-bottom: 68px;
+}
+#setup .dialog-foot {
+  position: sticky;
+  bottom: 0;
+  background: #131c2b;
+  border-top: 1px solid var(--edge);
+  padding-block: 11px;
 }
 
 /* One tap changes the opponent controller. The training setup remains a separate reset. */

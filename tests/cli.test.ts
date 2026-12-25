@@ -226,7 +226,7 @@ describe('BattleKit author CLI', () => {
       id: 'burn',
       file: 'content/buffs/burn.json',
       definition: buffLibrary.burn,
-      skills: ['detonate', 'ember_dash', 'fireball'],
+      skills: ['detonate', 'ember_dash', 'fireball', 'sun_arrow'],
     })
     expect(json(['buffs'])[0]).toEqual(burn)
     expect(Object.keys(buffLibrary)[0]).toBe('burn')
@@ -258,11 +258,11 @@ describe('BattleKit author CLI', () => {
         refresh: 'independent',
         element: 'poison',
       },
-      skills: ['poison_mist'],
+      skills: ['poison_mist', 'venom_burst', 'venom_edge'],
     })
     expect(json(['buffs', 'bleed'])).toMatchObject({
       definition: { scope: 'target', maxStacks: 8, element: 'physical', refresh: 'refresh' },
-      skills: ['heavy_strike'],
+      skills: ['heavy_strike', 'night_rush', 'twin_fang', 'venom_edge'],
     })
     expect(test('poison')).toEqual([15, 22, 30, 37, 45, 52, 60, 67, 75, 82].map((t) => [t, 10]))
     expect(test('bleed')).toEqual([30, 60, 90, 120].map((t) => [t, 24]))

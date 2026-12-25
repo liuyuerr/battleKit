@@ -40,7 +40,7 @@ try {
   }
   const url = pathToFileURL(resolve('releases/BattleKit.html')).href
   await p.goto(url)
-  await button('千刃散射').click()
+  await button('七锋归一').click()
   const sparks = p.locator('[data-event-id="spark"],[data-repeat-of="spark"]')
   const samples = await sparks.evaluateAll((list) =>
     list.map((b) => {
@@ -50,12 +50,12 @@ try {
   )
   assert.deepEqual(
     samples.map((s) => s.t),
-    [38, 44, 50, 55],
+    [33, 34, 38, 41, 48, 50, 51],
   )
-  const expected = ((samples[1].x - samples[0].x) * 9) / 6
+  const expected = ((samples[6].x - samples[0].x) * 9) / 18
   assert.ok(samples.every(({ width }) => Math.abs(width - expected) < 0.2))
-  await sparks.nth(2).click()
-  assert.equal(await frame(), '50')
+  await sparks.nth(3).click()
+  assert.equal(await frame(), '41')
   console.log('✓ 连续触发的命中火花重叠时仍各占 9 帧，可逐次定位')
   await button('裂地重击').click()
   const generated = []

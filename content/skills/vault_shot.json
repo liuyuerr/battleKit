@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "id": "vault_shot",
+  "name": "踏风倒射",
+  "job": "archer",
+  "icon": "vault_shot",
+  "element": "wind",
+  "description": "向后滑跃，途中向前射击。命中后推开敌人，自己获得加速。",
+  "category": "弓术与箭阵",
+  "design": "移动和上身放箭动作重叠。发射时采样弓把挂点，之后射手继续后撤，飞箭不跟随射手移动。加速只在造成伤害后触发。",
+  "duration": 46,
+  "cooldown": 68,
+  "buffRefs": [
+    "haste"
+  ],
+  "steps": {
+    "shot": {
+      "op": "Pose",
+      "label": "腾身后撤放箭",
+      "start": 0,
+      "endExclusive": 40,
+      "pose": "bow_retreat",
+      "accentAt": 14,
+      "poseHold": 2
+    },
+    "retreat": {
+      "op": "Move",
+      "label": "拉开距离",
+      "start": 1,
+      "endExclusive": 23,
+      "distance": -2.4,
+      "curve": "smooth"
+    },
+    "wind": {
+      "op": "PlayCue",
+      "label": "踏风",
+      "start": 2,
+      "cue": "feather_wake",
+      "ticks": 12,
+      "scale": 0.85,
+      "anchor": "self",
+      "sound": false
+    },
+    "rush": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 2,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "after": {
+      "op": "PlayCue",
+      "label": "留影",
+      "start": 4,
+      "cue": "afterimage",
+      "ticks": 14,
+      "scale": 1,
+      "anchor": "self",
+      "sound": false,
+      "repeat": 3,
+      "every": 5
+    },
+    "float": {
+      "op": "ActionSpeed",
+      "label": "空中瞄准",
+      "start": 7,
+      "endExclusive": 13,
+      "rate": 0.75
+    },
+    "loose": {
+      "op": "SpawnProjectile",
+      "label": "离地射箭",
+      "start": 14,
+      "projectile": "Reed_Arrow",
+      "socket": "bow",
+      "offsetY": 0.43
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 14,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 24,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "击退箭",
+      "on": "loose.hit",
+      "power": 1.15
+    },
+    "push": {
+      "op": "Knockback",
+      "label": "推离身前",
+      "on": "cut.applied",
+      "force": 1.3
+    },
+    "speed": {
+      "op": "AddBuff",
+      "label": "射手加速",
+      "on": "cut.applied",
+      "buff": "haste",
+      "target": "self"
+    },
+    "light": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "cut.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.75,
+      "anchor": "hit",
+      "sound": false
+    }
+  },
+  "demo": {
+    "frame": 20,
+    "distance": 2.7,
+    "targets": 2
+  }
+}

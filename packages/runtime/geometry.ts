@@ -5,6 +5,8 @@ export type Facing = 1 | -1
 export interface Volume extends Point {
   id: string
   shape: Shape
+  /** Snapshot of the far endpoint for a capsule on the XZ plane. */
+  end?: Point
   /** A search volume does not cause a contact. */
   selection?: boolean
   /** Emitted by the opposing team in the reference battle. */
@@ -38,6 +40,14 @@ export function sweep(x: number, z: number, dx: number, dz: number, c: Point, r:
 export function touches(v: Volume, p: Point, r: number) {
   const x = (p.x - v.x) * v.facing,
     z = Math.abs(p.z - v.z)
+  if (v.shape === 'segment') {
+    if (!v.end) return false
+    const dx = v.end.x - v.x,
+      dz = v.end.z - v.z
+    const len2 = dx * dx + dz * dz
+    const t = len2 ? clamp(((p.x - v.x) * dx + (p.z - v.z) * dz) / len2, 0, 1) : 0
+    return (p.x - v.x - t * dx) ** 2 + (p.z - v.z - t * dz) ** 2 <= (v.radius + r) ** 2 + 1e-9
+  }
   if (v.shape === 'box') {
     const a = Math.max(0, Math.abs(x) - v.width * 0.5),
       b = Math.max(0, z - v.depth * 0.5)

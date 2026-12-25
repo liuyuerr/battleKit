@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "shade_mark",
+  "name": "噤声鸦阵",
+  "job": "assassin",
+  "icon": "shade_mark",
+  "element": "shadow",
+  "description": "散射飞刀封口。三把影刃悬在出手时锁定的位置，随后合拢绞杀。",
+  "category": "双刃与追击",
+  "design": "飞刀负责扇面沉默，影刃单独按世界帧倒数。起手只记一次敌人位置，飞刀即使被挡，影刃仍会在原处合拢，收招后也能伤人。",
+  "duration": 48,
+  "cooldown": 94,
+  "buffRefs": [
+    "silence"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝向封口位置",
+      "on": "aim.captured",
+      "target": "hit",
+      "order": -3
+    },
+    "body": {
+      "op": "Pose",
+      "label": "双手交迭掷刃",
+      "start": 0,
+      "endExclusive": 48,
+      "pose": "knife_fan",
+      "accentAt": 11
+    },
+    "aim": {
+      "op": "CapturePoint",
+      "label": "预锁合刃位置",
+      "start": 5,
+      "anchor": "nearest",
+      "slot": "prey"
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "刃羽离手",
+      "start": 9,
+      "cue": "shadow_fan",
+      "anchor": "self",
+      "ticks": 14,
+      "scale": 1,
+      "sound": false
+    },
+    "blade": {
+      "op": "SpawnProjectile",
+      "label": "五刃封喉",
+      "start": 11,
+      "projectile": "Raven_Knife",
+      "socket": "dagger",
+      "count": 5,
+      "spread": 56
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 11,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "mark": {
+      "op": "SpawnProjectile",
+      "label": "放出定时影刃",
+      "start": 13,
+      "anchor": "point",
+      "point": "prey",
+      "projectile": "Shade_Seal"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 23,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "injure": {
+      "op": "HitEvent",
+      "label": "破音",
+      "on": "blade.hit",
+      "power": 0.66
+    },
+    "seal": {
+      "op": "AddBuff",
+      "label": "封印施法",
+      "on": "injure.applied",
+      "buff": "silence",
+      "target": "hit"
+    },
+    "prompt": {
+      "op": "PlayCue",
+      "label": "影刃内扣",
+      "on": "mark.glow",
+      "cue": "knife_rake",
+      "anchor": "hit",
+      "ticks": 12,
+      "scale": 0.82,
+      "sound": false
+    },
+    "echo": {
+      "op": "AreaQuery",
+      "label": "三刃合拢",
+      "on": "mark.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.07
+    },
+    "blast": {
+      "op": "HitEvent",
+      "label": "影袭",
+      "on": "echo.hit",
+      "power": 1.46
+    },
+    "glow": {
+      "op": "PlayCue",
+      "label": "合刃斩",
+      "on": "mark.expire",
+      "cue": "knife_lift",
+      "anchor": "hit",
+      "ticks": 14,
+      "scale": 1.21,
+      "sound": false
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "blast.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "note": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "mark.expire",
+      "soundId": "slash",
+      "gain": 0.65,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 28,
+    "distance": 3.8,
+    "targets": 3
+  }
+}

@@ -1,21 +1,42 @@
-import { TICKS, touches } from '../../packages/runtime'
+import { TICKS, touches, JOBS, JOB_NAMES } from '../../packages/runtime'
+import jobKits from '../../content/jobs.json'
 import { iconUrl, prepareArt } from '../../packages/renderer/sprites'
 import { readArt } from '../artStorage'
 import { Scene, type SceneOptions } from '../../packages/renderer/scene'
 import { controls, type Action } from './controls'
-import { shortcuts, readLayout, equip, label, demoRoute, type Layout } from './shortcuts'
+import {
+  shortcuts,
+  readLayout,
+  equip,
+  label,
+  demoRoute,
+  switchProfile,
+  type Profile,
+  type Layout,
+} from './shortcuts'
 import { playerStorage } from '../loadoutStorage'
 import { loadoutPanel } from './loadout-panel'
 import { draggableSkills } from './drag'
 import { fireHud } from './fire-hud'
+import { castHud, markSkill } from './cast-hud'
+import { modeName } from './cast-state'
 import { Training, type Setup } from './training'
-import { enemyModes, type EnemyMode } from './enemy-ai'
+import { enemyModes, protectionModes, type EnemyMode } from './enemy-ai'
 import './play.css'
+import './cast-hud.css'
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const scene = new Scene(get<HTMLCanvasElement>('scene'))
 const render: SceneOptions = { game: true, boxes: false, health: true, numbers: true, sound: true }
+// Reserve the column even between casts. Opening a description must not move the camera.
+function fitCastGuide() {
+  render.leftInset =
+    innerWidth > innerHeight && innerHeight <= 510 ? get('cast-group').getBoundingClientRect().right : 0
+}
+window.addEventListener('resize', fitCastGuide)
+fitCastGuide()
 const dialog = get<HTMLDialogElement>('setup')
+const professions = get<HTMLDialogElement>('professions')
 const slots = get('slots')
 const tooltip = get('tooltip')
 const audio = get('audio')
@@ -24,9 +45,11 @@ const actions = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const status = get('notice')
 const streak = get('streak')
 let noticeTimeout = 0
+let readyNotice = false
 
-function notify(message: string) {
+function notify(message: string, untilRelease = false) {
   clearTimeout(noticeTimeout)
+  readyNotice = untilRelease
   status.textContent = message
   noticeTimeout = window.setTimeout(() => {
     status.textContent = ''
@@ -72,8 +95,10 @@ arena.inert = true
 let layout: Layout
 let bar: ReturnType<typeof shortcuts>
 const fire = fireHud(arena, combo)
+const paintCast = castHud(get('cast-hud'), skillKey)
 const input = controls({
   selected: () => game.book.index,
+  basic: () => game.basic.slot,
   counter: () => game.counter.slot,
   shortcut: (code) => bar.byCode.get(code),
   cycle(delta) {
@@ -91,7 +116,7 @@ const input = controls({
   boxes,
   combo,
   incoming: () => game.attackHero(),
-  paused: () => arena.inert || dialog.open || panel.open || document.hidden,
+  paused: () => arena.inert || dialog.open || professions.open || panel.open || document.hidden,
 })
 let selected = -1
 const panel = get<HTMLDialogElement>('loadout')
@@ -115,18 +140,98 @@ function openBar(position = layout.ids.indexOf(game.current.skill.id)) {
   editBar(game, layout, position)
 }
 get('layout-open').onclick = () => openBar()
-function bindLayout(next = readLayout(storage.read(), game.book.entries)) {
+const profileNames = { ...JOB_NAMES, mixed: '混搭' }
+const styles = {
+  swordsman: '长剑 · 蓄势与破阵',
+  assassin: '双刃 · 追击与毒伤',
+  archer: '长弓 · 蓄射与布阵',
+  mage: '法杖 · 元素与结界',
+  mixed: '自由组合 · 随技能切换角色',
+}
+function available(profile: Profile) {
+  return (
+    profile === 'mixed' ||
+    jobKits[profile].ids.every((id) => game.book.entries.some((e) => e.program.id === id))
+  )
+}
+function initialLayout() {
+  const raw = storage.read()
+  const saved = readLayout(raw, game.book.entries)
+  const preview = startSkill()
+  const job = game.current.skill.job
+  // A preview keeps its own selection. Don't replace the user's stored deck just by opening a link.
+  if (!preview && !raw && available('swordsman')) return switchProfile(saved, 'swordsman', game.book.entries)
+  if (preview && job && available(job) && !saved.ids.includes(game.current.skill.id))
+    return switchProfile(saved, job, game.book.entries)
+  if (saved.profile && !available(saved.profile)) return switchProfile(saved, 'mixed', game.book.entries)
+  return saved
+}
+function bindLayout(next?: Layout) {
+  const initial = !next
+  next ??= initialLayout()
   layout = next
+  const profile = layout.profile ?? 'mixed'
+  if (initial && !startSkill() && profile !== 'mixed') {
+    const first = layout.ids
+      .map((id) => game.book.entries.findIndex((e) => e.program.id === id))
+      .find((i) => i >= 0)
+    if (first !== undefined) game.book.index = first
+  }
+  game.profile = profile === 'mixed' ? undefined : profile
+  if (initial && (!startSkill() || !game.current.skill.job || game.profile === game.current.skill.job))
+    game.reset()
+  const jobButton = get<HTMLButtonElement>('job-open')
+  jobButton.querySelector('span')!.textContent = profileNames[profile]
+  jobButton.dataset.profile = profile
+  jobButton.disabled = !JOBS.some(available)
   bar = shortcuts(game.book.entries, layout)
   game.setCombo(demoRoute(layout))
   fillSlots()
   paintHud()
 }
-function applyLayout(next: Layout) {
+get('job-close').onclick = () => professions.close()
+get('job-open').onclick = () => {
+  input.clear()
+  stopDrag()
+  tooltip.hidden = true
+  const list = get('job-list')
+  list.replaceChildren()
+  for (const profile of [...JOBS, 'mixed'] as const) {
+    if (!available(profile)) continue
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.profile = profile
+    button.setAttribute('aria-pressed', String(profile === layout.profile))
+    const icon = document.createElement('img')
+    icon.src = iconUrl(profile === 'mixed' ? 'ember_dash' : jobKits[profile].basic)
+    icon.alt = ''
+    const name = document.createElement('strong')
+    name.textContent = profileNames[profile]
+    const detail = document.createElement('small')
+    detail.textContent = styles[profile]
+    button.append(icon, name, detail)
+    button.onclick = () => {
+      professions.close()
+      if (profile === layout.profile) return
+      const next = switchProfile(layout, profile, game.book.entries)
+      const first = next.ids
+        .map((id) => game.book.entries.findIndex((e) => e.program.id === id))
+        .find((i) => i >= 0)
+      if (first !== undefined) game.book.index = first
+      game.profile = profile === 'mixed' ? undefined : profile
+      game.reset()
+      applyLayout(next, '已切换到' + profileNames[profile])
+    }
+    list.append(button)
+  }
+  professions.showModal()
+  list.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
+}
+function applyLayout(next: Layout, success = '技能栏和键位已保存') {
   input.clear()
   bindLayout(next)
   void storage.save(JSON.stringify(next)).then((saved) => {
-    if (layout === next) notify(saved ? '技能栏和键位已保存' : '无法写入本地，仅本次试玩生效')
+    if (layout === next) notify(saved ? success : '无法写入本地，仅本次试玩生效')
   })
 }
 function refreshKeys() {
@@ -135,10 +240,11 @@ function refreshKeys() {
   get('stick').setAttribute('aria-label', '移动摇杆，可用 WASD 或方向键')
   for (const button of actions) {
     const id = button.dataset.action
-    if (id !== 'counter' && id !== 'dodge') continue
+    if (id !== 'counter' && id !== 'dodge' && id !== 'basic') continue
     button.setAttribute('aria-keyshortcuts', keys[id])
     setText(button.querySelector('kbd')!, label(keys[id]))
-    button.title = '按 ' + label(keys[id]) + (id === 'counter' ? ' 影遁反击' : ' 闪避')
+    if (id === 'basic') delete button.dataset.job
+    else button.title = '按 ' + label(keys[id]) + (id === 'counter' ? ' 影遁反击' : ' 闪避')
   }
   get('boxes').title = '显示判定区域 (' + label(keys.boxes) + ')'
   aiBar.querySelector('span')!.title = '按 ' + label(keys.cycleEnemies) + ' 循环切换敌方 AI'
@@ -150,6 +256,8 @@ function refreshKeys() {
     get('control-help'),
     directions +
       ' 或摇杆移动。' +
+      label(keys.basic) +
+      ' 普攻，' +
       label(keys.counter) +
       ' 反击，' +
       label(keys.dodge) +
@@ -163,6 +271,7 @@ function refreshKeys() {
   )
 }
 function skillKey(slot: number) {
+  if (slot === game.basic.slot) return label(layout.controls.basic)
   return bar.bySlot[slot]?.label ?? (slot === game.counter.slot ? label(layout.controls.counter) : '')
 }
 
@@ -205,10 +314,10 @@ function fillSlots() {
       button.onclick = () => openBar(position)
       continue
     }
-    const { skill } = game.book.entries[i]
+    const { skill, guide, followPress } = game.book.entries[i]
     button.dataset.skillId = button.dataset.offer = skill.id
     button.setAttribute('aria-label', skill.name)
-    button.setAttribute('aria-description', skill.description ?? '')
+    markSkill(button, game.book.entries[i])
     button.setAttribute('aria-keyshortcuts', binding)
     const icon = document.createElement('img')
     icon.src = iconUrl(skill.icon)
@@ -220,15 +329,23 @@ function fillSlots() {
     timer.hidden = true
     timer.setAttribute('aria-hidden', 'true')
     button.append(timer)
+    if (skill.ultimate) {
+      const star = document.createElement('i')
+      star.className = 'ultimate-mark'
+      star.setAttribute('aria-hidden', 'true')
+      button.append(star)
+    }
     indicators[i] = { button, timer, tenths: 0 }
     function explain() {
-      tooltip.querySelector('strong')!.textContent = skill.name
+      tooltip.querySelector('strong')!.textContent = (skill.ultimate ? '奥义 · ' : '') + skill.name
       tooltip.querySelector('p')!.textContent = skill.description ?? '持续 ' + skill.duration + ' 帧'
       const next = bar.bySlot[i]?.next
       get('slot-help').textContent =
-        '按 ' +
-        label +
-        ' 直接施放 · 点击选中 · 拖动换位' +
+        (guide?.hold || guide?.release
+          ? '按住 ' + label + ' ' + modeName[guide.mode]
+          : '按 ' + label + ' 直接施放') +
+        (followPress ? ' · 按提示再按 ' + label + ' 接段' : '') +
+        ' · 点击选中 · 拖动换位' +
         (next === undefined ? '' : ' · 可接 ' + skillKey(next) + ' ' + game.book.entries[next].skill.name)
       tooltip.hidden = false
     }
@@ -323,6 +440,20 @@ audio.addEventListener('click', () => {
 
 const fields = Array.from(dialog.querySelectorAll<HTMLInputElement>('input[type="range"]'))
 const autoIncoming = get('auto-incoming') as HTMLInputElement
+const protectionHelp = get('protection-help')
+const protectionOptions = protectionModes.map((mode) => {
+  const option = document.createElement('label')
+  const radio = document.createElement('input')
+  radio.type = 'radio'
+  radio.name = 'ai-protection'
+  radio.value = mode.id
+  radio.onchange = () => {
+    protectionHelp.textContent = mode.help
+  }
+  option.append(radio, mode.name)
+  get('protection-options').append(option)
+  return { radio, mode }
+})
 const aiBar = get('enemy-ai')
 const incomingButton = get<HTMLButtonElement>('incoming')
 const aiButtons = enemyModes.map(({ id, name, help }) => {
@@ -367,11 +498,16 @@ function settings() {
   tooltip.hidden = true
   manual = !!game.settings
   autoIncoming.checked = game.autoIncoming
+  for (const { radio, mode } of protectionOptions) {
+    radio.checked = mode.id === game.aiProtection
+    if (radio.checked) protectionHelp.textContent = mode.help
+  }
   populate(game.settings ?? game.recommended)
   dialog.showModal()
+  dialog.scrollTop = 0
 }
 dialog.addEventListener('input', (e) => {
-  if (e.target === autoIncoming || e.target === cameraSetting) return
+  if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'range') return
   manual = true
   updateForm()
 })
@@ -382,6 +518,7 @@ get('recommend').addEventListener('click', () => {
 dialog.addEventListener('submit', (e) => {
   e.preventDefault()
   game.autoIncoming = autoIncoming.checked
+  for (const { radio, mode } of protectionOptions) if (radio.checked) game.aiProtection = mode.id
   game.settings = manual
     ? (Object.fromEntries(fields.map((f) => [f.name, f.valueAsNumber])) as Setup)
     : undefined
@@ -408,7 +545,8 @@ back.onclick = () => {
 function paintSlots() {
   const slot = game.active?.slot ?? -1
   if (castingSlot !== slot) {
-    indicators[castingSlot]?.button.classList.remove('casting')
+    indicators[castingSlot]?.button.classList.remove('casting', 'input-open')
+    indicators[castingSlot]?.button.style.removeProperty('--progress')
     indicators[slot]?.button.classList.add('casting')
     castingSlot = slot
   }
@@ -424,7 +562,7 @@ function paintSlots() {
   }
 }
 
-const labels = { attack: '施放', counter: '反击', dodge: '闪避' }
+const labels = { attack: '施放', basic: '普攻', counter: '反击', dodge: '闪避' }
 const prompt = get('prompt')
 const coarse = matchMedia('(pointer: coarse)')
 function paintHud() {
@@ -443,16 +581,42 @@ function paintHud() {
   if (!streak.hidden) setText(streak.firstElementChild!, String(game.streak))
 
   const upcoming = game.active?.windows.find((w) => w.start > (cast?.frame ?? -1))
-  const window = cast?.spans.find((s) => s.step.op === 'InputWindow' && !s.accepted)
+  const window =
+    cast?.spans.find((s) => s.step.op === 'InputWindow' && s.step.mode === 'press' && !s.accepted) ??
+    cast?.spans.find((s) => s.step.op === 'InputWindow' && !s.accepted)
   const input = window?.step.op === 'InputWindow' ? window.step : undefined
   const hold = input?.mode === 'hold'
-  const wanted = input?.input === 'charge' ? 'attack' : input?.input
   const active = game.active
   const selectedKey = coarse.matches ? '' : skillKey(selected)
   const counterKey = label(layout.controls.counter),
     dodgeKey = label(layout.controls.dodge),
     incomingKey = label(layout.controls.incoming)
-  const attackLabel = coarse.matches ? '施放' : skillKey(active?.slot ?? selected) || '施放'
+  const attackLabel = coarse.matches
+    ? active === game.basic
+      ? '普攻'
+      : '施放'
+    : skillKey(active?.slot ?? selected) || '施放'
+  const press =
+    input?.mode === 'press'
+      ? input.input === 'dodge'
+        ? coarse.matches
+          ? '点闪避'
+          : '按 ' + dodgeKey
+        : coarse.matches
+          ? '再点'
+          : '再按 ' + attackLabel
+      : ''
+  const state = paintCast(
+    game,
+    press && input?.label ? press + ' · ' + input.label : press,
+    indicators[castingSlot]?.button,
+  )
+  if (readyNotice && state?.percent !== 100) {
+    status.textContent = ''
+    readyNotice = false
+  }
+  const guided = state && !press && input?.input !== 'dodge'
+  const wanted = guided ? state.action && 'attack' : input?.input === 'charge' ? 'attack' : input?.input
   const attackSelected = active === game.current && wanted === 'attack'
   const guarding = cast?.spans.some((sp) => sp.step.op === 'GuardWindow')
   const next = game.current.windows[0]
@@ -464,7 +628,7 @@ function paintHud() {
   const guardNow = !!canGuard && frame >= canGuard.start && frame < canGuard.endExclusive
   const source = game.followSource
   const after = source && bar.bySlot[source.slot]?.next
-  const suggested = after !== undefined && !coarse.matches && game.canStart(game.book.entries[after].program)
+  const suggested = after !== undefined && game.canStart(game.book.entries[after].program)
   let follow = -1
   let message = selectedKey ? '按 ' + selectedKey + ' 施放' : '点施放'
   if (!hero.alive) message = '等待复活'
@@ -473,17 +637,31 @@ function paintHud() {
   else if (!cast && hero.has('silence') && game.world.locked(hero, 'cast', game.current.program))
     message = '沉默中 · 可普攻或闪避'
   else if (guarding)
-    message =
-      game.enemyMode !== 'off'
+    message = state?.action
+      ? '格挡中 · 松开收势'
+      : game.enemyMode !== 'off'
         ? '格挡中 · 等待来袭'
         : coarse.matches
           ? '格挡中 · 点模拟受击'
           : '格挡中 · 按 ' + incomingKey + ' 测试'
   else if (guardNow) message = coarse.matches ? '现在点反击格挡' : '现在按 ' + counterKey + ' 格挡'
+  else if (active === game.basic) message = '按住 ' + attackLabel + ' 连击'
+  else if (press) message = coarse.matches && input?.label ? input.label : press
+  else if (state?.percent !== undefined && active?.guide) {
+    const release = active.guide.mode === 'channel' ? '收束' : '释放'
+    const key = coarse.matches ? '' : ' ' + attackLabel
+    if (state.action === '松开') message = '松开' + (coarse.matches ? '' : key + ' ') + release
+    else if (state.action === '按住')
+      message =
+        (coarse.matches ? state.label : '按住' + key + ' ' + modeName[active.guide.mode]) +
+        ' ' +
+        state.percent +
+        '%'
+    else message = state.label
+  } else if (guided && window) message = state.label
   else if (window && input) {
     const key = wanted === 'attack' ? attackLabel : coarse.matches ? '闪避' : dodgeKey
-    message = hold ? '按住 ' + key + ' 蓄力' : '按 ' + key + (wanted === 'attack' ? ' 接续' : ' 闪避')
-    if (input.mode === 'release') message = '松开 ' + key
+    message = hold ? '按住 ' + key : '松开 ' + key
     if (input.mode === 'hold' && input.holdTicks > 1)
       message += '  ' + Math.floor((window.hold / input.holdTicks) * 100) + '%'
   } else if (upcoming)
@@ -492,7 +670,7 @@ function paintHud() {
         ? coarse.matches
           ? '准备闪避'
           : '准备按 ' + dodgeKey + ' 闪避'
-        : '准备按 ' + attackLabel + ' 接续'
+        : '等待接续时机'
   else if (active?.finalStage && cast?.stage !== active.finalStage) message = '准备下一段'
   else if (game.comboStep >= 0) message = '连招演示 ' + (game.comboStep + 1) + ' / ' + game.combo.length
   else if (!cast && canGuard) message = frame >= canGuard.endExclusive ? '等待出手' : '已错过格挡'
@@ -501,7 +679,7 @@ function paintHud() {
       game.cancelMove && game.cancelSkill ? '可移动或接招' : game.cancelMove ? '可移动取消' : '可接下一招'
     if (suggested) {
       follow = after
-      message += ' · ' + skillKey(after) + ' ' + game.book.entries[after].skill.name
+      message += ' · ' + (coarse.matches ? '' : skillKey(after) + ' ') + game.book.entries[after].skill.name
     }
   } else if (cast) message = cast.program === game.current.program ? '施放中' : '正在施放' + cast.program.name
   else if (game.cooldown(game.current.program))
@@ -512,17 +690,22 @@ function paintHud() {
       : game.enemyMode !== 'off'
         ? '按 ' + counterKey + ' 格挡来袭'
         : '按 ' + counterKey + ' 格挡 · ' + incomingKey + ' 模拟来袭'
+  else if (game.current.guide?.mode === 'channel' && next)
+    message = coarse.matches ? '长按引导 · 松开收束' : '按住 ' + attackLabel + ' 引导'
+  else if (game.current.guide?.release)
+    message = (coarse.matches ? '长按' : '按住 ' + attackLabel + ' ') + '蓄力 · 松开释放'
   else if (next)
     message =
       next.mode === 'hold' && next.input !== 'dodge'
         ? '按住 ' + attackLabel + ' 强化'
         : next.input === 'dodge'
           ? coarse.matches
-            ? '施放后点闪避'
-            : '按 ' + attackLabel + ' 后按 ' + dodgeKey + ' 闪避'
+            ? '施放后可点闪避'
+            : '按 ' + attackLabel + ' 后可按 ' + dodgeKey + ' 闪避'
           : '连续按 ' + attackLabel + ' 接续'
   if (cast?.stage) message = cast.stage.label + ' · ' + message
   else if (cast?.spans.some((sp) => sp.step.op === 'ArmorWindow')) message = '霸体 · ' + message
+  if (cast && cast.rate !== 1) message += ' · ' + cast.rate + '×'
   if (hero.alive && hero.has('root') && !hero.has('freeze') && !hero.has('stun'))
     message = '定身 · ' + message
   if (follow !== followSlot) {
@@ -534,19 +717,34 @@ function paintHud() {
   prompt.classList.toggle('wanted', !!wanted || guardNow)
   for (const button of actions) {
     const key = button.dataset.action as Action
+    if (key === 'basic' && button.dataset.job !== game.job) {
+      button.dataset.job = game.job
+      button.title = '按 ' + label(layout.controls.basic) + ' ' + game.basic.skill.name + '，长按连击'
+    }
     const wait = game.cooldown(
-      key === 'attack' ? game.current.program : key === 'counter' ? game.counter.program : undefined,
+      key === 'attack'
+        ? game.current.program
+        : key === 'counter'
+          ? game.counter.program
+          : key === 'basic'
+            ? game.basic.program
+            : undefined,
     )
-    const ready = key === 'attack' ? attackSelected : key === 'counter' ? guardNow : key === wanted
+    const ready =
+      key === 'attack'
+        ? attackSelected
+        : key === 'counter'
+          ? guardNow
+          : key === 'basic'
+            ? active === game.basic && !!wanted
+            : key === wanted
     const blocked = wait > 0 && !ready
     button.classList.toggle('wanted', ready)
     button.classList.toggle('cooling', blocked)
     const text = blocked
       ? seconds(wait)
       : key === 'attack' && attackSelected
-        ? hold
-          ? '按住'
-          : '接续'
+        ? (state?.action ?? (hold ? '按住' : coarse.matches ? '再点' : '再按'))
         : labels[key]
     setText(button.lastElementChild!, text)
   }
@@ -575,7 +773,7 @@ function animate(now: number) {
   raf = requestAnimationFrame(animate)
   const elapsed = Math.max(0, Math.min(now - last, 100))
   last = now
-  if (document.hidden || dialog.open || panel.open) return
+  if (document.hidden || dialog.open || panel.open || professions.open) return
   accumulated += elapsed
   if (accumulated < tick) return
   while (accumulated >= tick) {
@@ -589,13 +787,16 @@ window.addEventListener('hashchange', () => {
   input.clear()
   dialog.close()
   panel.close()
+  professions.close()
   stopDrag()
   clearTimeout(noticeTimeout)
   status.textContent = ''
   tooltip.hidden = true
   const mode = game.enemyMode
+  const protection = game.aiProtection
   game.setEnemyMode('off')
   game = createTraining()
+  game.aiProtection = protection
   previewCamera()
   game.setEnemyMode(mode)
   if (!arena.inert) bindLayout()

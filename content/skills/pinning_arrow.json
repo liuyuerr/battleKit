@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "pinning_arrow",
+  "name": "缚足箭",
+  "job": "archer",
+  "icon": "pinning_arrow",
+  "element": "ice",
+  "description": "单膝压弓，把一人钉在原地。趁定身接穿羽分岔，借冰钉把箭引向周围的敌人。",
+  "category": "弓术与箭阵",
+  "design": "先观察命中与控制的区别。命中后尝试定身，成功显示冰棱，被霸体抵挡则出现护环。定身不妨碍原地出手。",
+  "duration": 41,
+  "cooldown": 83,
+  "buffRefs": [
+    "root"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "转向准星",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
+    "body": {
+      "op": "Pose",
+      "label": "屈膝压弓",
+      "start": 0,
+      "endExclusive": 37,
+      "pose": "bow_kneel",
+      "accentAt": 14
+    },
+    "sight": {
+      "op": "PlayCue",
+      "label": "瞄准标记",
+      "start": 1,
+      "cue": "reticle",
+      "ticks": 14,
+      "scale": 0.82,
+      "anchor": "nearest",
+      "sound": false
+    },
+    "aura": {
+      "op": "PlayCue",
+      "label": "寒光",
+      "start": 5,
+      "cue": "focus",
+      "ticks": 10,
+      "scale": 0.65,
+      "anchor": "self",
+      "sound": false
+    },
+    "loose": {
+      "op": "SpawnProjectile",
+      "label": "瞄向脚踝",
+      "start": 14,
+      "projectile": "Ice_Arrow",
+      "socket": "bow",
+      "offsetY": -0.49,
+      "aim": "nearest"
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 14,
+      "soundId": "ice",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 19,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "damage": {
+      "op": "HitEvent",
+      "label": "冰箭",
+      "on": "loose.hit",
+      "power": 1.16
+    },
+    "root": {
+      "op": "AddBuff",
+      "label": "缚足",
+      "on": "damage.applied",
+      "buff": "root",
+      "target": "hit"
+    },
+    "ice": {
+      "op": "PlayCue",
+      "label": "冰钉锁足",
+      "on": "root.applied",
+      "cue": "frost_shackle",
+      "ticks": 37,
+      "scale": 1,
+      "anchor": "hit",
+      "sound": false
+    },
+    "blocked": {
+      "op": "PlayCue",
+      "label": "控制免疫",
+      "on": "root.blocked",
+      "cue": "guard",
+      "ticks": 13,
+      "scale": 0.65,
+      "anchor": "hit",
+      "sound": false
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "damage.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:loose"
+    }
+  },
+  "demo": {
+    "frame": 28,
+    "distance": 4.9,
+    "targets": 2
+  }
+}

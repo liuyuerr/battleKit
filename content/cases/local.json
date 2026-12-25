@@ -267,12 +267,48 @@
     "skill": "blade_fan",
     "frames": 241,
     "expect": {
-      "hits": 4,
-      "damage": 272,
+      "hits": 35,
+      "damage": 2399,
       "warnings": 0,
-      "projectiles": 7,
+      "projectiles": 14,
       "remainingProjectiles": 0
-    }
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "fan",
+        "t": 21
+      },
+      {
+        "kind": "hit",
+        "step": "fan",
+        "t": 33
+      },
+      {
+        "kind": "spawn",
+        "step": "recall",
+        "t": 38
+      },
+      {
+        "kind": "counter",
+        "step": "charge_n",
+        "t": 55
+      },
+      {
+        "kind": "finish",
+        "t": 79
+      },
+      {
+        "kind": "hit",
+        "step": "finale",
+        "t": 89
+      },
+      {
+        "kind": "damage",
+        "step": "blast",
+        "t": 89
+      }
+    ]
   },
   {
     "id": "fireball_blast",
@@ -1592,6 +1628,2435 @@
       {
         "t": 91,
         "kind": "projectileEnd"
+      }
+    ]
+  },
+  {
+    "id": "sword_basic_default",
+    "skill": "sword_basic",
+    "frames": 241,
+    "expect": {
+      "hits": 5,
+      "damage": 380,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "edge",
+        "t": 6
+      },
+      {
+        "kind": "input",
+        "step": "link",
+        "t": 7
+      },
+      {
+        "kind": "hit",
+        "step": "point",
+        "t": 26
+      },
+      {
+        "kind": "input",
+        "step": "close",
+        "t": 27
+      },
+      {
+        "kind": "hit",
+        "step": "cut",
+        "t": 47
+      }
+    ]
+  },
+  {
+    "id": "sword_basic_tap",
+    "skill": "sword_basic",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 56,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "edge",
+        "t": 6
+      },
+      {
+        "kind": "finish",
+        "t": 19
+      }
+    ]
+  },
+  {
+    "id": "wind_draw_default",
+    "skill": "wind_draw",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 308,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "edge",
+        "t": 16,
+        "frame": 13
+      },
+      {
+        "kind": "finish",
+        "t": 46
+      }
+    ]
+  },
+  {
+    "id": "wind_draw_interrupted",
+    "skill": "wind_draw",
+    "frames": 241,
+    "options": {
+      "interruptAt": 4
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "interrupt",
+        "t": 4
+      }
+    ]
+  },
+  {
+    "id": "aegis_cut_default",
+    "skill": "aegis_cut",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 404,
+      "warnings": 0,
+      "blocked": 1,
+      "heroHp": 1000
+    },
+    "events": [
+      {
+        "kind": "blocked",
+        "step": "incoming",
+        "t": 12
+      },
+      {
+        "kind": "add",
+        "step": "shield",
+        "t": 12
+      },
+      {
+        "kind": "counter",
+        "step": "store",
+        "t": 12
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 27
+      },
+      {
+        "kind": "branch",
+        "step": "exit",
+        "t": 27
+      },
+      {
+        "kind": "hit",
+        "step": "edge",
+        "t": 33,
+        "frame": 97
+      },
+      {
+        "kind": "damage",
+        "step": "retort",
+        "t": 33
+      }
+    ]
+  },
+  {
+    "id": "aegis_cut_unguarded",
+    "skill": "aegis_cut",
+    "frames": 241,
+    "options": {
+      "incomingAt": -1
+    },
+    "expect": {
+      "hits": 2,
+      "damage": 212,
+      "warnings": 0,
+      "blocked": 0
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 27
+      },
+      {
+        "kind": "damage",
+        "step": "ordinary",
+        "t": 33,
+        "frame": 97
+      }
+    ]
+  },
+  {
+    "id": "skyfall_default",
+    "skill": "skyfall",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 509,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "core",
+        "t": 27
+      },
+      {
+        "kind": "spawn",
+        "step": "wave",
+        "t": 27,
+        "frame": 27
+      },
+      {
+        "kind": "damage",
+        "step": "damage",
+        "t": 27
+      },
+      {
+        "kind": "damage",
+        "step": "damage",
+        "t": 36
+      }
+    ]
+  },
+  {
+    "id": "skyfall_armored",
+    "skill": "skyfall",
+    "frames": 241,
+    "options": {
+      "incomingAt": 18
+    },
+    "expect": {
+      "hits": 4,
+      "damage": 509,
+      "warnings": 0,
+      "heroHp": 915
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "incoming",
+        "t": 18,
+        "frame": 14
+      },
+      {
+        "kind": "spawn",
+        "step": "wave",
+        "t": 27,
+        "frame": 27
+      }
+    ]
+  },
+  {
+    "id": "sword_echo_default",
+    "skill": "sword_echo",
+    "frames": 241,
+    "expect": {
+      "hits": 10,
+      "damage": 1646,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "wave",
+        "t": 8
+      },
+      {
+        "kind": "counter",
+        "step": "count",
+        "t": 8
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 53,
+        "frame": 56
+      },
+      {
+        "kind": "point",
+        "step": "base",
+        "t": 66
+      },
+      {
+        "kind": "point",
+        "step": "tip",
+        "t": 66
+      },
+      {
+        "kind": "move",
+        "step": "step",
+        "t": 68
+      },
+      {
+        "kind": "hit",
+        "step": "ridge",
+        "t": 68,
+        "frame": 115
+      },
+      {
+        "kind": "damage",
+        "step": "full",
+        "t": 68
+      },
+      {
+        "kind": "add",
+        "step": "debuff",
+        "t": 68
+      }
+    ]
+  },
+  {
+    "id": "knife_basic_default",
+    "skill": "knife_basic",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 162,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "swipe",
+        "t": 4
+      },
+      {
+        "kind": "input",
+        "step": "link",
+        "t": 5
+      },
+      {
+        "kind": "hit",
+        "step": "stab",
+        "t": 17
+      },
+      {
+        "kind": "input",
+        "step": "cross",
+        "t": 18
+      },
+      {
+        "kind": "hit",
+        "step": "wound",
+        "t": 31
+      }
+    ]
+  },
+  {
+    "id": "knife_basic_tap",
+    "skill": "knife_basic",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 39,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "swipe",
+        "t": 4
+      },
+      {
+        "kind": "finish",
+        "t": 13
+      }
+    ]
+  },
+  {
+    "id": "twin_fang_default",
+    "skill": "twin_fang",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 204,
+      "warnings": 0,
+      "projectiles": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "edge",
+        "t": 5
+      },
+      {
+        "kind": "add",
+        "step": "blood",
+        "t": 5
+      },
+      {
+        "kind": "hit",
+        "step": "cross",
+        "t": 11
+      },
+      {
+        "kind": "hit",
+        "step": "back",
+        "t": 16,
+        "frame": 18
+      },
+      {
+        "kind": "add",
+        "step": "scar",
+        "t": 16
+      }
+    ]
+  },
+  {
+    "id": "shadow_pass_default",
+    "skill": "shadow_pass",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 245,
+      "warnings": 0,
+      "firstHp": 755
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "touch",
+        "t": 4
+      },
+      {
+        "kind": "input",
+        "step": "follow",
+        "t": 11
+      },
+      {
+        "kind": "hit",
+        "step": "cross",
+        "t": 23,
+        "frame": 25,
+        "target": 100
+      }
+    ]
+  },
+  {
+    "id": "shadow_pass_tap",
+    "skill": "shadow_pass",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 106,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "touch",
+        "t": 4
+      },
+      {
+        "kind": "finish",
+        "t": 18
+      }
+    ]
+  },
+  {
+    "id": "shadow_pass_killed",
+    "skill": "shadow_pass",
+    "frames": 241,
+    "options": {
+      "targetHp": 50
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 50,
+      "warnings": 0,
+      "kills": 1
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "wound",
+        "t": 4
+      },
+      {
+        "kind": "input",
+        "step": "follow",
+        "t": 11
+      },
+      {
+        "kind": "finish",
+        "t": 18
+      }
+    ]
+  },
+  {
+    "id": "shadow_pass_missed",
+    "skill": "shadow_pass",
+    "frames": 241,
+    "options": {
+      "distance": 7
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "follow",
+        "t": 11
+      },
+      {
+        "kind": "finish",
+        "t": 18
+      }
+    ]
+  },
+  {
+    "id": "veil_step_default",
+    "skill": "veil_step",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 225,
+      "warnings": 0,
+      "projectiles": 3
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "touch",
+        "t": 5
+      },
+      {
+        "kind": "add",
+        "step": "veil",
+        "t": 19
+      },
+      {
+        "kind": "spawn",
+        "step": "knife",
+        "t": 31
+      },
+      {
+        "kind": "remove",
+        "step": "invulnerable",
+        "t": 36
+      },
+      {
+        "kind": "add",
+        "step": "run",
+        "t": 36
+      },
+      {
+        "kind": "hit",
+        "step": "knife",
+        "t": 37
+      },
+      {
+        "kind": "hit",
+        "step": "knife",
+        "t": 43
+      }
+    ]
+  },
+  {
+    "id": "veil_step_early",
+    "skill": "veil_step",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ],
+        "10": [
+          "dodge"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 225,
+      "warnings": 0,
+      "projectiles": 3
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "touch",
+        "t": 5
+      },
+      {
+        "kind": "input",
+        "step": "dodge",
+        "t": 10
+      },
+      {
+        "kind": "add",
+        "step": "veil",
+        "t": 11,
+        "frame": 19
+      },
+      {
+        "kind": "spawn",
+        "step": "knife",
+        "t": 23,
+        "frame": 31
+      },
+      {
+        "kind": "hit",
+        "step": "knife",
+        "t": 29
+      },
+      {
+        "kind": "finish",
+        "t": 44
+      }
+    ]
+  },
+  {
+    "id": "hook_blade_default",
+    "skill": "hook_blade",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 181,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "fly",
+        "t": 9
+      },
+      {
+        "kind": "hit",
+        "step": "fly",
+        "t": 19
+      },
+      {
+        "kind": "hit",
+        "step": "catch",
+        "t": 30
+      },
+      {
+        "kind": "damage",
+        "step": "slice",
+        "t": 30
+      }
+    ]
+  },
+  {
+    "id": "last_light_default",
+    "skill": "last_light",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 188,
+      "warnings": 0,
+      "kills": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "test",
+        "t": 19
+      },
+      {
+        "kind": "damage",
+        "step": "kill",
+        "t": 19
+      }
+    ]
+  },
+  {
+    "id": "last_light_execute",
+    "skill": "last_light",
+    "frames": 241,
+    "options": {
+      "targetHp": 120
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 120,
+      "warnings": 0,
+      "kills": 1
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "kill",
+        "t": 19
+      },
+      {
+        "kind": "heal",
+        "step": "reward",
+        "t": 19
+      }
+    ]
+  },
+  {
+    "id": "venom_edge_default",
+    "skill": "venom_edge",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 151,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "cut",
+        "t": 12
+      },
+      {
+        "kind": "add",
+        "step": "apply",
+        "t": 12
+      },
+      {
+        "kind": "tick",
+        "step": "poison",
+        "t": 27
+      },
+      {
+        "kind": "expire",
+        "step": "poison",
+        "t": 102
+      }
+    ]
+  },
+  {
+    "id": "venom_burst_default",
+    "skill": "venom_burst",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 350,
+      "warnings": 0,
+      "heroHp": 915,
+      "healed": 0
+    },
+    "events": [
+      {
+        "kind": "damage",
+        "step": "incoming",
+        "t": 13
+      },
+      {
+        "kind": "hit",
+        "step": "area",
+        "t": 24
+      },
+      {
+        "kind": "counter",
+        "step": "clear",
+        "t": 24
+      },
+      {
+        "kind": "add",
+        "step": "seed",
+        "t": 24
+      },
+      {
+        "kind": "tick",
+        "step": "poison",
+        "t": 39
+      },
+      {
+        "kind": "expire",
+        "step": "poison",
+        "t": 114
+      }
+    ]
+  },
+  {
+    "id": "shade_mark_default",
+    "skill": "shade_mark",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 424,
+      "warnings": 0,
+      "projectiles": 6
+    },
+    "events": [
+      {
+        "kind": "point",
+        "step": "aim",
+        "t": 5
+      },
+      {
+        "kind": "spawn",
+        "step": "blade",
+        "t": 11
+      },
+      {
+        "kind": "spawn",
+        "step": "mark",
+        "t": 13
+      },
+      {
+        "kind": "hit",
+        "step": "blade",
+        "t": 19
+      },
+      {
+        "kind": "add",
+        "step": "seal",
+        "t": 19
+      },
+      {
+        "kind": "finish",
+        "t": 48
+      },
+      {
+        "kind": "hit",
+        "step": "echo",
+        "t": 52
+      },
+      {
+        "kind": "damage",
+        "step": "blast",
+        "t": 52
+      }
+    ]
+  },
+  {
+    "id": "night_rush_default",
+    "skill": "night_rush",
+    "frames": 241,
+    "expect": {
+      "hits": 10,
+      "damage": 674,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "rise",
+        "t": 11,
+        "frame": 9
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 15,
+        "frame": 16,
+        "target": 100
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 24,
+        "frame": 24,
+        "target": 100
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 32,
+        "frame": 32,
+        "target": 100
+      },
+      {
+        "kind": "damage",
+        "step": "end",
+        "t": 42,
+        "frame": 45
+      },
+      {
+        "kind": "add",
+        "step": "wound",
+        "t": 42
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 132
+      }
+    ]
+  },
+  {
+    "id": "night_rush_interrupted",
+    "skill": "night_rush",
+    "frames": 241,
+    "options": {
+      "interruptAt": 16
+    },
+    "expect": {
+      "hits": 3,
+      "damage": 140,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "rise",
+        "t": 11,
+        "frame": 9
+      },
+      {
+        "kind": "damage",
+        "step": "hit",
+        "t": 15,
+        "frame": 16
+      },
+      {
+        "kind": "interrupt",
+        "t": 16
+      }
+    ]
+  },
+  {
+    "id": "falling_knives_default",
+    "skill": "falling_knives",
+    "frames": 241,
+    "expect": {
+      "hits": 7,
+      "damage": 1155,
+      "warnings": 0,
+      "projectiles": 2,
+      "firstHp": 726
+    },
+    "events": [
+      {
+        "kind": "targets",
+        "step": "find",
+        "t": 0
+      },
+      {
+        "kind": "point",
+        "step": "left",
+        "t": 0
+      },
+      {
+        "kind": "point",
+        "step": "right",
+        "t": 0
+      },
+      {
+        "kind": "spawn",
+        "step": "drop",
+        "t": 17
+      },
+      {
+        "kind": "spawn",
+        "step": "drop_b",
+        "t": 23
+      },
+      {
+        "kind": "hit",
+        "step": "side_a",
+        "t": 37
+      },
+      {
+        "kind": "hit",
+        "step": "side_b",
+        "t": 43
+      },
+      {
+        "kind": "add",
+        "step": "freeze",
+        "t": 43
+      },
+      {
+        "kind": "hit",
+        "step": "close",
+        "t": 70,
+        "frame": 68
+      }
+    ]
+  },
+  {
+    "id": "phantom_dance_default",
+    "skill": "phantom_dance",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 1428,
+      "warnings": 0,
+      "firstHp": 643
+    },
+    "events": [
+      {
+        "kind": "targets",
+        "step": "take",
+        "t": 0
+      },
+      {
+        "kind": "targets",
+        "step": "next",
+        "t": 16
+      },
+      {
+        "kind": "move",
+        "step": "leap",
+        "t": 16
+      },
+      {
+        "kind": "hit",
+        "step": "ring",
+        "t": 16
+      },
+      {
+        "kind": "add",
+        "step": "imprint",
+        "t": 16
+      },
+      {
+        "kind": "move",
+        "step": "return",
+        "t": 64,
+        "frame": 78
+      },
+      {
+        "kind": "targets",
+        "step": "strike",
+        "t": 87
+      },
+      {
+        "kind": "damage",
+        "step": "finish",
+        "t": 87
+      },
+      {
+        "kind": "remove",
+        "step": "echo",
+        "t": 87
+      },
+      {
+        "kind": "add",
+        "step": "bonus",
+        "t": 87
+      }
+    ]
+  },
+  {
+    "id": "bow_basic_default",
+    "skill": "bow_basic",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 141,
+      "warnings": 0,
+      "projectiles": 2
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "first",
+        "t": 9
+      },
+      {
+        "kind": "input",
+        "step": "again",
+        "t": 10
+      },
+      {
+        "kind": "spawn",
+        "step": "second",
+        "t": 29
+      },
+      {
+        "kind": "hit",
+        "step": "second",
+        "t": 36
+      }
+    ]
+  },
+  {
+    "id": "bow_basic_tap",
+    "skill": "bow_basic",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 63,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "first",
+        "t": 9
+      },
+      {
+        "kind": "hit",
+        "step": "first",
+        "t": 18
+      },
+      {
+        "kind": "finish",
+        "t": 24
+      }
+    ]
+  },
+  {
+    "id": "split_shot_default",
+    "skill": "split_shot",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 303,
+      "warnings": 0,
+      "projectiles": 6
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 8
+      },
+      {
+        "kind": "hit",
+        "step": "loose",
+        "t": 16
+      },
+      {
+        "kind": "spawn",
+        "step": "fork",
+        "t": 16
+      },
+      {
+        "kind": "hit",
+        "step": "fork",
+        "t": 18
+      },
+      {
+        "kind": "damage",
+        "step": "secondary",
+        "t": 18
+      }
+    ]
+  },
+  {
+    "id": "full_draw_default",
+    "skill": "full_draw",
+    "frames": 241,
+    "expect": {
+      "hits": 2,
+      "damage": 474,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "charge",
+        "t": 20,
+        "frame": 17
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 26,
+        "frame": 23
+      },
+      {
+        "kind": "spawn",
+        "step": "solid",
+        "t": 29,
+        "frame": 41
+      },
+      {
+        "kind": "hit",
+        "step": "solid",
+        "t": 37
+      }
+    ]
+  },
+  {
+    "id": "full_draw_tap",
+    "skill": "full_draw",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 87,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 4,
+        "frame": 3
+      },
+      {
+        "kind": "spawn",
+        "step": "light",
+        "t": 7,
+        "frame": 41
+      },
+      {
+        "kind": "hit",
+        "step": "light",
+        "t": 17
+      }
+    ]
+  },
+  {
+    "id": "vault_shot_default",
+    "skill": "vault_shot",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 115,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 16
+      },
+      {
+        "kind": "hit",
+        "step": "loose",
+        "t": 24
+      }
+    ]
+  },
+  {
+    "id": "pinning_arrow_default",
+    "skill": "pinning_arrow",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 116,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 14
+      },
+      {
+        "kind": "hit",
+        "step": "loose",
+        "t": 25
+      }
+    ]
+  },
+  {
+    "id": "echo_arrow_default",
+    "skill": "echo_arrow",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 283,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "flight",
+        "t": 11
+      },
+      {
+        "kind": "hit",
+        "step": "flight",
+        "t": 40
+      },
+      {
+        "kind": "hit",
+        "step": "circle",
+        "t": 40
+      }
+    ]
+  },
+  {
+    "id": "hawk_eye_default",
+    "skill": "hawk_eye",
+    "frames": 241,
+    "expect": {
+      "hits": 1,
+      "damage": 140,
+      "warnings": 0,
+      "projectiles": 1,
+      "firstHp": 1000
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "launch",
+        "t": 15
+      },
+      {
+        "kind": "hit",
+        "step": "launch",
+        "t": 36
+      }
+    ]
+  },
+  {
+    "id": "firing_line_default",
+    "skill": "firing_line",
+    "frames": 241,
+    "expect": {
+      "hits": 12,
+      "damage": 844,
+      "warnings": 0,
+      "projectiles": 8
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "pair",
+        "t": 7
+      },
+      {
+        "kind": "hit",
+        "step": "pair",
+        "t": 15
+      },
+      {
+        "kind": "spawn",
+        "step": "steel",
+        "t": 60,
+        "frame": 71
+      },
+      {
+        "kind": "hit",
+        "step": "steel",
+        "t": 66
+      },
+      {
+        "kind": "input",
+        "step": "sustain",
+        "t": 88,
+        "frame": 121
+      },
+      {
+        "kind": "finish",
+        "t": 116
+      }
+    ]
+  },
+  {
+    "id": "firing_line_tap",
+    "skill": "firing_line",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 57,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "pair",
+        "t": 7
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 9
+      },
+      {
+        "kind": "branch",
+        "step": "exit",
+        "t": 9
+      },
+      {
+        "kind": "hit",
+        "step": "pair",
+        "t": 15,
+        "frame": 133
+      },
+      {
+        "kind": "finish",
+        "t": 34
+      }
+    ]
+  },
+  {
+    "id": "thorn_trap_default",
+    "skill": "thorn_trap",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 456,
+      "warnings": 0,
+      "projectiles": 2,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "arc",
+        "t": 12
+      },
+      {
+        "kind": "spawn",
+        "step": "trap",
+        "t": 32
+      },
+      {
+        "kind": "hit",
+        "step": "tread",
+        "t": 45
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "trap",
+        "t": 45
+      },
+      {
+        "kind": "hit",
+        "step": "snare",
+        "t": 45
+      },
+      {
+        "kind": "add",
+        "step": "bind",
+        "t": 45
+      },
+      {
+        "kind": "damage",
+        "step": "tick",
+        "t": 45
+      }
+    ]
+  },
+  {
+    "id": "star_rain_default",
+    "skill": "star_rain",
+    "frames": 241,
+    "expect": {
+      "hits": 19,
+      "damage": 1045,
+      "warnings": 0,
+      "projectiles": 13,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "guide",
+        "t": 27,
+        "frame": 23
+      },
+      {
+        "kind": "signal",
+        "step": "guide",
+        "t": 28
+      },
+      {
+        "kind": "spawn",
+        "step": "rain",
+        "t": 28
+      },
+      {
+        "kind": "hit",
+        "step": "area_rain",
+        "t": 48
+      },
+      {
+        "kind": "hit",
+        "step": "area_right",
+        "t": 48
+      },
+      {
+        "kind": "hit",
+        "step": "area_left",
+        "t": 63
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "guide",
+        "t": 79
+      }
+    ]
+  },
+  {
+    "id": "spiral_shot_default",
+    "skill": "spiral_shot",
+    "frames": 421,
+    "expect": {
+      "hits": 4,
+      "damage": 566,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "fly",
+        "t": 39
+      },
+      {
+        "kind": "add",
+        "step": "zap",
+        "t": 39
+      },
+      {
+        "kind": "input",
+        "step": "remote",
+        "t": 48
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "fly",
+        "t": 48
+      },
+      {
+        "kind": "hit",
+        "step": "burst",
+        "t": 48
+      },
+      {
+        "kind": "damage",
+        "step": "electric",
+        "t": 48
+      },
+      {
+        "kind": "tick",
+        "step": "shock",
+        "t": 84
+      },
+      {
+        "kind": "expire",
+        "step": "shock",
+        "t": 400
+      }
+    ]
+  },
+  {
+    "id": "gale_quiver_default",
+    "skill": "gale_quiver",
+    "frames": 241,
+    "expect": {
+      "hits": 6,
+      "damage": 312,
+      "warnings": 0,
+      "projectiles": 6,
+      "remainingEntities": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 9
+      },
+      {
+        "kind": "spawn",
+        "step": "echo",
+        "t": 35
+      },
+      {
+        "kind": "finish",
+        "t": 46
+      },
+      {
+        "kind": "hit",
+        "step": "echo",
+        "t": 48
+      }
+    ]
+  },
+  {
+    "id": "sun_arrow_default",
+    "skill": "sun_arrow",
+    "frames": 241,
+    "expect": {
+      "hits": 12,
+      "damage": 2337,
+      "warnings": 0,
+      "projectiles": 2
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "perfect",
+        "t": 44,
+        "frame": 36
+      },
+      {
+        "kind": "spawn",
+        "step": "fire",
+        "t": 61
+      },
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 61
+      },
+      {
+        "kind": "hit",
+        "step": "loose",
+        "t": 67
+      },
+      {
+        "kind": "add",
+        "step": "burn",
+        "t": 67
+      },
+      {
+        "kind": "point",
+        "step": "end",
+        "t": 76
+      },
+      {
+        "kind": "hit",
+        "step": "burnline",
+        "t": 76
+      },
+      {
+        "kind": "damage",
+        "step": "after",
+        "t": 76
+      },
+      {
+        "kind": "damage",
+        "step": "explode",
+        "t": 77
+      }
+    ]
+  },
+  {
+    "id": "staff_basic_default",
+    "skill": "staff_basic",
+    "frames": 241,
+    "expect": {
+      "hits": 3,
+      "damage": 168,
+      "warnings": 0,
+      "projectiles": 3
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "orb",
+        "t": 10
+      },
+      {
+        "kind": "input",
+        "step": "again",
+        "t": 12
+      },
+      {
+        "kind": "hit",
+        "step": "orb",
+        "t": 20
+      },
+      {
+        "kind": "spawn",
+        "step": "echo",
+        "t": 38
+      },
+      {
+        "kind": "hit",
+        "step": "echo",
+        "t": 49
+      }
+    ]
+  },
+  {
+    "id": "staff_basic_tap",
+    "skill": "staff_basic",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 72,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "orb",
+        "t": 10
+      },
+      {
+        "kind": "hit",
+        "step": "orb",
+        "t": 20
+      },
+      {
+        "kind": "finish",
+        "t": 27
+      }
+    ]
+  },
+  {
+    "id": "frost_step_default",
+    "skill": "frost_step",
+    "frames": 241,
+    "expect": {
+      "hits": 4,
+      "damage": 453,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "point",
+        "step": "site",
+        "t": 0
+      },
+      {
+        "kind": "hit",
+        "step": "depart",
+        "t": 18
+      },
+      {
+        "kind": "add",
+        "step": "freeze",
+        "t": 18
+      },
+      {
+        "kind": "add",
+        "step": "guard",
+        "t": 18
+      },
+      {
+        "kind": "hit",
+        "step": "land",
+        "t": 36,
+        "frame": 36,
+        "target": 100
+      },
+      {
+        "kind": "hit",
+        "step": "land",
+        "t": 36,
+        "frame": 36,
+        "target": 102
+      }
+    ]
+  },
+  {
+    "id": "star_familiar_default",
+    "skill": "star_familiar",
+    "frames": 241,
+    "expect": {
+      "hits": 32,
+      "damage": 3642,
+      "warnings": 0,
+      "heroHp": 1000,
+      "projectiles": 3,
+      "remainingProjectiles": 0,
+      "remainingEntities": 0
+    },
+    "events": [
+      {
+        "kind": "add",
+        "step": "mirror",
+        "t": 7
+      },
+      {
+        "kind": "spawn",
+        "step": "orbit",
+        "t": 8
+      },
+      {
+        "kind": "spawn",
+        "step": "convert",
+        "t": 31,
+        "frame": 30
+      },
+      {
+        "kind": "hit",
+        "step": "sweep",
+        "t": 31
+      },
+      {
+        "kind": "hit",
+        "step": "sweep",
+        "t": 61
+      },
+      {
+        "kind": "spawn",
+        "step": "blast",
+        "t": 61
+      },
+      {
+        "kind": "hit",
+        "step": "blast",
+        "t": 66
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "orbit",
+        "t": 69
+      },
+      {
+        "kind": "hit",
+        "step": "final",
+        "t": 71
+      },
+      {
+        "kind": "knockback",
+        "step": "push",
+        "t": 71
+      }
+    ]
+  },
+  {
+    "id": "star_familiar_interrupted",
+    "skill": "star_familiar",
+    "frames": 241,
+    "expect": {
+      "hits": 8,
+      "damage": 576,
+      "warnings": 0,
+      "heroHp": 1000,
+      "projectiles": 2,
+      "remainingProjectiles": 0,
+      "remainingEntities": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "sweep",
+        "t": 31
+      },
+      {
+        "kind": "hit",
+        "step": "sweep",
+        "t": 37
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "orbit",
+        "t": 43
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "convert",
+        "t": 43
+      },
+      {
+        "kind": "interrupt",
+        "t": 43
+      },
+      {
+        "kind": "expire",
+        "step": "mirror",
+        "t": 65
+      }
+    ],
+    "options": {
+      "interruptAt": 43
+    }
+  },
+  {
+    "id": "astral_gate_default",
+    "skill": "astral_gate",
+    "frames": 241,
+    "expect": {
+      "hits": 54,
+      "damage": 3354,
+      "warnings": 0,
+      "projectiles": 2,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "point",
+        "step": "place",
+        "t": 0
+      },
+      {
+        "kind": "spawn",
+        "step": "open",
+        "t": 0
+      },
+      {
+        "kind": "hit",
+        "step": "pull",
+        "t": 11,
+        "frame": 8
+      },
+      {
+        "kind": "knockback",
+        "step": "drag",
+        "t": 11
+      },
+      {
+        "kind": "input",
+        "step": "ready",
+        "t": 77,
+        "frame": 74
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 86,
+        "frame": 83
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "open",
+        "t": 87
+      },
+      {
+        "kind": "remove",
+        "step": "armor",
+        "t": 87
+      },
+      {
+        "kind": "hit",
+        "step": "blast",
+        "t": 91
+      },
+      {
+        "kind": "spawn",
+        "step": "after",
+        "t": 92,
+        "frame": 110
+      },
+      {
+        "kind": "hit",
+        "step": "end",
+        "t": 107
+      }
+    ]
+  },
+  {
+    "id": "astral_gate_tap",
+    "skill": "astral_gate",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 12,
+      "damage": 1302,
+      "warnings": 0,
+      "projectiles": 1,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 13,
+        "frame": 10
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "open",
+        "t": 14
+      },
+      {
+        "kind": "remove",
+        "step": "armor",
+        "t": 14
+      },
+      {
+        "kind": "hit",
+        "step": "blast",
+        "t": 18
+      },
+      {
+        "kind": "finish",
+        "t": 61
+      }
+    ]
+  },
+  {
+    "id": "twin_fang_late_reach",
+    "skill": "twin_fang",
+    "frames": 241,
+    "options": {
+      "distance": 3,
+      "targets": 1
+    },
+    "expect": {
+      "hits": 2,
+      "damage": 124,
+      "warnings": 0,
+      "projectiles": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "cross",
+        "t": 11
+      },
+      {
+        "kind": "hit",
+        "step": "back",
+        "t": 16,
+        "frame": 18
+      },
+      {
+        "kind": "add",
+        "step": "scar",
+        "t": 16
+      }
+    ]
+  },
+  {
+    "id": "split_shot_miss",
+    "skill": "split_shot",
+    "frames": 241,
+    "options": {
+      "face": -1
+    },
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 8
+      },
+      {
+        "kind": "finish",
+        "t": 35
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "loose",
+        "t": 55
+      }
+    ]
+  },
+  {
+    "id": "star_familiar_shield",
+    "skill": "star_familiar",
+    "frames": 241,
+    "expect": {
+      "hits": 32,
+      "damage": 3642,
+      "warnings": 0,
+      "heroHp": 1000,
+      "projectiles": 3,
+      "remainingProjectiles": 0,
+      "remainingEntities": 0
+    },
+    "events": [
+      {
+        "kind": "add",
+        "step": "mirror",
+        "t": 7
+      },
+      {
+        "kind": "shield",
+        "step": "incoming",
+        "t": 26
+      },
+      {
+        "kind": "hit",
+        "step": "sweep",
+        "t": 31
+      },
+      {
+        "kind": "expire",
+        "step": "mirror",
+        "t": 65
+      },
+      {
+        "kind": "hit",
+        "step": "final",
+        "t": 71
+      }
+    ],
+    "options": {
+      "incomingAt": 26
+    }
+  },
+  {
+    "id": "star_familiar_before_ward",
+    "skill": "star_familiar",
+    "frames": 241,
+    "expect": {
+      "hits": 0,
+      "damage": 0,
+      "warnings": 0,
+      "heroHp": 915,
+      "projectiles": 0,
+      "remainingProjectiles": 0,
+      "remainingEntities": 0
+    },
+    "events": [
+      {
+        "kind": "interrupt",
+        "t": 7
+      },
+      {
+        "kind": "damage",
+        "step": "incoming",
+        "t": 26
+      }
+    ],
+    "options": {
+      "interruptAt": 7,
+      "incomingAt": 26
+    }
+  },
+  {
+    "id": "sword_echo_tap",
+    "skill": "sword_echo",
+    "frames": 241,
+    "options": {
+      "autoInput": false,
+      "keys": {
+        "0": [
+          "attack"
+        ]
+      }
+    },
+    "expect": {
+      "hits": 6,
+      "damage": 810,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "wave",
+        "t": 8
+      },
+      {
+        "kind": "input",
+        "step": "release",
+        "t": 11
+      },
+      {
+        "kind": "hit",
+        "step": "line",
+        "t": 27,
+        "frame": 115
+      },
+      {
+        "kind": "damage",
+        "step": "normal",
+        "t": 27
+      },
+      {
+        "kind": "finish",
+        "t": 67
+      }
+    ]
+  },
+  {
+    "id": "phantom_dance_duel",
+    "skill": "phantom_dance",
+    "frames": 241,
+    "options": {
+      "targets": 1
+    },
+    "expect": {
+      "hits": 1,
+      "damage": 531,
+      "warnings": 0,
+      "firstHp": 469
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "ring",
+        "t": 16
+      },
+      {
+        "kind": "branch",
+        "step": "early",
+        "t": 28
+      },
+      {
+        "kind": "move",
+        "step": "return",
+        "t": 29
+      },
+      {
+        "kind": "damage",
+        "step": "duel",
+        "t": 53
+      },
+      {
+        "kind": "remove",
+        "step": "echo",
+        "t": 53
+      }
+    ]
+  },
+  {
+    "id": "spiral_shot_natural",
+    "skill": "spiral_shot",
+    "frames": 421,
+    "options": {
+      "autoInput": false
+    },
+    "expect": {
+      "hits": 5,
+      "damage": 657,
+      "warnings": 0,
+      "projectiles": 1
+    },
+    "events": [
+      {
+        "kind": "hit",
+        "step": "fly",
+        "t": 39
+      },
+      {
+        "kind": "projectileEnd",
+        "step": "fly",
+        "t": 83
+      },
+      {
+        "kind": "hit",
+        "step": "burst",
+        "t": 83
+      },
+      {
+        "kind": "miss",
+        "step": "remote",
+        "t": 84
+      },
+      {
+        "kind": "expire",
+        "step": "shock",
+        "t": 400
+      }
+    ]
+  },
+  {
+    "id": "sun_arrow_plain",
+    "skill": "sun_arrow",
+    "frames": 241,
+    "options": {
+      "autoInput": false
+    },
+    "expect": {
+      "hits": 7,
+      "damage": 1372,
+      "warnings": 0,
+      "projectiles": 2
+    },
+    "events": [
+      {
+        "kind": "miss",
+        "step": "perfect",
+        "t": 60,
+        "frame": 52
+      },
+      {
+        "kind": "spawn",
+        "step": "fire",
+        "t": 61
+      },
+      {
+        "kind": "spawn",
+        "step": "loose",
+        "t": 61
+      },
+      {
+        "kind": "hit",
+        "step": "loose",
+        "t": 67
+      },
+      {
+        "kind": "signal",
+        "step": "loose",
+        "t": 76
+      },
+      {
+        "kind": "damage",
+        "step": "explode",
+        "t": 77
+      }
+    ]
+  },
+  {
+    "id": "blade_fan_after_interrupt",
+    "skill": "blade_fan",
+    "frames": 241,
+    "options": {
+      "interruptAt": 26
+    },
+    "expect": {
+      "hits": 35,
+      "damage": 2399,
+      "warnings": 0,
+      "projectiles": 14,
+      "remainingProjectiles": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "fan",
+        "t": 21
+      },
+      {
+        "kind": "interrupt",
+        "t": 26,
+        "frame": 25
+      },
+      {
+        "kind": "spawn",
+        "step": "recall",
+        "t": 38
+      },
+      {
+        "kind": "hit",
+        "step": "finale",
+        "t": 89,
+        "frame": 25
+      },
+      {
+        "kind": "damage",
+        "step": "blast",
+        "t": 89
+      }
+    ]
+  },
+  {
+    "id": "shade_mark_interrupted",
+    "skill": "shade_mark",
+    "frames": 241,
+    "options": {
+      "interruptAt": 14
+    },
+    "expect": {
+      "hits": 4,
+      "damage": 424,
+      "projectiles": 6,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "spawn",
+        "step": "mark",
+        "t": 13
+      },
+      {
+        "kind": "interrupt",
+        "t": 14
+      },
+      {
+        "kind": "hit",
+        "step": "blade",
+        "t": 19
+      },
+      {
+        "kind": "hit",
+        "step": "echo",
+        "t": 52
+      }
+    ]
+  },
+  {
+    "id": "night_rush_interrupted_after_landing",
+    "skill": "night_rush",
+    "frames": 241,
+    "options": {
+      "interruptAt": 45
+    },
+    "expect": {
+      "hits": 10,
+      "damage": 674,
+      "warnings": 0
+    },
+    "events": [
+      {
+        "kind": "add",
+        "step": "wound",
+        "t": 42
+      },
+      {
+        "kind": "interrupt",
+        "t": 45
+      },
+      {
+        "kind": "damage",
+        "step": "dot",
+        "t": 132
       }
     ]
   }

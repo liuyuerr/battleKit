@@ -1,8 +1,10 @@
 import { drawSprite } from './sprites'
 import { drawActor } from './actors'
+import { flightHeight } from './actors/motion'
+import { ballista, companion } from './actors/companion'
 import { HealthTrails } from './health'
 import { CombatAudio } from './audio'
-import { samplePresentation, shakeTravel, stageFraming, stagePan } from './presentation'
+import { mountScale, samplePresentation, shakeTravel, stageFraming, stagePan } from './presentation'
 import { asset } from './assets'
 import { drawStatus, stateColor, statusLabel } from './statusFx'
 import { BattleLabels, defenseLabel, drawBullet, drawNumber, effect, glow, palettes, rand } from './fx'
@@ -31,6 +33,8 @@ export type SceneOptions = {
   cameraPreview?: { x: number; y: number; punch: number }
   /** Optional top-right HUD bounds, local CSS pixels. */
   statusPanel?: Pick<DOMRectReadOnly, 'left' | 'bottom'>
+  /** Room for a left-hand overlay alongside the player, in local CSS pixels. */
+  leftInset?: number
 }
 type AreaHandle = { field: 'offset' | 'radius' | 'angle' | 'width' | 'depth'; area: Volume }
 type FlightHandle = { field: 'shotStart' | 'shotEnd'; facing: number; moveLock?: boolean }
@@ -45,6 +49,11 @@ const isBehind = (e: Effect) =>
     'charge',
     'guard',
     'vortex',
+    'ice_bloom',
+    'life_tree',
+    'sword_plunge',
+    'cloud_spiral',
+    'cinder_pinch',
     'shockwave',
     'pulse',
     'meteor',
@@ -52,10 +61,19 @@ const isBehind = (e: Effect) =>
     'fracture',
     'miasma',
     'reticle',
+    'wing_mark',
+    'sword_seal',
+    'sword_crown',
+    'prism_burst',
+    'corona_halo',
+    'corona_sight',
+    'ice_ridge',
+    'feather_wake',
     'petals',
     'focus',
     'crescent',
   ].includes(e.cue)
+const isField = (appearance: string) => ['sanctuary', 'snare', 'void_gate'].includes(appearance)
 const clamp01 = (x: number) => clamp(x, 0, 1)
 // During heavy bursts, combine visible labels by target and damage type.
 // Cloning the first label prevents any mutation of the simulation's visual queue during a seek.
@@ -180,7 +198,8 @@ export class Scene {
     const game = !!opts.game
     const zoom = opts.zoom ?? 1
     const framing = stageFraming(W, H, game, zoom)
-    const pan = stagePan(w.hero.x * framing.scale, W)
+    const inset = opts.leftInset ? opts.leftInset + framing.actorSize * 0.48 : 0
+    const pan = stagePan(w.hero.x * framing.scale, W, w.hero.x < 0 ? inset : 0)
     const show = opts.effects !== false
     const motion = opts.motion ?? !this.reducedMotion?.matches
     const presentation = samplePresentation(w.effects, w.time, !motion)
@@ -199,7 +218,15 @@ export class Scene {
     g.translate(this.cx, this.base)
     g.scale(magnify, magnify)
     g.translate(-W / 2, -base)
-    this.paintBackground(game, base, framing.zScale, travel.pad, w.options.bounds.x * framing.scale, zoom)
+    this.paintBackground(
+      game,
+      base,
+      framing.zScale,
+      travel.pad,
+      w.options.bounds.x * framing.scale,
+      zoom,
+      inset,
+    )
     g.translate(pan, 0)
     this.atmosphere(w.time)
     g.restore()
@@ -253,7 +280,7 @@ export class Scene {
       else if (show && isBehind(e)) this.effect(e, w)
     }
     for (const b of w.bullets)
-      if (!b.removed && (b.wave || b.def.appearance === 'sanctuary')) {
+      if (!b.removed && (b.wave || isField(b.def.appearance))) {
         const p = this.project(b)
         drawBullet(
           g,
@@ -267,7 +294,10 @@ export class Scene {
           this.zScale,
         )
       }
-    for (const a of units) this.paintUnit(a, w)
+    const height = w.hero.alive ? flightHeight(w.hero) : 0
+    const airborne = height > 1.04
+    for (const a of units) if (!airborne || a !== w.hero) this.paintUnit(a, w)
+    if (airborne) this.paintUnit(w.hero, w)
     const count = w.activeProjectiles
     const dense = count > 96
     const variants = dense ? new Map<object, number>() : undefined
@@ -282,28 +312,18 @@ export class Scene {
       g.beginPath()
       g.ellipse(0, 0, size * 1.2, size * 0.32, 0, 0, tau)
       g.fill()
-      const totem = ent.kind === 'totem'
-      if (totem) {
-        g.fillStyle = '#26303f'
-        g.fillRect(-size * 0.4, -size * 2.6, size * 0.8, size * 2.6)
-        g.fillStyle = color[1]
-        g.fillRect(-size * 0.75, -size * 0.46, size * 1.5, size * 0.24)
-      }
-      g.translate(0, totem ? -size * 3 : -size * (4.3 + Math.sin(phase) * 0.55))
-      glow(g, 0, 0, 2.1 * size, color[0], 0.74)
-      g.strokeStyle = color[1]
-      g.lineWidth = 1.5
-      g.rotate(Math.PI * 0.25 + (totem ? 0 : phase * 0.44))
-      g.strokeRect(-0.8 * size, -0.8 * size, 1.6 * size, 1.6 * size)
-      g.fillStyle = '#fff4ce'
-      g.beginPath()
-      g.arc(0, 0, size * (0.41 + Math.cos(phase * 2) * 0.08), 0, tau)
-      g.fill()
+      if (ent.kind === 'ballista') {
+        const target = ent.target?.alive ? ent.target : undefined
+        const dx = target ? (target.x - ent.x) * this.scale : 0
+        const facing = dx ? Math.sign(dx) : ent.cast.facing
+        const elevation = target ? Math.atan2((target.z - ent.z) * this.zScale, Math.abs(dx)) : 0
+        ballista(g, size * 1.15, color, w.time - ent.start, ent.interval, facing, elevation)
+      } else companion(g, size, color, phase, ent.kind === 'totem')
       g.restore()
     }
     this.bulletPixels.clear()
     for (const b of w.bullets) {
-      if (b.removed || b.wave || b.def.appearance === 'sanctuary') continue
+      if (b.removed || b.wave || isField(b.def.appearance)) continue
       const p = this.project(b)
       if (p.x < -64 || p.x > W + 64) continue
       if (dense && !opts.boxes && b.def.motion !== 'arc' && b.def.motion !== 'fall') {
@@ -319,9 +339,14 @@ export class Scene {
       drawBullet(g, b, p.x, p.y, this.actorSize, this.scale, opts.boxes ? this.zScale : 0, dense, this.zScale)
     }
     if (show) for (const e of w.effects) if (!isNumber(e) && !isBehind(e)) this.effect(e, w)
-    if (game || numbers.length > 1) {
-      this.gameLabels.reset(W, H, game ? opts.statusPanel : undefined)
-      if (!game) this.gameLabels.top = 2
+    // Keep the same collision rules through takeoff and landing. A strike at
+    // touchdown must not paint its damage over the health bars in the editor.
+    this.gameLabels.reset(W, H, game ? opts.statusPanel : undefined)
+    if (!game) this.gameLabels.top = 2
+    if (airborne) {
+      const p = this.project(w.hero)
+      const h = this.size(w.hero)
+      this.gameLabels.reserve(p.x, p.y - h * height, p.y - h * 0.54, h * 0.44)
     }
     if (opts.health !== false) for (const a of units) if (a.alive) this.health(a, w)
     const labels = reduceNumbers(numbers)
@@ -341,16 +366,7 @@ export class Scene {
           const prev = labels[k]
           if (Math.abs(e.x - prev.x) < 0.7 && Math.abs(e.z - prev.z) < 1.1 && e.t - prev.t < 23) offset++
         }
-        drawNumber(
-          g,
-          e,
-          age,
-          p.x,
-          p.y,
-          this.actorSize,
-          offset,
-          game || numbers.length > 1 ? this.gameLabels : undefined,
-        )
+        drawNumber(g, e, age, p.x, p.y, this.actorSize, offset, this.gameLabels)
       }
   }
   private drawHandles() {
@@ -411,7 +427,12 @@ export class Scene {
   }
   private effect(e: Effect, w: World) {
     if (e.presentation) return
-    const p = this.project(w.effectOrigin(e))
+    const rope = e.cue === 'grapple' && e.target !== undefined
+    const from = rope ? w.getActor(e.source) : undefined
+    const to = rope ? w.getActor(e.target!) : undefined
+    const p = this.project(from ?? w.effectOrigin(e))
+    const lift = e.mount ? mountScale(this.actorSize, e.mount.depth) : this.scale
+    if (e.mount && e.cue === 'muzzle') p.x += e.mount.offsetX * (lift - this.scale)
     // Wide additive bursts can otherwise obscure every target in a packed group.
     const crowded = this.options.game && w.enemies.length > 1 && e.cue === 'burst' && e.scale > 1
     effect(
@@ -419,10 +440,10 @@ export class Scene {
       e,
       w.time,
       p.x,
-      p.y,
+      p.y - (e.y ?? 0) * lift,
       this.actorSize,
-      (e.x2 - e.x) * this.scale,
-      (e.z2 - e.z) * this.zScale - (e.y2 ?? 0) * this.scale,
+      (from && to ? to.x - from.x : e.x2 - e.x) * this.scale,
+      (from && to ? to.z - from.z : e.z2 - e.z) * this.zScale - (e.y2 ?? 0) * this.scale,
       crowded ? 0.46 : 1,
     )
   }
@@ -433,9 +454,10 @@ export class Scene {
     pad: number,
     boundary: number,
     zoom: number,
+    inset: number,
   ) {
     const { g, image: img, width: W, height: H } = this
-    const padX = pad + stagePan(boundary, W)
+    const padX = pad + stagePan(boundary, W, inset)
     if (!img.naturalWidth) {
       g.fillStyle = '#193144'
       g.fillRect(-padX, -pad, W + 2 * padX, H + 2 * pad)
@@ -443,7 +465,7 @@ export class Scene {
     }
     // Size the artwork for both ends of the arena at 100%. Keep it attached to the
     // world during zoom, extending the crop only when a wider view needs more cover.
-    const fullWidth = Math.max(W + 2 * (pad + stagePan(boundary / zoom, W)), H * 1.7)
+    const fullWidth = Math.max(W + 2 * (pad + stagePan(boundary / zoom, W, inset / zoom)), H * 1.7)
     const w = Math.max(W + 2 * padX, fullWidth * zoom)
     const depth = Math.min(zScale * 3.2, (game ? H * 0.151 : W * 0.09) * zoom)
     const plateau = base - depth
@@ -523,7 +545,20 @@ export class Scene {
     }
     g.save()
     g.beginPath()
-    if (v.shape === 'box') {
+    if (v.shape === 'segment' && v.end) {
+      const dx = v.end.x - v.x,
+        dz = v.end.z - v.z
+      const angle = Math.atan2(dz, dx) - Math.PI / 2
+      // Draw in metres before projecting. A depth-scaled screen stroke has the wrong radius.
+      g.save()
+      g.translate(p.x, p.y)
+      g.scale(this.scale, this.zScale)
+      g.arc(dx, dz, v.radius, angle, angle + Math.PI)
+      g.arc(0, 0, v.radius, angle + Math.PI, angle + tau)
+      g.closePath()
+      g.restore()
+      handle('radius', v.facing * Math.cos(angle) * v.radius, Math.sin(angle) * v.radius)
+    } else if (v.shape === 'box') {
       g.rect(
         p.x - v.width * this.scale * 0.5,
         p.y - v.depth * this.zScale * 0.5,
@@ -589,6 +624,7 @@ export class Scene {
     if (hit || !drawSprite(g, a.pose, 0, h, p.x, p.y, a.facing, a.progress))
       drawActor(g, {
         kind: a.team === 'player' ? 'hero' : a.id === 102 ? 'elite' : 'enemy',
+        job: a.job,
         x: p.x,
         y: p.y,
         height: h,
@@ -623,8 +659,9 @@ export class Scene {
       compact = w.actors.length > 12
     if (hero && this.options.game) return
     const width = Math.round(clamp(this.scale * (hero ? 1.13 : 1.02), compact ? 16 : 35, compact ? 31 : 92))
+    const clearance = !hero ? 1 : a.job === 'mage' ? 1.26 : a.job === 'archer' ? 1.06 : 1
     let x = Math.round(p.x - width * 0.5),
-      y = Math.round(p.y - h - 13)
+      y = Math.round(p.y - h * clearance - 13)
     const hh = compact ? 3 : 5
     const game = this.options.game
     const status = (game && a.statuses.find((s) => s.id === 'burn')) || a.statuses.at(-1)
@@ -633,7 +670,8 @@ export class Scene {
     if (!compact && a.has('stun')) y -= Math.round(h * 0.24)
     const warning = a.cast?.active ? this.options.warnings?.find((item) => item.source === a.id) : undefined
     const statuses = other ? 30 : status ? 16 : 0
-    if (game && !compact) {
+    if (hero && status && !compact) y -= 14
+    if (!compact) {
       if (p.x < 0 || p.x > this.width) return
       const label = statuses + (warning ? 21 : 0)
       const slot = this.gameLabels.place(

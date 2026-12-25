@@ -326,7 +326,12 @@ export function Choice({
     </div>
   )
 }
-const shapes: Record<string, LucideIcon> = { box: RectangleHorizontal, sector: Fan, circle: Circle }
+const shapes: Record<string, LucideIcon> = {
+  box: RectangleHorizontal,
+  sector: Fan,
+  circle: Circle,
+  segment: ArrowRight,
+}
 export function Fields({
   skill,
   data,
@@ -363,6 +368,12 @@ export function Fields({
     if (k === 'edgePower' || k === 'nearMoveScale') return fromWave(String(obj.on ?? ''))
     if (k === 'excludeSelf') return obj.side === 'all' || obj.side === 'ally'
     if (k === 'point') return obj.anchor === 'point'
+    if (k === 'endPoint' && !spawn)
+      return (
+        obj.shape === 'segment' ||
+        (obj.op === 'PlayCue' &&
+          (!!obj.endPoint || ['thread', 'lightning', 'sun_trail', 'ice_ridge'].includes(String(obj.cue))))
+      )
     if (k === 'object') return obj.anchor === 'object'
     if (k === 'socket') return obj.anchor !== 'world' && obj.anchor !== 'point'
     if (spawn) {
@@ -392,7 +403,7 @@ export function Fields({
       if (
         obj.contact === false &&
         (['pierce', 'rehit'].includes(k) ||
-          (k === 'radius' && obj.appearance !== 'sanctuary' && obj.appearance !== 'mist'))
+          (k === 'radius' && !['sanctuary', 'mist', 'snare', 'void_gate'].includes(String(obj.appearance))))
       )
         return false
       if (k === 'degreesPerSecond' && !['homing', 'orbit'].includes(String(obj.motion))) return false
@@ -409,6 +420,8 @@ export function Fields({
       {fields.map((base) => {
         const k = base.key
         let f = base
+        if (!custom && k === 'radius' && obj.shape === 'segment') f = { ...base, title: '连线半宽' }
+        if (!custom && k === 'force' && Number(obj.force) < 0) f = { ...base, title: '牵引距离' }
         if (!custom && k === 'contact' && obj.motion === 'actions')
           f = { ...base, title: '接触总开关', hint: '开启后，只在指定动作的飞行区间执行接触判定。' }
         if (!custom && k === 'radius' && obj.contact === false)
@@ -468,7 +481,20 @@ export function Fields({
           )
         else if (f.type === 'boolean')
           elem = <Switch label={f.title} checked={Boolean(value)} onChange={change} />
-        else if (k === 'soundId' && obj.op === 'PlaySound') {
+        else if (k === 'launcher' && obj.op === 'EndProjectile') {
+          const shots = Object.entries(skill.steps).filter(([, step]) => step.op === 'SpawnProjectile')
+          elem = (
+            <Choice
+              name={f.title}
+              value={String(value)}
+              options={[
+                ...(shots.some(([id]) => id === value) ? [] : [[String(value), '请选择发射步骤'] as const]),
+                ...shots.map(([id, step]) => [id, (step.label || step.projectile) + ' · ' + id] as const),
+              ]}
+              onChange={change}
+            />
+          )
+        } else if (k === 'soundId' && obj.op === 'PlaySound') {
           const known = f.options?.some(([id]) => id === value)
           elem = (
             <div className="resource-entry">

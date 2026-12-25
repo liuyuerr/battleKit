@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "id": "staff_basic",
+  "name": "普攻 · 星引",
+  "job": "mage",
+  "icon": "staff_basic",
+  "element": "lightning",
+  "description": "挥杖放出追踪星弹。按住普攻，引出两枚相向收束的星芒。",
+  "category": "普通攻击",
+  "design": "每次挥杖前先转向最近的敌人。出手光读取当次星弹的起点，触点反馈读取实际撞击位置。第二次挥杖同时发出两枚星弹，先分开再收束。",
+  "actionType": "basic",
+  "duration": 64,
+  "cooldown": 0,
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "转身锁定最近敌人",
+      "start": 0,
+      "target": "nearest",
+      "order": -2
+    },
+    "start": {
+      "op": "BeginStage",
+      "label": "点星",
+      "start": 0
+    },
+    "wand": {
+      "op": "Pose",
+      "label": "指向前方",
+      "start": 0,
+      "endExclusive": 27,
+      "pose": "staff_bolt",
+      "accentAt": 10
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "杖尖放星",
+      "start": 10,
+      "cue": "muzzle",
+      "ticks": 9,
+      "scale": 0.72,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:orb",
+      "order": 4
+    },
+    "orb": {
+      "op": "SpawnProjectile",
+      "label": "引星",
+      "start": 10,
+      "projectile": "Star_Spark",
+      "socket": "staff",
+      "aim": "nearest"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 10,
+      "soundId": "cast",
+      "gain": 0.55,
+      "minGap": 5
+    },
+    "again": {
+      "op": "InputWindow",
+      "label": "双星接续",
+      "start": 12,
+      "endExclusive": 27,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "free_a": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 15,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "two": {
+      "op": "BeginStage",
+      "label": "双星",
+      "start": 27,
+      "when": "again.accept"
+    },
+    "wand_b": {
+      "op": "Pose",
+      "label": "挥杖分流",
+      "start": 27,
+      "endExclusive": 58,
+      "pose": "staff_bolt",
+      "accentAt": 11
+    },
+    "burst": {
+      "op": "PlayCue",
+      "label": "双星分流",
+      "start": 38,
+      "cue": "muzzle",
+      "ticks": 9,
+      "scale": 0.93,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:echo",
+      "order": 4
+    },
+    "echo": {
+      "op": "SpawnProjectile",
+      "label": "双星",
+      "start": 38,
+      "projectile": "Star_Spark",
+      "socket": "staff",
+      "count": 2,
+      "spread": 88,
+      "aim": "nearest"
+    },
+    "sfx_b": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 38,
+      "soundId": "cast",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 44,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "one": {
+      "op": "HitEvent",
+      "label": "单星命中",
+      "on": "orb.hit",
+      "power": 0.72
+    },
+    "spark_a": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "one.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:orb"
+    },
+    "second": {
+      "op": "HitEvent",
+      "label": "双星命中",
+      "on": "echo.hit",
+      "power": 0.48
+    },
+    "spark_b": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "second.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.72,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:echo"
+    },
+    "track": {
+      "op": "FaceTarget",
+      "label": "二段转身寻敌",
+      "start": 27,
+      "target": "nearest",
+      "order": 1
+    }
+  },
+  "demo": {
+    "frame": 40,
+    "distance": 4,
+    "targets": 3,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 50
+      }
+    ]
+  }
+}

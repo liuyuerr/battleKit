@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "id": "sun_arrow",
+  "name": "日轮穿云",
+  "job": "archer",
+  "ultimate": true,
+  "icon": "sun_arrow",
+  "element": "fire",
+  "description": "自动射出贯穿箭和火种。亮金时再按一次，箭路追焰。",
+  "category": "弓箭手奥义",
+  "design": "准星记录火种落点时同步转身，贯穿箭与火种从同一侧弓把离弦。首击与弧射火种并行，直箭先给沿途敌人挂灼烧。准星亮起时再按，命中节奏窗口才激活追焰。用箭飞行到指定时刻的实际位置和出手点确定火线，横向和纵深上都能检验命中。",
+  "duration": 108,
+  "cooldown": 306,
+  "buffRefs": [
+    "burn"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "对齐火种与贯穿箭",
+      "on": "site.captured",
+      "target": "hit",
+      "order": -3
+    },
+    "aim": {
+      "op": "Pose",
+      "label": "沉肩拉满长弓",
+      "start": 0,
+      "endExclusive": 89,
+      "pose": "bow_solar",
+      "accentAt": 53,
+      "poseHold": 4
+    },
+    "light": {
+      "op": "PlayCue",
+      "label": "聚火",
+      "start": 3,
+      "cue": "focus",
+      "ticks": 33,
+      "scale": 1.15,
+      "anchor": "self",
+      "sound": false,
+      "bindCast": true
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "蓄日",
+      "start": 5,
+      "endExclusive": 17,
+      "rate": 0.6
+    },
+    "tone": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 5,
+      "soundId": "charge",
+      "gain": 0.83,
+      "minGap": 5
+    },
+    "site": {
+      "op": "CapturePoint",
+      "label": "标记引爆点",
+      "start": 6,
+      "slot": "sun",
+      "anchor": "nearest"
+    },
+    "armor": {
+      "op": "ArmorWindow",
+      "label": "霸体保护",
+      "start": 9,
+      "endExclusive": 64
+    },
+    "dial": {
+      "op": "PlayCue",
+      "label": "日轮显形",
+      "start": 9,
+      "cue": "sun_dial",
+      "anchor": "self",
+      "ticks": 26,
+      "scale": 1.05,
+      "sound": false,
+      "bindCast": true
+    },
+    "dim": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 13,
+      "ticks": 62,
+      "opacity": 0.46,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "gold": {
+      "op": "PlayCue",
+      "label": "金环亮起时再按",
+      "start": 28,
+      "cue": "sun_aperture",
+      "anchor": "self",
+      "ticks": 24,
+      "scale": 1.2,
+      "sound": false,
+      "bindCast": true
+    },
+    "ring": {
+      "op": "PlaySound",
+      "label": "日轮合拍提示",
+      "start": 28,
+      "soundId": "buff",
+      "gain": 0.86,
+      "minGap": 6
+    },
+    "perfect": {
+      "op": "InputWindow",
+      "label": "合拍追焰",
+      "start": 28,
+      "endExclusive": 52,
+      "input": "attack",
+      "mode": "press",
+      "bufferTicks": 3
+    },
+    "fast": {
+      "op": "ActionSpeed",
+      "label": "发射提速",
+      "start": 52,
+      "endExclusive": 66,
+      "rate": 1.85
+    },
+    "origin": {
+      "op": "CapturePoint",
+      "label": "长弓出手点",
+      "start": 53,
+      "slot": "start",
+      "anchor": "self",
+      "socket": "bow"
+    },
+    "loose": {
+      "op": "SpawnProjectile",
+      "label": "贯日穿刺",
+      "start": 53,
+      "projectile": "Sun_Arrow",
+      "socket": "bow"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 53,
+      "soundId": "projectile",
+      "gain": 0.96,
+      "minGap": 5
+    },
+    "beam": {
+      "op": "PlayCue",
+      "label": "贯日长虹",
+      "start": 53,
+      "cue": "pierce",
+      "ticks": 21,
+      "scale": 1.8,
+      "anchor": "self",
+      "sound": false
+    },
+    "fire": {
+      "op": "SpawnProjectile",
+      "label": "抛射火种",
+      "start": 53,
+      "projectile": "Sun_Seed",
+      "socket": "bow",
+      "endAnchor": "point",
+      "endPoint": "sun"
+    },
+    "step": {
+      "op": "Move",
+      "label": "后坐踏步",
+      "start": 54,
+      "endExclusive": 65,
+      "distance": -0.7,
+      "curve": "out"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 68,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "prime": {
+      "op": "PlayCue",
+      "label": "逐日就绪",
+      "on": "perfect.accept",
+      "cue": "focus",
+      "anchor": "self",
+      "ticks": 17,
+      "scale": 1.06,
+      "sound": false
+    },
+    "chord": {
+      "op": "PlaySound",
+      "label": "追焰准备",
+      "on": "perfect.accept",
+      "soundId": "cast",
+      "gain": 0.83,
+      "minGap": 6
+    },
+    "reticle": {
+      "op": "PlayCue",
+      "label": "锁定日轮",
+      "on": "site.captured",
+      "cue": "reticle",
+      "ticks": 62,
+      "scale": 1.06,
+      "anchor": "point",
+      "sound": false,
+      "point": "sun"
+    },
+    "pierce": {
+      "op": "HitEvent",
+      "label": "贯穿",
+      "on": "loose.hit",
+      "power": 1.69
+    },
+    "burn": {
+      "op": "AddBuff",
+      "label": "附着灼烧",
+      "on": "pierce.applied",
+      "buff": "burn",
+      "target": "hit"
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "pierce.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.85,
+      "anchor": "hit",
+      "sound": false
+    },
+    "blast": {
+      "op": "AreaQuery",
+      "label": "火种爆裂",
+      "on": "fire.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 3.12
+    },
+    "explode": {
+      "op": "HitEvent",
+      "label": "灼烧增伤",
+      "on": "blast.hit",
+      "power": 1.58,
+      "metric": "stacks",
+      "buff": "burn",
+      "perUnit": 0.43,
+      "cap": 3
+    },
+    "wave": {
+      "op": "PlayCue",
+      "label": "日轮扩张",
+      "on": "fire.expire",
+      "cue": "shockwave",
+      "ticks": 22,
+      "scale": 1.22,
+      "anchor": "hit",
+      "sound": false
+    },
+    "flame": {
+      "op": "PlayCue",
+      "label": "烈焰迸发",
+      "on": "fire.expire",
+      "cue": "burst",
+      "ticks": 20,
+      "scale": 0.88,
+      "anchor": "hit",
+      "sound": false
+    },
+    "heat": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "fire.expire",
+      "soundId": "flame",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "quake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "explode.applied",
+      "strength": 0.31,
+      "axis": "both",
+      "ticks": 13,
+      "punch": 0.021,
+      "minGap": 10
+    },
+    "end": {
+      "op": "CapturePoint",
+      "label": "截取贯穿箭终点",
+      "on": "loose.horizon",
+      "slot": "horizon",
+      "anchor": "hit",
+      "when": "perfect.accept"
+    },
+    "ray": {
+      "op": "PlayCue",
+      "label": "逐日火线",
+      "on": "end.captured",
+      "cue": "sun_trail",
+      "anchor": "point",
+      "ticks": 29,
+      "scale": 1.2,
+      "sound": false,
+      "point": "start",
+      "endPoint": "horizon"
+    },
+    "burnline": {
+      "op": "AreaQuery",
+      "label": "箭道燃烧",
+      "on": "end.captured",
+      "anchor": "point",
+      "shape": "segment",
+      "radius": 1.02,
+      "point": "start",
+      "endPoint": "horizon"
+    },
+    "after": {
+      "op": "HitEvent",
+      "label": "合拍追焰",
+      "on": "burnline.hit",
+      "power": 1.93
+    },
+    "flare": {
+      "op": "PlayCue",
+      "label": "灼痕爆开",
+      "on": "after.applied",
+      "cue": "impact",
+      "anchor": "hit",
+      "ticks": 18,
+      "scale": 0.58,
+      "sound": false
+    },
+    "answer": {
+      "op": "PlaySound",
+      "label": "弓弦共鸣",
+      "on": "end.captured",
+      "soundId": "flame",
+      "gain": 0.92,
+      "minGap": 6
+    },
+    "ignite_ready": {
+      "op": "EmitSignal",
+      "label": "追焰就绪",
+      "on": "perfect.accept",
+      "when": "!ignite_ready.start",
+      "order": 10,
+      "signal": "ignite_ready",
+      "hudText": "追焰就绪"
+    },
+    "unmatched": {
+      "op": "EmitSignal",
+      "label": "错过合拍",
+      "on": "perfect.miss",
+      "when": "!unmatched.start",
+      "order": 10,
+      "signal": "unmatched",
+      "hudText": "错过合拍"
+    }
+  },
+  "demo": {
+    "frame": 73,
+    "distance": 4.85,
+    "targets": 6,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 1
+      },
+      {
+        "key": "attack",
+        "start": 44,
+        "endExclusive": 45
+      }
+    ]
+  }
+}

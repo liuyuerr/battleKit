@@ -1,5 +1,8 @@
 import { iconUrl } from '../../packages/renderer/sprites'
+import { JOB_NAMES } from '../../packages/schema/model'
 import type { Training } from './training'
+import { markSkill } from './cast-hud'
+import { modeName } from './cast-state'
 import { draggableSkills } from './drag'
 import {
   type Binding,
@@ -93,8 +96,8 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
   let listening: Binding | undefined
   let linking = false
   let skillTab = true
-  const items = new Map<string, Training['current']['skill']>()
-  const name = (id: string) => items.get(id)?.name ?? (id ? '未载入' : '空槽')
+  const items = new Map<string, Training['current']>()
+  const name = (id: string) => items.get(id)?.skill.name ?? (id ? '未载入' : '空槽')
   const key = (pos: number) => label(draft.keys[pos])
   const entryName = (binding: Binding) =>
     typeof binding === 'number' ? name(draft.ids[binding]) : controlNames[binding]
@@ -168,8 +171,25 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
     bank.replaceChildren()
     const needle = query.value.trim().toLowerCase()
     let count = 0
-    for (const skill of items.values()) {
-      if (needle && !(skill.name + ' ' + skill.id).toLowerCase().includes(needle)) continue
+    for (const entry of items.values()) {
+      const { skill, guide } = entry
+      const job = skill.job ? JOB_NAMES[skill.job] : '通用'
+      if (
+        needle &&
+        ![
+          skill.name,
+          skill.id,
+          job,
+          guide ? modeName[guide.mode] : '',
+          entry.followPress ? '连段 连招 再按' : '',
+          skill.ultimate ? '大招 奥义' : '',
+          skill.actionType === 'basic' ? '普攻' : '',
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(needle)
+      )
+        continue
       count++
       const id = skill.id
       const pos = draft.ids.indexOf(id)
@@ -177,10 +197,24 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
       b.dataset.offer = id
       b.classList.toggle('in-use', pos >= 0)
       b.classList.toggle('focused', draft.ids[selected] === id)
-      b.title = skill.name + ' · ' + (skill.description || '点按或拖动装备')
+      b.title =
+        job +
+        ' · ' +
+        (skill.ultimate ? '奥义 · ' : '') +
+        skill.name +
+        ' · ' +
+        (skill.description || '点按或拖动装备')
       b.append(icon(skill.icon), text('span', skill.name))
-      if (pos >= 0 || game.counter.skill.id === id)
-        b.append(text('kbd', pos >= 0 ? key(pos) : label(draft.controls.counter)))
+      markSkill(b, entry)
+      if (pos >= 0 || game.counter.skill.id === id || game.basic.skill.id === id)
+        b.append(
+          text(
+            'kbd',
+            pos >= 0
+              ? key(pos)
+              : label(game.basic.skill.id === id ? draft.controls.basic : draft.controls.counter),
+          ),
+        )
       bank.append(b)
     }
     if (!count) bank.append(text('p', '没有匹配的技能'))
@@ -196,17 +230,18 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
       for (let j = 0; j < row.skills.length; j++) {
         const i = pos++,
           id = draft.ids[i],
-          skill = items.get(id)
+          entry = items.get(id)
         const cell = document.createElement('div')
         cell.className = 'load-cell'
         cell.dataset.place = String(i)
         cell.style.setProperty('--accent', row.color)
         cell.classList.toggle('picked', selected === i)
-        cell.classList.toggle('can-link', linking && !!skill && i !== selected)
+        cell.classList.toggle('can-link', linking && !!entry && i !== selected)
         const b = button(key(i) + ' ' + name(id), 'load-item', () => choose(i))
-        if (skill) {
+        if (entry) {
           b.dataset.offer = id
-          b.append(icon(skill.icon))
+          b.append(icon(entry.skill.icon))
+          markSkill(b, entry)
         } else b.append(text('b', '+'))
         b.append(text('span', name(id)))
         cell.append(b, keyButton(i))
@@ -306,7 +341,7 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
     draw(draft.demo ? '演示起手已更改，按下一招顺序播放，遇到重复技能停止。' : '已关闭连招演示')
   }
   get('default').onclick = () => {
-    draft = defaultLayout(game.book.entries)
+    draft = { ...defaultLayout(game.book.entries, draft.profile), saved: draft.saved }
     linking = false
     listening = undefined
     draw('已恢复默认技能和按键，保存后生效')
@@ -359,7 +394,7 @@ export function loadoutPanel(dialog: HTMLDialogElement, apply: (layout: Layout) 
     game = training
     draft = structuredClone(current)
     items.clear()
-    for (const e of game.book.entries) items.set(e.skill.id, e.skill)
+    for (const e of game.book.entries) items.set(e.skill.id, e)
     selected = position < 0 ? 0 : position
     query.value = ''
     tab(true)

@@ -104,7 +104,20 @@ try {
   const query = field('查找公共 Buff')
   await modal.locator('.buff-scopes button').last().click()
   assert.equal(await local.getAttribute('aria-pressed'), 'true')
-  assert.equal(await modal.locator('[data-exclusive]').count(), 4)
+  assert.deepEqual(
+    await modal
+      .locator('[data-exclusive]')
+      .evaluateAll((rows) => rows.map((r) => r.dataset.exclusive).sort()),
+    [
+      'falling_knives/seam',
+      'frost_nova/frozen',
+      'heavy_strike/might',
+      'ignition/ember',
+      'phantom_dance/echo',
+      'sanctuary/ward',
+      'star_familiar/mirror',
+    ],
+  )
   assert.match(await modal.innerText(), /达到 3 层时触发/)
   await shot('ember-library')
   for (const term of ['烙印', '烬印', 'ember', '三重烬印', '三重烙印']) {

@@ -2,20 +2,28 @@
   "version": 1,
   "id": "ignition",
   "name": "三重烬印",
+  "job": "mage",
   "icon": "ignition",
   "element": "fire",
-  "description": "持续施法期间发出三次脉冲，给范围内的敌人叠加烬印。烬印每层都会造成周期火焰伤害。同一敌人叠满 3 层立即爆炸并清空。",
+  "description": "用杖尖连刻三笔。烬印叠满爆炸，中途换招或移动，已刻的印记保留。",
   "category": "状态与结算",
-  "design": "F16、34、52 各施印一次，每次以最近敌人为中心。烬印是这招的专属状态，每 10 帧按层数扣血。移动、接招或受击会中断后续施印，已有层数从最后一次施加起保留 39 帧。烬印和灼烧分开计算。 三次抬手各对齐一次施印，波纹由小到大。火印跟随上印，只有同一目标叠满三层才爆开并触发镜头重音，周期跳伤保持安静。",
+  "design": "F16、34、52 各施印一次，每次以最近敌人为中心。烬印是这招的专属状态，每 10 帧按层数扣血。移动、接招或受击会中断后续施印，已有层数从最后一次施加起保留 39 帧。烬印和灼烧分开计算。 杖尖每写一笔施一次印，三笔合成三角。火印跟随上印，只有同一目标叠满三层才爆开并触发镜头重音，周期跳伤保持安静。",
   "duration": 102,
   "cooldown": 120,
   "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝向刻印目标",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
     "cast": {
       "op": "Pose",
-      "label": "第一次施印",
+      "label": "第一笔 · 左上",
       "start": 0,
       "endExclusive": 26,
-      "pose": "cast",
+      "pose": "staff_scribe",
       "accentAt": 16,
       "poseHold": 1
     },
@@ -31,13 +39,59 @@
     },
     "pulse": {
       "op": "PlayCue",
-      "label": "首印波纹",
+      "label": "落下第一笔",
       "start": 16,
-      "cue": "pulse",
-      "ticks": 14,
-      "scale": 0.76,
+      "cue": "brand_one",
+      "ticks": 22,
+      "scale": 1.08,
       "anchor": "nearest",
       "sound": false
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 16,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "cast_two": {
+      "op": "Pose",
+      "label": "第二笔 · 右上",
+      "start": 26,
+      "endExclusive": 44,
+      "pose": "staff_rune",
+      "accentAt": 8,
+      "poseHold": 1
+    },
+    "pulse_two": {
+      "op": "PlayCue",
+      "label": "刻出第二笔",
+      "start": 34,
+      "cue": "brand_two",
+      "ticks": 22,
+      "scale": 1.08,
+      "sound": false,
+      "anchor": "nearest"
+    },
+    "cast_three": {
+      "op": "Pose",
+      "label": "第三笔 · 封口",
+      "start": 44,
+      "endExclusive": 69,
+      "pose": "staff_stamp",
+      "accentAt": 8,
+      "poseHold": 3
+    },
+    "pulse_three": {
+      "op": "PlayCue",
+      "label": "三笔合印",
+      "start": 52,
+      "cue": "brand_three",
+      "ticks": 21,
+      "scale": 1.08,
+      "sound": false,
+      "anchor": "nearest"
     },
     "burn": {
       "op": "AddBuff",
@@ -64,7 +118,7 @@
       "on": "buff.ember.full",
       "cue": "burst",
       "ticks": 18,
-      "scale": 0.9,
+      "scale": 0.67,
       "anchor": "hit",
       "order": 1,
       "sound": false
@@ -76,59 +130,13 @@
       "buff": "ember",
       "order": 2
     },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 16,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "cast_two": {
-      "op": "Pose",
-      "label": "第二次施印",
-      "start": 26,
-      "endExclusive": 44,
-      "pose": "cast",
-      "accentAt": 8,
-      "poseHold": 1
-    },
-    "cast_three": {
-      "op": "Pose",
-      "label": "第三次施印",
-      "start": 44,
-      "endExclusive": 69,
-      "pose": "cast",
-      "accentAt": 8,
-      "poseHold": 3
-    },
-    "pulse_two": {
-      "op": "PlayCue",
-      "label": "叠印波纹",
-      "start": 34,
-      "cue": "pulse",
-      "ticks": 15,
-      "scale": 0.9,
-      "sound": false,
-      "anchor": "nearest"
-    },
-    "pulse_three": {
-      "op": "PlayCue",
-      "label": "末印波纹",
-      "start": 52,
-      "cue": "pulse",
-      "ticks": 16,
-      "scale": 1.02,
-      "sound": false,
-      "anchor": "nearest"
-    },
     "brand": {
       "op": "PlayCue",
       "label": "烙下烬印",
       "on": "burn.applied",
-      "cue": "sigil",
-      "ticks": 17,
-      "scale": 0.68,
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.43,
       "sound": false,
       "anchor": "hit"
     },

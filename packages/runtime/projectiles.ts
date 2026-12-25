@@ -58,8 +58,19 @@ export class ProjectileSystem {
     this.pool.advance(this.travel)
   }
 
-  launch(c: Cast, s: Command<'SpawnProjectile'>, p: WorldPoint, center?: Point, path?: FlightPath) {
+  launch(
+    c: Cast,
+    s: Command<'SpawnProjectile'>,
+    p: WorldPoint,
+    center?: Point,
+    path?: FlightPath,
+    target?: Point,
+    mount?: Bullet['mount'],
+  ) {
     const def = c.program.projectiles[s.projectile]
+    // Fan angles are local to the launcher. Mirroring the stage flips X only, never depth.
+    const facing = target && target.x !== p.x ? (target.x < p.x ? -1 : 1) : c.facing
+    const aim = target ? Math.atan2(target.z - p.z, Math.abs(target.x - p.x)) : 0
     let n = 0
     for (let i = 0; i < s.count; i++) {
       if (this.pool.size >= this.world.options.spawnLimit) {
@@ -67,7 +78,10 @@ export class ProjectileSystem {
         break
       }
       const frac = s.count === 1 ? 0 : s.spread === 360 ? i / s.count : i / (s.count - 1) - 0.5
-      const angle = (c.facing < 0 ? Math.PI : 0) + frac * s.spread * RAD
+      const local = aim + frac * s.spread * RAD
+      const angle = facing < 0 ? Math.PI - local : local
+      const x = Math.cos(local) * facing,
+        z = Math.sin(local)
       const b: Bullet = {
         id: ++this.shotSeq,
         cast: c,
@@ -76,10 +90,12 @@ export class ProjectileSystem {
         x: p.x,
         z: p.z,
         angle,
+        launchFacing: facing,
+        mount,
         start: this.world.time,
         age: 0,
-        dx: (Math.cos(angle) * def.speed) / TICKS,
-        dz: (Math.sin(angle) * def.speed) / TICKS,
+        dx: (x * def.speed) / TICKS,
+        dz: (z * def.speed) / TICKS,
         x0: p.x,
         z0: p.z,
         hits: 0,
@@ -100,8 +116,8 @@ export class ProjectileSystem {
       }
       if (def.motion === 'orbit') {
         if (center) b.orbit = { owner: center, x: p.x - center.x, z: p.z - center.z }
-        b.x = p.x + Math.cos(angle) * def.orbitRadius
-        b.z = p.z + Math.sin(angle) * def.orbitRadius
+        b.x = p.x + x * def.orbitRadius
+        b.z = p.z + z * def.orbitRadius
       }
       if (def.actions) b.action = { id: def.startAction!, frame: -1 }
       this.pool.items.push(b)
@@ -307,7 +323,7 @@ export class ProjectileSystem {
         b.dz = Math.sin(b.angle) * dt
       }
     } else if (def.motion === 'orbit') {
-      b.angle += (def.degreesPerSecond * RAD) / TICKS
+      b.angle += ((b.launchFacing ?? 1) * def.degreesPerSecond * RAD) / TICKS
       const anchor = b.orbit
       b.dx = (anchor ? anchor.owner.x + anchor.x : b.x0) + Math.cos(b.angle) * def.orbitRadius - b.x
       b.dz = (anchor ? anchor.owner.z + anchor.z : b.z0) + Math.sin(b.angle) * def.orbitRadius - b.z

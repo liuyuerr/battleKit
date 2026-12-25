@@ -84,7 +84,7 @@ try {
   await click('#layout-open')
   await l('#load-grid .load-item').first().waitFor()
   assert.equal(await l('#load-grid .load-cell').count(), 12)
-  assert.equal(await l('.bank-item').count(), 19)
+  assert.equal(await l('.bank-item').count(), 53)
   await page.screenshot({ path: resolve(folder, 'panel.png') })
   await click(bind(4))
   for (const k of ['w', 'a', 's', 'd', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'r', 'Tab']) {
@@ -172,7 +172,7 @@ try {
   await click('#load-save')
   assert.deepEqual(await layout(), keys)
   assert.equal(await skill(0), 'fireball')
-  assert.equal(await l('[data-action=counter] kbd').textContent(), 'J')
+  assert.equal(await l('[data-action=counter] kbd').textContent(), 'L')
   console.log(
     '✓ HUD 换位、搜索拖放、保留空槽并跳过、技能与操作改键、下一招及循环演示、R 和刷新保留、恢复默认',
   )

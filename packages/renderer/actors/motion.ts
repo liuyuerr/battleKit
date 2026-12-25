@@ -1,4 +1,5 @@
 import type { ActorPose } from '../actors'
+import { idle, jobTracks } from './jobMotion'
 
 // Origin at ground under the actor. Weapon and off-hand positions are
 // offsets from the hips. Foot targets stay in ground space as weight shifts.
@@ -20,8 +21,9 @@ export type Key = [
   wind: number,
 ]
 
-const rest: Key = [0, 0, -45, 9, 3, 10, -4, 13, 20, -11, -19, -4, 16, -4, 0]
+const rest = idle.swordsman
 const tracks: Partial<Record<ActorPose['pose'], Key[]>> = {
+  ...jobTracks,
   slam: [
     [0, -3, -38, 15, 9, -10, -12, -6, 29, -18, -24, -4, 17, -4, 0.8],
     [0.16, -7, -44, -9, -10, -17, -36, -121, 11, -26, -23, -4, 16, -8, 0.26],
@@ -101,21 +103,40 @@ const tracks: Partial<Record<ActorPose['pose'], Key[]>> = {
 // All coordinates are functions of time, so scrubbing or replaying yields
 // exactly the same frame without integrating spring state.
 const key: Key = [...rest]
+
+function interpolate(track: Key[], progress: number, out: Key) {
+  const t = Math.max(0, Math.min(1, progress))
+  let idx = 1
+  while (idx < track.length - 1 && track[idx][0] < t) idx++
+  const a = track[idx - 1],
+    b = track[idx]
+  const dt = (t - a[0]) / (b[0] - a[0])
+  const u = dt + (dt * dt * (3 - 2 * dt) - dt) * 0.55
+  for (let j = 1; j < out.length; j++) out[j] = a[j] + (b[j] - a[j]) * u
+}
+
+// A pose may start or finish in midair. Reserve space above the current hips
+// until the boots touch down, including across pose and action speed changes.
+const flight: Key = [...rest]
+export function flightHeight(p: Pick<ActorPose, 'pose' | 'progress'>) {
+  const track = Object.hasOwn(tracks, p.pose) ? tracks[p.pose] : undefined
+  if (!track) return 0
+  interpolate(track, p.progress, flight)
+  const headroom = p.pose.startsWith('staff_') ? 80 : 60
+  return Math.max(flight[11], flight[13]) < -8 ? (headroom - flight[2]) / 100 : 0
+}
+
 export function sampleMotion(p: ActorPose, time: number) {
   const t = Math.max(0, Math.min(1, p.progress))
   const hero = p.kind === 'hero'
+  const job = hero && p.job ? p.job : 'swordsman'
   const wave = Math.sin(time * 3.45 + p.variant * 1.59)
   const track = Object.hasOwn(tracks, p.pose) ? tracks[p.pose] : undefined
   if (track) {
-    let idx = 1
-    while (idx < track.length - 1 && track[idx][0] < t) idx++
-    const a = track[idx - 1],
-      b = track[idx]
-    const dt = (t - a[0]) / (b[0] - a[0])
-    const u = dt + (dt * dt * (3 - 2 * dt) - dt) * 0.55
-    for (let j = 1; j < key.length; j++) key[j] = a[j] + (b[j] - a[j]) * u
+    interpolate(track, t, key)
   } else {
-    for (let j = 1; j < rest.length; j++) key[j] = rest[j]
+    const stance = idle[job]
+    for (let j = 1; j < stance.length; j++) key[j] = stance[j]
     if (p.pose === 'run') {
       const cycle = time * 17.5 + p.variant * 0.5
       const s = Math.sin(cycle),
@@ -133,6 +154,21 @@ export function sampleMotion(p: ActorPose, time: number) {
       key[12] = -2 - s * 24
       key[13] = -4 - Math.max(-c, 0) * 15
       key[14] = 0.85
+      if (job === 'assassin') {
+        key[2] += 4
+        key[3] += 13
+        key[5] -= 6
+        key[7] += 4
+      } else if (job === 'archer') {
+        key[8] = 27 + 5 * s
+        key[9] = -11 + c * 3
+        key[7] = 23 + 6 * s
+      } else if (job === 'mage') {
+        key[3] -= 11
+        key[5] = 11 + 5 * s
+        key[6] = -10 + c * 2
+        key[7] = -120 - s * 12
+      }
     } else if (p.pose === 'guard') {
       key[2] = -40 - wave
       key[3] = 14
@@ -173,6 +209,19 @@ export function sampleMotion(p: ActorPose, time: number) {
         key[7] -= 7 + Math.cos(p.variant * 2.2) * 11
         key[8] += 2
       }
+    }
+  }
+  // Recover to the matching stance even for shared dodge, hurt and counter tracks.
+  if (hero && job !== 'swordsman' && track && !Object.hasOwn(jobTracks, p.pose)) {
+    const stance = idle[job]
+    if (track[0] === rest && t < track[1][0]) {
+      const mix = 1 - t / track[1][0]
+      for (let j = 1; j < key.length; j++) key[j] += (stance[j] - rest[j]) * mix
+    }
+    const last = track[track.length - 2][0]
+    if (p.pose !== 'fall' && t > last) {
+      const mix = (t - last) / (1 - last)
+      for (let j = 1; j < key.length; j++) key[j] += (stance[j] - rest[j]) * mix
     }
   }
   return key

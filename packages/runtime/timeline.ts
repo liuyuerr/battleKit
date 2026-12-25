@@ -71,6 +71,8 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
     if (c.active && c.jump !== undefined) {
       c.next = c.jump < 0 ? c.program.duration : c.jump
       c.spans.length = 0
+      c.phase = 0
+      c.rate = 1
       c.jump = undefined
     }
   }
@@ -92,12 +94,38 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
       if (c.paused > 0) c.paused--
       return
     }
-    const a = c.actor
+    // Consume one world tick in pieces. Recompute the cost after every boundary:
+    // a fast interval can end halfway through this tick. F0 always starts at W0.
+    if (c.frame < 0) {
+      this.actionFrame(c, keys)
+      return
+    }
+    let remaining = 1
+    while (c.active && remaining > 1e-9) {
+      const cost = (1 - c.phase) / c.rate
+      if (remaining + 1e-9 < cost) {
+        c.phase += remaining * c.rate
+        // A short press or release during a slow frame still belongs to its open window.
+        if (remaining === 1 && c.program.hasInput)
+          for (const sp of c.spans) if (sp.step.op === 'InputWindow') this.input(c, sp, keys, false)
+        break
+      }
+      c.phase = 0
+      remaining -= cost
+      this.actionFrame(c, keys)
+      // Never advance past a contact freeze or into a branch queued for commit.
+      if (c.paused || c.jump !== undefined) break
+    }
+  }
+  protected beginActionFrame(_c: Cast<T>) {}
+  private actionFrame(c: Cast<T>, keys: readonly InputKey[]) {
     if (c.next >= c.program.duration) {
       this.end(c)
       return
     }
     c.frame = c.next++
+    this.beginActionFrame(c)
+    c.observeFrame?.(c.frame)
     if (c.frame === 0) this.notice(c, 'cast', '', c.program.name)
     for (let ix = c.spans.length - 1; ix >= 0; ix--) {
       const sp = c.spans[ix]
@@ -113,36 +141,39 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
         if (!c.active) return
       }
     // Motor and input phases precede contact evaluation, independently of track order.
+    c.rate = 1
     for (const sp of c.spans) {
       const s = sp.step
       switch (s.op) {
+        case 'ActionSpeed':
+          c.rate = s.rate
+          break
         case 'Pose':
         case 'Move':
           this.span(c, sp)
           break
         case 'InputWindow':
-          if (!sp.accepted) {
-            let accepted = false
-            if (s.mode === 'hold') {
-              sp.hold = keys.includes(s.input) ? sp.hold + 1 : 0
-              accepted = sp.hold >= s.holdTicks
-            } else {
-              const edges = s.mode === 'press' ? c.pressed : c.released
-              if (this.time - edges[s.input] <= s.bufferTicks) {
-                edges[s.input] = -Infinity
-                accepted = true
-              }
-            }
-            if (accepted) {
-              sp.accepted = true
-              this.notice(c, 'input', s.id, s.input)
-              this.raise(c, s.id + '.accept', { target: a })
-            }
-          }
+          this.input(c, sp, keys, true)
           break
       }
     }
     for (const sp of c.spans) if (sp.step.op === 'HitWindow') this.span(c, sp)
+  }
+  private input(c: Cast<T>, sp: Span, keys: readonly InputKey[], advancing: boolean) {
+    const s = sp.step
+    if (s.op !== 'InputWindow' || sp.accepted) return
+    if (s.mode === 'hold') {
+      if (!keys.includes(s.input)) sp.hold = 0
+      else if (advancing) sp.hold++
+      if (sp.hold < s.holdTicks) return
+    } else {
+      const edges = s.mode === 'press' ? c.pressed : c.released
+      if (this.time - edges[s.input] > s.bufferTicks) return
+      edges[s.input] = -Infinity
+    }
+    sp.accepted = true
+    this.notice(c, 'input', s.id, s.input)
+    this.raise(c, s.id + '.accept', { target: c.actor })
   }
   private spanEnd(c: Cast<T>, sp: Span) {
     if (sp.step.op === 'InputWindow' && !sp.accepted) {
@@ -154,6 +185,8 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
   private end(c: Cast<T>) {
     if (!c.active) return
     c.active = false
+    c.rate = 1
+    c.phase = 0
     c.endReason ??= 'finish'
     if (!c.interrupted) for (const sp of c.spans) this.spanEnd(c, sp)
     c.spans.length = 0
@@ -259,7 +292,7 @@ export abstract class Timeline<T extends { facing: 1 | -1 } = Actor> {
 /** Build artifact for a game that already implements command handlers. Only exchange validated
  * author JSON with tools. Compiled plans are trusted, versioned, build-time data. */
 export interface TimelinePlan extends Omit<Program, 'ops' | 'schedule' | 'listeners'> {
-  format: 1 | 2
+  format: 1 | 2 | 3
   ops: Instruction[]
   schedule: [number, number[]][]
   listeners: [string, number[]][]
@@ -271,8 +304,12 @@ function indices<K>(table: ReadonlyMap<K, Instruction[]>): [K, number[]][] {
 export function makePlan(p: Program): TimelinePlan {
   return {
     ...p,
-    // Old schedulers must reject groups rather than interpret them as a single stack check.
-    format: p.ops.some((s) => s.condition && 'items' in s.condition) ? 2 : 1,
+    // Keep simpler plans portable and make older schedulers reject unsupported timing or conditions.
+    format: p.ops.some((s) => s.op === 'ActionSpeed')
+      ? 3
+      : p.ops.some((s) => s.condition && 'items' in s.condition)
+        ? 2
+        : 1,
     ops: p.ops.map(({ handler: _ignored, ...op }) => op),
     schedule: indices(p.schedule),
     listeners: indices(p.listeners),
@@ -282,11 +319,19 @@ export function makePlan(p: Program): TimelinePlan {
 /** Fail at load time if a gameplay capability has not been implemented in this host. */
 export function loadPlan(plan: TimelinePlan, supported: Iterable<string>): Program {
   const { format, ops, schedule, listeners, ...rest } = plan
-  if (format !== 1 && format !== 2) throw new Error('不支持的时间轴版本')
+  if (format !== 1 && format !== 2 && format !== 3) throw new Error('不支持的时间轴版本')
+  for (const s of ops)
+    if (
+      !s.signals &&
+      s.op === 'ActionSpeed' &&
+      (format !== 3 || !Number.isFinite(s.rate) || s.rate < 0.1 || s.rate > 4)
+    )
+      throw new Error('无效的动作变速计划')
   const allowed = new Set(supported)
   for (const op of [
     'InputWindow',
     'HitStop',
+    'ActionSpeed',
     'Transition',
     'SetVariable',
     'AddCancelPoint',

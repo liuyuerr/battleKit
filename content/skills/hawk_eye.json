@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "hawk_eye",
+  "name": "鹰眼凿甲",
+  "job": "archer",
+  "icon": "hawk_eye",
+  "element": "physical",
+  "description": "仰射重矢越过前排。鹰爪箭头从上方凿开后排护甲，后续攻击更痛。",
+  "category": "弓术与箭阵",
+  "design": "按最远优先挑选一人，转向名单中的首位。发射时用事件目标作为抛物线终点，箭会命中落点附近的实际单位。目标走开就可以躲过。",
+  "duration": 50,
+  "cooldown": 72,
+  "buffRefs": [
+    "vulnerable"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝向选中的后排",
+      "on": "lock.found",
+      "target": "hit",
+      "order": -3
+    },
+    "lock": {
+      "op": "FindTarget",
+      "label": "瞄准最远敌人",
+      "start": 0,
+      "list": "prey",
+      "shape": "circle",
+      "radius": 9,
+      "maxTargets": 1,
+      "sort": "farthest"
+    },
+    "start": {
+      "op": "Pose",
+      "label": "引弓过顶",
+      "start": 0,
+      "endExclusive": 40,
+      "pose": "bow_siege",
+      "accentAt": 15,
+      "poseHold": 1
+    },
+    "bow": {
+      "op": "PlayCue",
+      "label": "借风扬弓",
+      "start": 3,
+      "cue": "feather_wake",
+      "ticks": 14,
+      "scale": 0.87,
+      "anchor": "self",
+      "sound": false
+    },
+    "pick": {
+      "op": "TargetOperation",
+      "label": "复核目标",
+      "start": 15,
+      "list": "prey"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 20,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "target": {
+      "op": "PlayCue",
+      "label": "瞄准标记",
+      "on": "lock.found",
+      "cue": "reticle",
+      "ticks": 35,
+      "scale": 0.82,
+      "anchor": "hit",
+      "sound": false
+    },
+    "launch": {
+      "op": "SpawnProjectile",
+      "label": "越过前排",
+      "on": "pick.each",
+      "projectile": "Hawk_Arrow",
+      "socket": "bow",
+      "endAnchor": "hit",
+      "offsetY": 0.41
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "pick.each",
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "凿甲",
+      "on": "launch.hit",
+      "power": 1.4
+    },
+    "weak": {
+      "op": "AddBuff",
+      "label": "破甲两层",
+      "on": "hit.applied",
+      "buff": "vulnerable",
+      "target": "hit",
+      "stacks": 2
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "凿碎甲片",
+      "on": "hit.applied",
+      "cue": "armor_break",
+      "ticks": 24,
+      "scale": 1.08,
+      "anchor": "hit",
+      "sound": false
+    },
+    "snap": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "hit.applied",
+      "soundId": "hit",
+      "gain": 0.65,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 31,
+    "distance": 3.3,
+    "targets": 3
+  }
+}

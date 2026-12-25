@@ -21,7 +21,7 @@
           <path d="m11 20 10-9M29 42l10-10" stroke-width="2.5"/>
         </svg>
         <div class="vitals">
-          <div class="vital-text"><h1>演武场</h1><span id="hp">1000 / 1000</span></div>
+          <div class="vital-text"><h1><button id="job-open" type="button" aria-label="切换职业" aria-haspopup="dialog" title="切换职业与技能栏"><span>混搭</span><svg viewBox="0 0 14 10"><path d="m2 2 5 5 5-5"/></svg></button></h1><span id="hp">1000 / 1000</span></div>
           <div class="health" aria-hidden="true"><i id="health-loss"></i><i id="health"></i></div>
         </div>
       </div>
@@ -56,7 +56,16 @@
       <span title="按 I 循环切换敌方 AI">敌方 AI</span>
     </div>
     <div id="notice" role="status"></div>
-    <div id="streak" hidden><strong></strong>连击</div>
+    <div id="cast-group">
+      <aside id="cast-hud" aria-label="施放说明" hidden>
+        <div class="cast-title">
+          <strong></strong><kbd></kbd><b id="cast-hint"></b><span></span><small></small>
+        </div>
+        <div class="cast-meter" role="progressbar" aria-label="施法进度" hidden></div>
+        <div class="cast-copy" aria-live="polite"><em hidden>奥义</em><i></i><p></p></div>
+      </aside>
+      <div id="streak" hidden><strong></strong>连击</div>
+    </div>
 
     <div class="controls">
       <div id="stick" aria-label="移动摇杆">
@@ -66,6 +75,9 @@
         <div class="skill-line">
           <em id="origin" hidden>编辑中</em>
           <h2 id="skill-name"></h2>
+          <button id="selected-cast" type="button" data-action="attack" aria-label="施放所选技能">
+            <kbd></kbd><span>施放</span>
+          </button>
           <span id="prompt"></span>
           <button type="button" id="layout-open" aria-haspopup="dialog" title="配置技能栏、快捷键和连招" aria-label="技能栏与键位">
             <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.6M10 9h.6M14 9h.6M18 9h.1M6 12h.6M10 12h.6M14 12h.6M18 12h.1M8 15.4h8"/></svg>键位
@@ -75,8 +87,8 @@
         <div id="tooltip" role="tooltip" hidden><strong></strong><p></p><small id="slot-help"></small></div>
       </section>
       <div id="actions" role="group" aria-label="战斗操作">
-        <button type="button" data-action="counter" aria-label="影遁反击" aria-keyshortcuts="J" title="按 J 影遁反击">
-          <kbd>J</kbd>
+        <button type="button" data-action="counter" aria-label="影遁反击" aria-keyshortcuts="L" title="按 L 影遁反击">
+          <kbd>L</kbd>
           <svg viewBox="0 0 32 32"><path d="m16 2 12 5v7c0 7-6 13-12 16C10 27 4 21 4 14V7Z" stroke-width="2.2"/><path d="M20 6 9 18h6l-2 8 10-13h-6Z" fill="currentColor" stroke="none"/></svg>
           <span>反击</span>
         </button>
@@ -85,16 +97,40 @@
           <svg viewBox="0 0 32 32"><path d="m2 10 13-5 7 11-14 12 7-12Zm12-4 8-3 8 13-17 14 11-14Z" fill="currentColor" stroke="none"/></svg>
           <span>闪避</span>
         </button>
-        <button type="button" data-action="attack" aria-label="施放所选技能" title="施放所选技能">
-          <kbd></kbd>
-          <svg viewBox="0 0 40 40"><path d="m11 23 16-17 10-3-3 10-17 16zm3 1L32 8 15 26z" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="m7 19 14 14M4 36l9-9" stroke-width="3"/><path d="M4 13C7 9 15 5 23 4M36 17c-1 6-5 13-10 17" stroke-width="1.5"/></svg>
-          <span>施放</span>
+        <button type="button" data-action="basic" aria-label="普攻" aria-keyshortcuts="J" title="按 J 普攻">
+          <kbd>J</kbd>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <g data-weapon="swordsman">
+              <path d="m11 23 16-17 10-3-3 10-17 16zm3 1L32 8 15 26z" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="m7 19 14 14M4 36l9-9" stroke-width="3"/><path d="M4 13C7 9 15 5 23 4M36 17c-1 6-5 13-10 17" stroke-width="1.5"/>
+            </g>
+            <g data-weapon="assassin">
+              <path d="M4 3Q14 6 25 21l-4 5L8 15ZM36 3q-4 13-11 16l-4-5q6-7 15-11M13 21l4-4 4 5-5 4Z" fill="currentColor" stroke="none"/>
+              <path d="m20 30 11-11m-6 6 10 11M9 19l11 11M5 36l10-11" stroke-width="3"/>
+            </g>
+            <g data-weapon="archer">
+              <path d="M4 9C20 8 32 20 31 36" stroke-width="3"/>
+              <path d="m4 9 5 22 22 5M5 35 32 8" stroke-width="2"/>
+              <path d="M37 3 21 8l8 3 3 8Z" fill="currentColor" stroke="none"/>
+            </g>
+            <g data-weapon="mage">
+              <path d="M4 36 21 19M14 10q-1 18 17 16" stroke-width="3"/>
+              <path d="m28 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM6 16l1.5 4L12 22l-4.5 1.5L6 28l-1.5-4.5L0 22l4.5-2Zm19 13 1.5 3.5L30 34l-3.5 1.5L25 39l-1.5-3.5L20 34l3.5-1.5Z" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
+          <span>普攻</span>
         </button>
       </div>
     </div>
     <noscript>此训练场需要启用 JavaScript。</noscript>
   </main>
 
+  <dialog id="professions" aria-labelledby="job-title">
+    <div class="dialog-head"><h2 id="job-title">切换职业</h2>
+      <button type="button" id="job-close" aria-label="取消切换">×</button>
+    </div>
+    <div id="job-list"></div>
+    <p>每个职业有独立普攻和 12 个技能位。切换将重置训练，保留各栏的自定义配装与连招。</p>
+  </dialog>
   <dialog id="setup" aria-labelledby="setup-title">
     <form>
       <div class="dialog-head">
@@ -112,14 +148,20 @@
         <p id="mode"></p>
         <label class="auto-incoming"><input type="checkbox" id="auto-incoming">按技能演示帧模拟来袭</label>
         <label class="camera-setting"><input type="checkbox" id="motion-setting">震屏与推近（立即生效）</label>
+        <fieldset class="ai-protection" aria-describedby="protection-help">
+          <legend>技能抗打断 <small>仅对 AI 生效，照常扣血</small></legend>
+          <div id="protection-options"></div>
+          <p id="protection-help" aria-live="polite"></p>
+        </fieldset>
       </div>
       <div class="guide">
         <div class="line"><h3>操作说明</h3><button type="button" id="refresh" aria-label="清缓存并刷新">清缓存并刷新</button></div>
         <p id="build"></p>
         <p id="control-help"></p>
         <p>点「键位」可以拖放技能、改快捷键和设置下一招。~ 在数字 1 左侧，直接按即可。技能栏上可直接拖动换位。按角标上的键施放，出现接招提示时再按下一键。蓄力和续段用同一技能键。</p>
-        <p>点击图标、Tab 或 Shift + Tab 只选择。金框标出所选技能，青框标出当前施放。右下角「施放」可使用当前技能。R 只重置训练，Esc 开关设置。</p>
-        <p>简单原地近攻，中级追击，高级会落雷和闪避。红色区域蓄满时命中，可走开、打断或格挡。影遁反击按下即可格挡半秒。</p>
+        <p>点左上角切换职业。点图标或按 Tab、Shift + Tab 选择技能，按技能名旁的按钮施放。金框为所选技能，青框为正在施放的技能。长按右下角普攻可连续攻击。R 重置训练，Esc 开关设置。</p>
+        <p>金星为奥义。「连」按提示再按同一键，亮起的箭头指向推荐下一招。「蓄」长按蓄力，「引」按住持续引导，松手释放或收束。左侧显示说明和进度。</p>
+        <p>简单原地近攻，中级追击，高级会落雷和闪避。红区蓄满时命中，可走开或用反击格挡。首刀保护按整次施法计算，霸体或格挡期间不消耗。练招保护也无法防止死亡。</p>
       </div>
       <div class="dialog-foot">
         <button type="button" id="cancel">继续训练</button>

@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "id": "skyfall",
+  "name": "踏岳坠斩",
+  "job": "swordsman",
+  "icon": "skyfall",
+  "element": "physical",
+  "description": "跃起后倒握长剑钉地。近处震晕，冲击波越向外扩散，伤害越低。",
+  "category": "剑技与架势",
+  "design": "起跳存下前方落点，腾空后减速，落地前加速。内圈控制与外圈伤害分开判定，外圈覆盖中心也只造成一次伤害。",
+  "duration": 66,
+  "cooldown": 95,
+  "buffRefs": [
+    "stun"
+  ],
+  "steps": {
+    "site": {
+      "op": "CapturePoint",
+      "label": "记录落点",
+      "start": 0,
+      "slot": "land",
+      "anchor": "self",
+      "forward": 2.82
+    },
+    "leap": {
+      "op": "Pose",
+      "label": "蹬地提剑",
+      "start": 0,
+      "endExclusive": 20,
+      "pose": "sword_vault"
+    },
+    "jump": {
+      "op": "Move",
+      "label": "跃向落点",
+      "start": 3,
+      "endExclusive": 25,
+      "distance": 2.82,
+      "curve": "smooth"
+    },
+    "rush": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 4,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "ghost": {
+      "op": "PlayCue",
+      "label": "留影",
+      "start": 9,
+      "cue": "afterimage",
+      "ticks": 13,
+      "scale": 1,
+      "anchor": "self",
+      "sound": false,
+      "repeat": 3,
+      "every": 4
+    },
+    "hang": {
+      "op": "ActionSpeed",
+      "label": "滞空",
+      "start": 10,
+      "endExclusive": 16,
+      "rate": 0.6
+    },
+    "armor": {
+      "op": "ArmorWindow",
+      "label": "霸体保护",
+      "start": 13,
+      "endExclusive": 32
+    },
+    "fall": {
+      "op": "ActionSpeed",
+      "label": "下坠",
+      "start": 18,
+      "endExclusive": 28,
+      "rate": 2
+    },
+    "slam": {
+      "op": "Pose",
+      "label": "倒握坠刺",
+      "start": 20,
+      "endExclusive": 59,
+      "pose": "sword_drop",
+      "accentAt": 7,
+      "poseHold": 3
+    },
+    "dust": {
+      "op": "PlayCue",
+      "label": "剑脊入地",
+      "start": 23,
+      "cue": "sword_plunge",
+      "ticks": 25,
+      "scale": 1.06,
+      "anchor": "self",
+      "sound": false
+    },
+    "wave": {
+      "op": "SpawnProjectile",
+      "label": "外扩地裂",
+      "start": 27,
+      "projectile": "Quake_Ring"
+    },
+    "core": {
+      "op": "AreaQuery",
+      "label": "内圈震荡",
+      "start": 27,
+      "anchor": "self",
+      "shape": "circle",
+      "radius": 1.38
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 27,
+      "soundId": "impact",
+      "gain": 0.91,
+      "minGap": 5
+    },
+    "blast": {
+      "op": "PlayCue",
+      "label": "扩散冲击",
+      "start": 28,
+      "cue": "shockwave",
+      "ticks": 19,
+      "scale": 0.84,
+      "anchor": "self",
+      "sound": false
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 40,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "warning": {
+      "op": "PlayCue",
+      "label": "地面落点",
+      "on": "site.captured",
+      "cue": "warning",
+      "ticks": 26,
+      "scale": 1.15,
+      "anchor": "point",
+      "sound": false,
+      "point": "land"
+    },
+    "lock": {
+      "op": "AddBuff",
+      "label": "震晕",
+      "on": "core.hit",
+      "buff": "stun",
+      "target": "hit"
+    },
+    "damage": {
+      "op": "HitEvent",
+      "label": "冲击衰减",
+      "on": "wave.hit",
+      "power": 2.25,
+      "edgePower": -0.9
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "damage.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "damage.applied",
+      "ticks": 3
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "damage.applied",
+      "strength": 0.32,
+      "axis": "vertical",
+      "ticks": 13,
+      "punch": 0.018,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 32,
+    "distance": 3.55,
+    "targets": 4
+  }
+}

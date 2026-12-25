@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "id": "full_draw",
+  "name": "弦月贯星",
+  "job": "archer",
+  "castMode": "charge",
+  "icon": "full_draw",
+  "element": "physical",
+  "description": "按住蓄力，松开立即射击。蓄满后箭速提高、伤害增加并贯穿敌人。一直按住也会自动放箭。",
+  "category": "弓术与箭阵",
+  "design": "慢速开弓区间内按动作帧累计蓄力，松键信号则按世界帧缓存。放开同一键跳至 F39，按蓄力结果二选一发射，蓄满提示只响一次。",
+  "duration": 66,
+  "cooldown": 59,
+  "steps": {
+    "aim": {
+      "op": "Pose",
+      "label": "前脚蹬地拉满",
+      "start": 0,
+      "endExclusive": 39,
+      "pose": "bow_anchor",
+      "accentAt": 14,
+      "poseHold": 12
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "拉紧弓弦",
+      "start": 0,
+      "endExclusive": 9,
+      "rate": 0.75
+    },
+    "focus": {
+      "op": "PlayCue",
+      "label": "准绳合拢",
+      "start": 0,
+      "cue": "bow_sight",
+      "ticks": 21,
+      "scale": 1.04,
+      "anchor": "self",
+      "sound": false,
+      "bindCast": true
+    },
+    "charge": {
+      "op": "InputWindow",
+      "label": "蓄满一箭",
+      "start": 0,
+      "endExclusive": 38,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 18
+    },
+    "hum": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 1,
+      "soundId": "charge",
+      "gain": 0.53,
+      "minGap": 5
+    },
+    "release": {
+      "op": "InputWindow",
+      "label": "松键放箭",
+      "start": 3,
+      "endExclusive": 38,
+      "input": "attack",
+      "mode": "release",
+      "bufferTicks": 6
+    },
+    "shot": {
+      "op": "Pose",
+      "label": "松弦反震",
+      "start": 39,
+      "endExclusive": 62,
+      "pose": "bow_punch",
+      "accentAt": 2,
+      "poseHold": 2
+    },
+    "quick": {
+      "op": "ActionSpeed",
+      "label": "离弦提速",
+      "start": 39,
+      "endExclusive": 45,
+      "rate": 1.5
+    },
+    "light": {
+      "op": "SpawnProjectile",
+      "label": "短蓄箭",
+      "start": 41,
+      "projectile": "Reed_Arrow",
+      "socket": "bow",
+      "when": "!charge.accept"
+    },
+    "solid": {
+      "op": "SpawnProjectile",
+      "label": "满月贯穿",
+      "start": 41,
+      "projectile": "Steel_Arrow",
+      "socket": "bow",
+      "when": "charge.accept"
+    },
+    "gust": {
+      "op": "PlayCue",
+      "label": "离弦气流",
+      "start": 41,
+      "cue": "punch_wake",
+      "ticks": 15,
+      "scale": 1.06,
+      "anchor": "self",
+      "sound": false
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 41,
+      "soundId": "projectile",
+      "gain": 0.84,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 47,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "ring": {
+      "op": "PlayCue",
+      "label": "准星锁满",
+      "on": "charge.accept",
+      "cue": "bow_sight",
+      "ticks": 19,
+      "scale": 1.15,
+      "anchor": "self",
+      "sound": false
+    },
+    "chime": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "charge.accept",
+      "soundId": "buff",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "skip": {
+      "op": "Transition",
+      "label": "提前进入放箭",
+      "on": "release.accept",
+      "to": 39
+    },
+    "ordinary": {
+      "op": "HitEvent",
+      "label": "轻射命中",
+      "on": "light.hit",
+      "power": 0.87
+    },
+    "strong": {
+      "op": "HitEvent",
+      "label": "贯穿命中",
+      "on": "solid.hit",
+      "power": 2.37
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "ordinary.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "strong.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.9,
+      "anchor": "hit",
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "strong.applied",
+      "strength": 0.23,
+      "axis": "horizontal",
+      "ticks": 8,
+      "punch": 0.012,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 39,
+    "distance": 5.1,
+    "targets": 4,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 26
+      }
+    ]
+  }
+}

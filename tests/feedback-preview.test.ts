@@ -77,6 +77,19 @@ describe('hit stop in the built-in rehearsals', () => {
 })
 
 describe('camera response and editor framing', () => {
+  it.each([
+    [480, 320, 104],
+    [640, 360, 135],
+    [852, 393, 189],
+  ])('keeps the archer clear of the guide while retreating at %i px', (width, height, guide) => {
+    const { actorSize, scale } = stageFraming(width, height, true, 1)
+    const inset = guide + actorSize * 0.48
+    for (let distance = 0; distance <= 9; distance += 0.25) {
+      const x = -distance * scale
+      expect(width / 2 + x - stagePan(x, width, inset)).toBeGreaterThanOrEqual(inset)
+    }
+  })
+
   it.each([390, 886, 1366])('pans symmetrically only at the edges of a %i px stage', (width) => {
     const edge = width * (width < 520 ? 0.3 : 0.35)
     expect(stagePan(-edge, width)).toBe(0)

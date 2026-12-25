@@ -3,6 +3,7 @@ import { skills } from '../content'
 import { Preview, World, compile, makePlan, loadPlan, stripEditorData, type Skill } from '../packages/runtime'
 import { OPS } from '../packages/schema/model'
 import { samplePresentation } from '../packages/renderer/presentation'
+import { flightHeight } from '../packages/renderer/actors/motion'
 import { rehearse } from '../apps/editor/rehearse'
 
 const fixture: Skill = {
@@ -26,6 +27,21 @@ const rows = (p: Preview, id: string) => p.world.traces.filter((t) => t.step ===
 const builtin = (id: string) => skills.find((s) => s.id === id)!
 
 describe('skill presentation', () => {
+  it.each([
+    ['skyfall', 23],
+    ['night_rush', 39],
+    ['frost_step', 18],
+  ] as const)('keeps labels clear when %s switches poses in midair', (id, tick) => {
+    const p = new Preview(builtin(id))
+    const before = p.seek(tick - 1).world.hero.pose
+    const height = flightHeight(p.world.hero)
+    expect(height).toBeGreaterThan(1.04)
+    const hero = p.seek(tick).world.hero
+    expect(hero.pose).not.toBe(before)
+    expect(Math.abs(flightHeight(hero) - height)).toBeLessThan(0.06)
+    expect(flightHeight(p.seek(builtin(id).duration + 12).world.hero)).toBe(0)
+  })
+
   it('indexes real cue times for the selected branch, including detached projectile tails', () => {
     const skill = builtin('heavy_strike')
     const charged = rehearse(skill, {}, compile(skill))
@@ -112,7 +128,7 @@ describe('skill presentation', () => {
   it('holds the dash afterimage in world space, decoupled from subsequent movement and hit stop', () => {
     const p = new Preview(builtin('ember_dash')).seek(8)
     const snapshot = p.world.effects.find((e) => e.step === 'trace_a')!
-    expect(snapshot.afterimage).toMatchObject({ team: 'player', pose: 'dash', progress: 0 })
+    expect(snapshot.afterimage).toMatchObject({ team: 'player', pose: 'sword_drive', progress: 8 / 11 })
     const x = snapshot.x
     p.seek(18)
     expect(p.world.hero.x).toBeGreaterThan(x)

@@ -5,6 +5,10 @@
   border-inline: 1px solid #c199ff44;
   pointer-events: none;
 }
+.bk-timeline .bktl-hold[data-slow='true'] {
+  background: repeating-linear-gradient(60deg, #26b7ad21 0 4px, #26b7ad0c 4px 8px);
+  border-color: #26b7ad44;
+}
 .bk-timeline .bktl-duration-clip {
   display: block;
   position: absolute;

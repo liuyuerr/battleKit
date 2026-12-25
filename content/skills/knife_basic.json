@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "id": "knife_basic",
+  "name": "普攻 · 双牙",
+  "job": "assassin",
+  "icon": "knife_basic",
+  "element": "shadow",
+  "description": "左手牵制，右手反挑，按住普攻再用双刃交错撕开正面。",
+  "category": "普通攻击",
+  "design": "首击快且窄，第二刀反手挑起，末段同一判定只结算一次。小步交替前移，命中后可用其他技能收招。",
+  "actionType": "basic",
+  "duration": 54,
+  "cooldown": 0,
+  "steps": {
+    "one": {
+      "op": "BeginStage",
+      "label": "左手",
+      "start": 0
+    },
+    "jab": {
+      "op": "Pose",
+      "label": "低位划过",
+      "start": 0,
+      "endExclusive": 13,
+      "pose": "cross_cut",
+      "accentAt": 4
+    },
+    "step": {
+      "op": "Move",
+      "label": "压身",
+      "start": 0,
+      "endExclusive": 4,
+      "distance": 0.22,
+      "curve": "out"
+    },
+    "slash": {
+      "op": "PlayCue",
+      "label": "刃光",
+      "start": 3,
+      "cue": "slash",
+      "ticks": 8,
+      "scale": 0.6,
+      "anchor": "self",
+      "sound": false
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 3,
+      "soundId": "slash",
+      "gain": 0.45,
+      "minGap": 5
+    },
+    "swipe": {
+      "op": "HitWindow",
+      "label": "短切",
+      "start": 4,
+      "endExclusive": 7,
+      "shape": "sector",
+      "radius": 1.7,
+      "angle": 88,
+      "maxTargets": 2
+    },
+    "link": {
+      "op": "InputWindow",
+      "label": "右手接续",
+      "start": 5,
+      "endExclusive": 13,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "release_a": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 8,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "two": {
+      "op": "BeginStage",
+      "label": "右手",
+      "start": 13,
+      "when": "link.accept"
+    },
+    "rise": {
+      "op": "Pose",
+      "label": "反挑",
+      "start": 13,
+      "endExclusive": 26,
+      "pose": "reverse_cut",
+      "accentAt": 4
+    },
+    "step_b": {
+      "op": "Move",
+      "label": "换脚",
+      "start": 13,
+      "endExclusive": 18,
+      "distance": 0.2,
+      "curve": "out"
+    },
+    "slash_b": {
+      "op": "PlayCue",
+      "label": "反刃",
+      "start": 16,
+      "cue": "crescent",
+      "ticks": 9,
+      "scale": 0.61,
+      "anchor": "self",
+      "sound": false
+    },
+    "sfx_b": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 16,
+      "soundId": "slash",
+      "gain": 0.5,
+      "minGap": 5
+    },
+    "stab": {
+      "op": "HitWindow",
+      "label": "反挑范围",
+      "start": 17,
+      "endExclusive": 20,
+      "shape": "sector",
+      "radius": 1.8,
+      "angle": 94,
+      "maxTargets": 2
+    },
+    "cross": {
+      "op": "InputWindow",
+      "label": "并刃接续",
+      "start": 18,
+      "endExclusive": 26,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "release_b": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 21,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "three": {
+      "op": "BeginStage",
+      "label": "合刃",
+      "start": 26,
+      "when": "cross.accept"
+    },
+    "flash": {
+      "op": "ActionSpeed",
+      "label": "交错快切",
+      "start": 26,
+      "endExclusive": 32,
+      "rate": 1.5
+    },
+    "finish": {
+      "op": "Pose",
+      "label": "双刃交叠",
+      "start": 26,
+      "endExclusive": 50,
+      "pose": "cross_cut",
+      "accentAt": 7,
+      "poseHold": 1
+    },
+    "line": {
+      "op": "PlayCue",
+      "label": "挑刺余光",
+      "start": 31,
+      "cue": "crescent",
+      "ticks": 10,
+      "scale": 0.67,
+      "anchor": "self",
+      "sound": false
+    },
+    "cross_fx": {
+      "op": "PlayCue",
+      "label": "交叉刃光",
+      "start": 32,
+      "cue": "cleave",
+      "ticks": 10,
+      "scale": 0.74,
+      "anchor": "self",
+      "sound": false
+    },
+    "wound": {
+      "op": "HitWindow",
+      "label": "合刃范围",
+      "start": 33,
+      "endExclusive": 36,
+      "shape": "sector",
+      "radius": 2,
+      "angle": 105,
+      "maxTargets": 3
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 39,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "割伤",
+      "on": "swipe.hit",
+      "power": 0.39
+    },
+    "glint": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "cut.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "second": {
+      "op": "HitEvent",
+      "label": "挑刺",
+      "on": "stab.hit",
+      "power": 0.44
+    },
+    "glint_b": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "second.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "third": {
+      "op": "HitEvent",
+      "label": "双刃伤害",
+      "on": "wound.hit",
+      "power": 0.79
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "third.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "third.applied",
+      "ticks": 1
+    },
+    "sfx_c": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "third.applied",
+      "soundId": "hit",
+      "gain": 0.65,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 32,
+    "distance": 1.45,
+    "targets": 2,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 44
+      }
+    ]
+  }
+}

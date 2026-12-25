@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "id": "star_rain",
+  "name": "长空雁阵",
+  "job": "archer",
+  "ultimate": true,
+  "icon": "star_rain",
+  "element": "wind",
+  "description": "侧跃仰射，四排箭雨从前往后推进。每排三路，落地就能换招。",
+  "category": "弓箭手奥义",
+  "design": "先转向最近敌人，再记下敌阵前沿，放出一枚不碰撞的引导羽。引导羽向前飞，每隔一段时间以自己的当前位置为原点，同时生成中路和左右翼落箭。落地才检查附近敌人。改变引导羽速度能单独改变排距。",
+  "duration": 86,
+  "cooldown": 285,
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "对准敌阵前沿",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
+    "body": {
+      "op": "Pose",
+      "label": "跃起弯弓向天",
+      "start": 0,
+      "endExclusive": 55,
+      "pose": "bow_vault",
+      "accentAt": 23,
+      "poseHold": 3
+    },
+    "site": {
+      "op": "CapturePoint",
+      "label": "锁定敌阵前沿",
+      "start": 1,
+      "slot": "rain",
+      "anchor": "nearest",
+      "forward": -0.35
+    },
+    "step": {
+      "op": "Move",
+      "label": "斜跃让开射界",
+      "start": 5,
+      "endExclusive": 46,
+      "distance": -1.02,
+      "depth": 1.06,
+      "curve": "smooth"
+    },
+    "wind": {
+      "op": "PlayCue",
+      "label": "展翼",
+      "start": 11,
+      "cue": "feather_wake",
+      "anchor": "self",
+      "ticks": 26,
+      "scale": 1.22,
+      "sound": false
+    },
+    "dark": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 12,
+      "ticks": 43,
+      "opacity": 0.29,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "time": {
+      "op": "ActionSpeed",
+      "label": "空中悬停",
+      "start": 18,
+      "endExclusive": 25,
+      "rate": 0.6
+    },
+    "cast": {
+      "op": "PlayCue",
+      "label": "散羽冲天",
+      "start": 22,
+      "cue": "feather_wake",
+      "anchor": "self",
+      "ticks": 24,
+      "scale": 1.4,
+      "sound": false
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "箭鸣",
+      "start": 23,
+      "soundId": "projectile",
+      "gain": 0.83,
+      "minGap": 6
+    },
+    "guide": {
+      "op": "SpawnProjectile",
+      "label": "引导羽推进",
+      "start": 23,
+      "projectile": "Wind_Plume",
+      "anchor": "point",
+      "point": "rain"
+    },
+    "fall": {
+      "op": "ActionSpeed",
+      "label": "快速落地",
+      "start": 29,
+      "endExclusive": 45,
+      "rate": 1.4
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 49,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "wing": {
+      "op": "PlayCue",
+      "label": "雁阵落区",
+      "on": "guide.volley",
+      "cue": "wing_mark",
+      "anchor": "hit",
+      "ticks": 21,
+      "scale": 1,
+      "sound": false
+    },
+    "rain": {
+      "op": "SpawnProjectile",
+      "label": "中央落羽",
+      "on": "guide.volley",
+      "projectile": "Rain_Arrow",
+      "anchor": "hit",
+      "forward": -1.5,
+      "offsetY": 4.42,
+      "offsetZ": 0,
+      "endAnchor": "origin",
+      "endOffsetZ": 0
+    },
+    "area_rain": {
+      "op": "AreaQuery",
+      "label": "中央落点",
+      "on": "rain.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 1.08
+    },
+    "hit_rain": {
+      "op": "HitEvent",
+      "label": "中央箭伤",
+      "on": "area_rain.hit",
+      "power": 0.55
+    },
+    "spark_rain": {
+      "op": "PlayCue",
+      "label": "中央落地羽翎",
+      "on": "rain.expire",
+      "cue": "feather_fall",
+      "anchor": "hit",
+      "ticks": 21,
+      "scale": 0.84,
+      "sound": false
+    },
+    "left": {
+      "op": "SpawnProjectile",
+      "label": "左翼落羽",
+      "on": "guide.volley",
+      "projectile": "Rain_Arrow",
+      "anchor": "hit",
+      "forward": -2.38,
+      "offsetY": 4.42,
+      "offsetZ": -0.5145,
+      "endAnchor": "origin",
+      "endOffsetZ": -1.47
+    },
+    "area_left": {
+      "op": "AreaQuery",
+      "label": "左翼落点",
+      "on": "left.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 1.08
+    },
+    "hit_left": {
+      "op": "HitEvent",
+      "label": "左翼箭伤",
+      "on": "area_left.hit",
+      "power": 0.55
+    },
+    "spark_left": {
+      "op": "PlayCue",
+      "label": "左翼落地羽翎",
+      "on": "left.expire",
+      "cue": "feather_fall",
+      "anchor": "hit",
+      "ticks": 21,
+      "scale": 0.84,
+      "sound": false
+    },
+    "right": {
+      "op": "SpawnProjectile",
+      "label": "右翼落羽",
+      "on": "guide.volley",
+      "projectile": "Rain_Arrow",
+      "anchor": "hit",
+      "forward": -0.67,
+      "offsetY": 4.42,
+      "offsetZ": 0.5145,
+      "endAnchor": "origin",
+      "endOffsetZ": 1.47
+    },
+    "area_right": {
+      "op": "AreaQuery",
+      "label": "右翼落点",
+      "on": "right.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 1.08
+    },
+    "hit_right": {
+      "op": "HitEvent",
+      "label": "右翼箭伤",
+      "on": "area_right.hit",
+      "power": 0.55
+    },
+    "spark_right": {
+      "op": "PlayCue",
+      "label": "右翼落地羽翎",
+      "on": "right.expire",
+      "cue": "feather_fall",
+      "anchor": "hit",
+      "ticks": 21,
+      "scale": 0.84,
+      "sound": false
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "rain.expire",
+      "soundId": "hit",
+      "gain": 0.52,
+      "minGap": 5
+    },
+    "quake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "hit_rain.applied",
+      "strength": 0.12,
+      "axis": "vertical",
+      "ticks": 7,
+      "minGap": 10
+    },
+    "flutter": {
+      "op": "PlaySound",
+      "label": "羽阵破风",
+      "on": "guide.volley",
+      "soundId": "projectile",
+      "gain": 0.49,
+      "minGap": 6
+    }
+  },
+  "demo": {
+    "frame": 56,
+    "distance": 3.6,
+    "targets": 7
+  }
+}

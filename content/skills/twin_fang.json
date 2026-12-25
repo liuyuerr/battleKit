@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "id": "twin_fang",
+  "name": "折刃三闪",
+  "job": "assassin",
+  "icon": "twin_fang",
+  "element": "physical",
+  "description": "踏步连斩三刀。横削留血，反手切腰，末刀挑起伤口，压低治疗。",
+  "category": "双刃与追击",
+  "design": "一个动作放三次独立判定。前两刀交替挥出，第二刀开始加速，末刀用较宽的扇面兜底。调短第一刀的距离，比较是否仍会流血。",
+  "duration": 36,
+  "cooldown": 37,
+  "buffRefs": [
+    "bleed",
+    "wound"
+  ],
+  "steps": {
+    "foot": {
+      "op": "Move",
+      "label": "压近",
+      "start": 0,
+      "endExclusive": 8,
+      "distance": 0.63,
+      "curve": "out"
+    },
+    "first": {
+      "op": "Pose",
+      "label": "错手三连",
+      "start": 0,
+      "endExclusive": 34,
+      "pose": "knife_flurry",
+      "accentAt": 11
+    },
+    "rustle": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 4,
+      "soundId": "slash",
+      "gain": 0.53,
+      "minGap": 5
+    },
+    "gleam": {
+      "op": "PlayCue",
+      "label": "第一折 · 割腕",
+      "start": 4,
+      "cue": "knife_rake",
+      "anchor": "self",
+      "ticks": 15,
+      "scale": 1,
+      "sound": false
+    },
+    "edge": {
+      "op": "HitWindow",
+      "label": "第一刀 · 放血",
+      "start": 5,
+      "endExclusive": 8,
+      "shape": "sector",
+      "radius": 1.88,
+      "angle": 82,
+      "maxTargets": 2
+    },
+    "rush": {
+      "op": "ActionSpeed",
+      "label": "夹击提速",
+      "start": 10,
+      "endExclusive": 19,
+      "rate": 1.55
+    },
+    "cross": {
+      "op": "HitWindow",
+      "label": "第二刀 · 腰斩",
+      "start": 11,
+      "endExclusive": 14,
+      "shape": "sector",
+      "radius": 2.01,
+      "angle": 103,
+      "maxTargets": 3
+    },
+    "saw": {
+      "op": "PlaySound",
+      "label": "副手出刃",
+      "start": 11,
+      "soundId": "slash",
+      "gain": 0.58,
+      "minGap": 5
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "刃尾勾月",
+      "start": 17,
+      "cue": "knife_lift",
+      "anchor": "self",
+      "ticks": 14,
+      "scale": 1,
+      "sound": false
+    },
+    "back": {
+      "op": "HitWindow",
+      "label": "第三刀 · 上挑",
+      "start": 18,
+      "endExclusive": 21,
+      "shape": "sector",
+      "radius": 2.26,
+      "angle": 132,
+      "maxTargets": 3
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 24,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "割伤",
+      "on": "edge.hit",
+      "power": 0.44
+    },
+    "blood": {
+      "op": "AddBuff",
+      "label": "撕裂",
+      "on": "cut.applied",
+      "buff": "bleed",
+      "target": "hit"
+    },
+    "wound": {
+      "op": "HitEvent",
+      "label": "挑伤",
+      "on": "back.hit",
+      "power": 0.78
+    },
+    "scar": {
+      "op": "AddBuff",
+      "label": "伤口难愈",
+      "on": "wound.applied",
+      "buff": "wound",
+      "target": "hit"
+    },
+    "crack": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "cut.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "wound.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "wound.applied",
+      "ticks": 1
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "wound.applied",
+      "strength": 0.15,
+      "axis": "horizontal",
+      "ticks": 6,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "ring": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "wound.applied",
+      "soundId": "hit",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "slit": {
+      "op": "HitEvent",
+      "label": "横切",
+      "on": "cross.hit",
+      "power": 0.46
+    }
+  },
+  "demo": {
+    "frame": 16,
+    "distance": 1.65,
+    "targets": 2
+  }
+}

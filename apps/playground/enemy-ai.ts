@@ -3,6 +3,8 @@ import {
   clamp,
   dist2,
   type Actor,
+  type BattleRules,
+  type Cast,
   type World,
   type Volume,
   type Point,
@@ -19,6 +21,45 @@ export const enemyModes = [
   { id: 'hard', name: '高级', help: '远近交替，落雷、近斩和侧步闪避' },
 ] as const
 export type EnemyMode = (typeof enemyModes)[number]['id']
+
+export const protectionModes = [
+  { id: 'none', name: '原规则', help: '按技能自身的格挡、霸体等规则处理打断。' },
+  { id: 'first', name: '首刀保护', help: '每次施法能扛一刀。第二刀和落雷仍可打断。' },
+  { id: 'practice', name: '练招保护', help: '技能可扛连续斩击和落雷。普攻、闪避仍可被打断。' },
+] as const
+export type ProtectionMode = (typeof protectionModes)[number]['id']
+
+/** Only the arena host grants extra protection. All stages of a cast share
+ * one allowance. Armor, a block or a fully absorbed hit never spends it. */
+export function sparringRules(
+  protection: () => ProtectionMode,
+  onBrace: (amount: number) => void,
+): BattleRules {
+  const spent = new WeakSet<Cast>()
+  function canBrace(victim: Cast | undefined, attack: Cast) {
+    const mode = protection()
+    return (
+      mode !== 'none' &&
+      victim?.active &&
+      victim.actor.team === 'player' &&
+      (victim.program.actionType ?? 'skill') === 'skill' &&
+      attack.actor.team === 'enemy' &&
+      (mode === 'practice' || (attack.program.actionType === 'basic' && !spent.has(victim)))
+    )
+  }
+  return {
+    reaction(source, target, _from, attack) {
+      if (source === 'direct' && target.alive && canBrace(target.cast, attack)) return 'flash'
+    },
+    interrupt(victim, event, amount, suggested) {
+      if (!suggested || event.source !== 'direct' || !canBrace(victim, event.cast)) return suggested
+      if (event.cast.program.actionType === 'basic') spent.add(victim)
+      onBrace(amount)
+      return false
+    },
+  }
+}
+
 export type AttackWarning = {
   area: Volume
   progress: number

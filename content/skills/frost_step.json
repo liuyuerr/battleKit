@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "id": "frost_step",
+  "name": "霜镜退界",
+  "job": "mage",
+  "icon": "frost_step",
+  "element": "ice",
+  "description": "竖起冰镜，向后折跃，受到的伤害降低 25%。旧镜冻结追兵，合杖时向前迸出冰锥。",
+  "category": "法术与结界",
+  "design": "在原地立镜，角色退到镜后。旧镜按施法起点冻结敌人，再以同一个记录点作起点，向前方炸出扇形冰锥。对比退距、旧镜半径和扇面角度的作用。出镜后悬停，再加速合杖。",
+  "duration": 61,
+  "cooldown": 98,
+  "buffRefs": [
+    "protection",
+    "freeze"
+  ],
+  "steps": {
+    "site": {
+      "op": "CapturePoint",
+      "label": "保留原位",
+      "start": 0,
+      "slot": "mirror",
+      "anchor": "self"
+    },
+    "lift": {
+      "op": "Pose",
+      "label": "提杖划门",
+      "start": 0,
+      "endExclusive": 18,
+      "pose": "staff_open",
+      "accentAt": 12
+    },
+    "ring": {
+      "op": "PlayCue",
+      "label": "冰镜竖起",
+      "start": 1,
+      "cue": "frost_door",
+      "anchor": "point",
+      "ticks": 40,
+      "scale": 1.15,
+      "sound": false,
+      "point": "mirror"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "镜面穿行",
+      "start": 17,
+      "soundId": "ice",
+      "gain": 0.58,
+      "minGap": 5
+    },
+    "jump": {
+      "op": "Teleport",
+      "label": "向后穿镜",
+      "start": 18,
+      "distance": -2.85
+    },
+    "finish": {
+      "op": "Pose",
+      "label": "隔空合掌碎镜",
+      "start": 18,
+      "endExclusive": 59,
+      "pose": "staff_close",
+      "accentAt": 18,
+      "poseHold": 2
+    },
+    "guard": {
+      "op": "AddBuff",
+      "label": "冰镜减伤",
+      "start": 18,
+      "buff": "protection",
+      "target": "self"
+    },
+    "depart": {
+      "op": "AreaQuery",
+      "label": "原镜冻足",
+      "start": 18,
+      "anchor": "point",
+      "shape": "circle",
+      "radius": 2.54,
+      "point": "mirror"
+    },
+    "slip": {
+      "op": "PlayCue",
+      "label": "出镜",
+      "start": 18,
+      "cue": "frost_door",
+      "anchor": "self",
+      "ticks": 15,
+      "scale": 0.95,
+      "sound": false
+    },
+    "hover": {
+      "op": "ActionSpeed",
+      "label": "出镜后短暂停身",
+      "start": 18,
+      "endExclusive": 24,
+      "rate": 0.5
+    },
+    "snap": {
+      "op": "ActionSpeed",
+      "label": "合杖加速",
+      "start": 24,
+      "endExclusive": 36,
+      "rate": 2
+    },
+    "nova": {
+      "op": "PlayCue",
+      "label": "冰棱向前崩解",
+      "start": 34,
+      "cue": "frost_fan",
+      "anchor": "point",
+      "ticks": 22,
+      "scale": 1.36,
+      "sound": false,
+      "point": "mirror"
+    },
+    "land": {
+      "op": "AreaQuery",
+      "label": "镜前扇形碎裂",
+      "start": 36,
+      "shape": "sector",
+      "radius": 4.3,
+      "angle": 104,
+      "anchor": "point",
+      "point": "mirror"
+    },
+    "noise": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 36,
+      "soundId": "ice",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 42,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "ice": {
+      "op": "PlayCue",
+      "label": "冰棺扣住追兵",
+      "on": "hit.applied",
+      "cue": "frost_cage",
+      "anchor": "hit",
+      "ticks": 26,
+      "scale": 0.93,
+      "sound": false
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "原地冻伤",
+      "on": "depart.hit",
+      "power": 0.84
+    },
+    "freeze": {
+      "op": "AddBuff",
+      "label": "冻结原镜周围的敌人",
+      "on": "hit.applied",
+      "buff": "freeze",
+      "target": "hit"
+    },
+    "wave": {
+      "op": "HitEvent",
+      "label": "镜片贯穿",
+      "on": "land.hit",
+      "power": 1.23
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "wave.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.7,
+      "anchor": "hit",
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "wave.applied",
+      "strength": 0.21,
+      "axis": "vertical",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 26,
+    "distance": 1.5,
+    "targets": 3
+  }
+}

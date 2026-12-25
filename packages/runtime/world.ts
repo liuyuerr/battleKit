@@ -261,6 +261,7 @@ export class World extends Timeline {
     }
     if (actor.cast?.active) this.stopCast(actor, replace ? 'interrupt' : 'skill')
     const c = this.createCast(program, actor)
+    if (program.job) actor.job = program.job
     if (guest) this.casters = this.actors
     this.stats.casts++
     actor.cast = c
@@ -330,16 +331,18 @@ export class World extends Timeline {
       const c = actor.cast
       if (!c?.active || !actor.alive) continue
       const locked = this.locked(actor, 'advance')
-      if (c.paused > 0 || locked) {
-        if (this.options.visuals)
-          for (const sp of c.spans) {
-            if (sp.step.op === 'HitWindow') this.volume(c, sp.step, blank)
-          }
-      } else {
-        actor.pose = 'idle'
-        actor.progress = 0
-      }
+      const previous = c.frame
       this.advance(c, actor.team === 'player' ? input : noKeys, locked)
+      if (c.active && (c.phase || c.frame === previous)) {
+        for (const sp of c.spans) {
+          const s = sp.step
+          if (s.op === 'HitWindow' && c.frame === previous && this.options.visuals) this.volume(c, s, blank)
+          if (s.op === 'Pose' && c.phase) {
+            const duration = s.endExclusive - sp.start
+            actor.progress = poseProgress(s, Math.min(duration - 1, c.frame - sp.start + c.phase), duration)
+          }
+        }
+      }
     }
     if (incoming) this.incoming()
     this.projectiles.advance()
@@ -401,6 +404,10 @@ export class World extends Timeline {
       kind === 'interrupt' ? c.endReason : undefined,
     )
   }
+  protected beginActionFrame(c: Cast) {
+    c.actor.pose = 'idle'
+    c.actor.progress = 0
+  }
   protected span(c: Cast, sp: Span) {
     const s = sp.step,
       elapsed = c.frame - sp.start,
@@ -429,13 +436,21 @@ export class World extends Timeline {
     ctx: Context,
     name: string,
     s: Command<
-      'HitWindow' | 'AreaQuery' | 'FindTarget' | 'CapturePoint' | 'SpawnProjectile' | 'Chain' | 'PlayCue'
+      | 'HitWindow'
+      | 'AreaQuery'
+      | 'FindTarget'
+      | 'CapturePoint'
+      | 'SpawnProjectile'
+      | 'Chain'
+      | 'PlayCue'
+      | 'Teleport'
     >,
     end = false,
-  ): Point | undefined {
+  ): (Point & Pick<Bullet, 'y' | 'mount'>) | undefined {
     if (anchor === 'object') {
       const key = end && s.op === 'SpawnProjectile' ? s.endObject : s.object
-      let obj: Point | undefined = this.rules.object?.(key, c, s) ?? this.latestShot(c, key)
+      const contact = ctx.shot && key === 'shot:' + ctx.shot.step.id ? ctx.shot : undefined
+      let obj: Point | undefined = this.rules.object?.(key, c, s) ?? contact ?? this.latestShot(c, key)
       if (!obj && /^\d+$/.test(key)) obj = this.getActor(Number(key))
       if (
         obj &&
@@ -458,12 +473,15 @@ export class World extends Timeline {
   ): Point | undefined {
     const a = this.basePoint(c, s.anchor, ctx, s.point, s)
     if (!a) return
-    return snapshot(
+    const p = snapshot(
       a,
       'forward' in s ? s.forward : 0,
       'offsetZ' in s ? s.offsetZ : 0,
       s.anchor === 'world' ? 1 : c.facing,
     )
+    if (s.op === 'PlayCue' && s.anchor === 'object' && a.y !== undefined)
+      return Object.assign(p, { y: a.y, mount: a.mount })
+    return p
   }
 
   /** Resolve a socket once, then offset in the cast's facing basis. Z is always world depth. */
@@ -472,9 +490,10 @@ export class World extends Timeline {
     if (!a) return
     const owner = a instanceof Actor ? a : s.anchor === 'hit' ? ctx.target : undefined
     let base: Point & { y?: number } = a
+    let mount: Bullet['mount']
     if (s.socket && s.anchor !== 'point' && s.anchor !== 'world') {
-      const mounted =
-        owner && (this.rules.socket?.(owner, s.socket, c, s) ?? referenceSocket(owner, s.socket))
+      const custom = owner && this.rules.socket?.(owner, s.socket, c, s)
+      const mounted = custom ?? (owner && referenceSocket(owner, s.socket))
       if (
         !mounted ||
         !Number.isFinite(mounted.x) ||
@@ -485,13 +504,14 @@ export class World extends Timeline {
         return
       }
       base = mounted
-    }
+      if (!custom && owner) mount = { offsetX: mounted.x - owner.x + s.forward * c.facing, depth: owner.z }
+    } else if (s.anchor === 'hit' && 'kind' in a && a.kind === 'ballista') mount = { offsetX: 0, depth: 0 }
     const from: WorldPoint = {
       x: base.x + s.forward * (s.anchor === 'world' ? 1 : c.facing),
       y: (base.y ?? 0) + (s.offsetY ?? 0),
       z: base.z + s.offsetZ,
     }
-    return { base, from, owner, center: owner ?? (s.anchor === 'object' ? a : undefined) }
+    return { base, from, owner, center: owner ?? (s.anchor === 'object' ? a : undefined), mount }
   }
   protected command(c: Cast, s: Instruction, ctx: Context) {
     const a = c.actor
@@ -507,12 +527,16 @@ export class World extends Timeline {
         break
       case 'Knockback':
         if (target?.alive) {
+          const pivot = s.anchor === 'point' ? c.points?.get(s.point) : a
+          if (!pivot) break
           const reason = this.resists(s.force < 0 ? 'pull' : 'push', target, c, s)
           if (reason) return this.rejected(c, s, target, reason)
-          const d = Math.hypot(target.x - a.x, target.z - a.z)
-          target.vx += (d ? (target.x - a.x) / d : c.facing) * s.force * (1 - this.options.knockbackDecay)
-          target.vz += (d ? (target.z - a.z) / d : 0) * s.force * (1 - this.options.knockbackDecay)
-          this.output.log(c, 'knockback', s.id, target, '击退', s.force)
+          const d = Math.hypot(target.x - pivot.x, target.z - pivot.z)
+          const force = s.anchor === 'point' ? Math.max(-d, s.force) : s.force
+          const impulse = force * (1 - this.options.knockbackDecay)
+          target.vx += (d ? (target.x - pivot.x) / d : c.facing) * impulse
+          target.vz += (d ? (target.z - pivot.z) / d : 0) * impulse
+          this.output.log(c, 'knockback', s.id, target, '击退', force)
           this.raise(c, s.id + '.applied', { target })
         }
         break
@@ -539,6 +563,15 @@ export class World extends Timeline {
       case 'SpawnProjectile':
         this.spawn(c, s, ctx)
         break
+      case 'EndProjectile': {
+        const shot = this.latestShot(c, 'shot:' + s.launcher)
+        if (!shot) this.raise(c, s.id + '.empty')
+        else {
+          this.projectiles.pool.detonate(shot)
+          this.raise(c, s.id + '.ended', { point: shot })
+        }
+        break
+      }
       case 'FindTarget': {
         const volume = this.volume(c, s, ctx)
         const selected = volume ? this.inVolume(c, s, volume) : []
@@ -556,16 +589,20 @@ export class World extends Timeline {
         this.chain(c, s, ctx)
         break
       case 'FaceTarget':
-        if (target) {
+        if (target && target.x !== a.x) {
           a.facing = target.x < a.x ? -1 : 1
           c.facing = a.facing
         }
         break
-      case 'Teleport':
+      case 'Teleport': {
         if (this.locked(a, 'walk', c.program)) break
-        this.locate(a, a.x + c.facing * s.distance, a.z + s.depth)
+        // Older plans were always relative to the caster.
+        const origin = this.basePoint(c, s.anchor ?? 'self', ctx, s.point, s)
+        if (!origin) break
+        this.locate(a, origin.x + (s.anchor === 'world' ? 1 : c.facing) * s.distance, origin.z + s.depth)
         this.output.log(c, 'move', s.id, a, '瞬移', s.distance)
         break
+      }
       case 'EmitSignal':
         this.output.log(c, 'signal', s.id, target ?? a, s.signal)
         break
@@ -584,7 +621,11 @@ export class World extends Timeline {
           break
         }
         const p = this.origin(c, s, ctx)
-        if (p) this.output.playCue(c, s, p, ctx.target ?? a, ctx.emitter)
+        const end = s.endPoint ? c.points?.get(s.endPoint) : ctx.emitter
+        if (p && (!s.endPoint || end)) {
+          // Named endpoints use the same ground projection as the origin.
+          this.output.playCue(c, s, p, ctx.target ?? a, s.endPoint && end ? { x: end.x, z: end.z } : end)
+        }
         break
       }
     }
@@ -675,12 +716,14 @@ export class World extends Timeline {
       if (!s.signals?.includes(name)) continue
       const original = ent.target
       const target =
+        ent.kind !== 'ballista' &&
         original?.alive &&
         (!this.rules.target ||
           this.rules.target(original, queryFor(this, 'entity', { origin: ent, maxTargets: 1 }, c, s)))
           ? original
           : this.nearest(ent, 'entity', c, s)
-      if (!expired && target) this.output.fx(c, 'arc', ent, s.element, 10, 0.65, 0, target)
+      if (ent.kind === 'ballista') ent.target = target
+      else if (!expired && target) this.output.fx(c, 'arc', ent, s.element, 10, 0.65, 0, target)
       this.entityEvent(c, s, name, target, ent)
     }
     prune(this.entities, (ent) => ent.expires > this.time)
@@ -753,7 +796,7 @@ export class World extends Timeline {
     this.inspection?.hitTargets.add(a.id)
     this.output.log(c, 'hit', s.id, a, s.label)
     if (shot?.removed) return
-    this.raise(c, s.id + '.hit', { target: a, point: a, emitter, rangeRatio })
+    this.raise(c, s.id + '.hit', { target: a, point: a, emitter, rangeRatio, shot })
   }
   /** Project the live XZ bounds without resolving any hits or advancing a cast. */
   projectArea(c: Cast, s: Command<'HitWindow' | 'AreaQuery' | 'FindTarget'>, ctx: Context = blank) {
@@ -768,6 +811,11 @@ export class World extends Timeline {
       radius: s.radius,
       angle: s.angle,
       facing: c.facing,
+    }
+    if (s.shape === 'segment') {
+      const end = c.points?.get(s.endPoint)
+      if (!end) return
+      v.end = { x: end.x, z: end.z }
     }
     if (s.op === 'FindTarget') v.selection = true
     if (c.actor.team === 'enemy') v.hostile = true
@@ -937,12 +985,13 @@ export class World extends Timeline {
       },
       heal ? '治疗' : (ctx.buff?.def.name ?? '伤害'),
       true,
+      shot ?? ctx.shot,
     )
   }
 
   /** Dispatch once to the host and convert its outcome to skill-local events.
    * Automatic ticks have no right to raise a last skill's identically named instruction. */
-  private resolveHit(event: HitEvent, label: string, signal: boolean) {
+  private resolveHit(event: HitEvent, label: string, signal: boolean, shot?: Bullet) {
     const { target, cast: c, stepId: id, element, buff, source, caster } = event
     if (!target.alive) return
     const result = this.battle.resolve(event)
@@ -1039,6 +1088,7 @@ export class World extends Timeline {
         target,
         point: target,
         amount: effective,
+        shot,
         rangeRatio: event.rangeRatio,
       })
     if (target.alive && victim?.active && target.cast === victim && effective > 0) {
@@ -1111,6 +1161,7 @@ export class World extends Timeline {
     )
   }
   private spawn(c: Cast, s: Command<'SpawnProjectile'>, ctx: Context) {
+    if (s.aim === 'event' && !ctx.target?.alive) return
     const src = this.sourcePoint(c, s, ctx)
     if (!src) return
     const { from: p, center, base } = src
@@ -1134,6 +1185,8 @@ export class World extends Timeline {
         landingSign: lock?.facing ?? sign,
       }
     }
-    this.projectiles.launch(c, s, p, center, path)
+    const aim =
+      s.aim === 'event' ? ctx.target : s.aim === 'nearest' ? this.nearest(p, 'nearest', c, s) : undefined
+    this.projectiles.launch(c, s, p, center, path, aim, src.mount)
   }
 }

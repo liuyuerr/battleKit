@@ -154,7 +154,11 @@ export function renamePoint(s: Skill, id: string, next: string) {
     for (const step of steps) {
       if (isExtension(step.op)) continue
       if (step.anchor === 'point' && (step.point ?? 'aim') === old) step.point = next
-      if (step.endAnchor === 'point' && (step.endPoint ?? 'aim') === old) step.endPoint = next
+      if (
+        ((step.endAnchor === 'point' || step.shape === 'segment') && (step.endPoint ?? 'aim') === old) ||
+        (step.op === 'PlayCue' && step.endPoint === old)
+      )
+        step.endPoint = next
     }
 }
 

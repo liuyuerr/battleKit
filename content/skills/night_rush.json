@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "id": "night_rush",
+  "name": "双月腾轮",
+  "job": "assassin",
+  "icon": "night_rush",
+  "element": "shadow",
+  "description": "双匕上挑，腾空翻转连切三次，最后双刀扎地，使周围敌人流血。",
+  "category": "双刃与追击",
+  "design": "身体向前跃起，双刃的判定窗随角色移动，按动作帧间隔复击。腾身段提速，翻到顶点时放慢，落地重新开圈，只有落地刀附带流血。",
+  "duration": 64,
+  "cooldown": 88,
+  "buffRefs": [
+    "bleed"
+  ],
+  "steps": {
+    "start": {
+      "op": "Pose",
+      "label": "蓄腿反握",
+      "start": 0,
+      "endExclusive": 8,
+      "pose": "fade_step"
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "压身",
+      "start": 0,
+      "endExclusive": 6,
+      "rate": 0.78
+    },
+    "step": {
+      "op": "Move",
+      "label": "近身起跳",
+      "start": 5,
+      "endExclusive": 20,
+      "distance": 1.79,
+      "curve": "smooth"
+    },
+    "wing": {
+      "op": "PlayCue",
+      "label": "腾身上挑",
+      "start": 7,
+      "cue": "knife_lift",
+      "anchor": "self",
+      "ticks": 12,
+      "scale": 1.11,
+      "sound": false
+    },
+    "fast": {
+      "op": "ActionSpeed",
+      "label": "蹬地加速",
+      "start": 8,
+      "endExclusive": 18,
+      "rate": 1.67
+    },
+    "dash": {
+      "op": "Pose",
+      "label": "挑刀 · 空翻绞击",
+      "start": 8,
+      "endExclusive": 41,
+      "pose": "knife_wheel",
+      "accentAt": 15
+    },
+    "rise": {
+      "op": "AreaQuery",
+      "label": "起跳挑击",
+      "start": 9,
+      "shape": "sector",
+      "radius": 1.94,
+      "angle": 119
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 10,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "wind": {
+      "op": "PlayCue",
+      "label": "错月双轮",
+      "start": 15,
+      "cue": "knife_spiral",
+      "anchor": "self",
+      "ticks": 26,
+      "scale": 1.06,
+      "sound": false
+    },
+    "shadow": {
+      "op": "HitWindow",
+      "label": "轮转三次",
+      "start": 16,
+      "endExclusive": 39,
+      "shape": "circle",
+      "radius": 1.87,
+      "rehit": 8
+    },
+    "hang": {
+      "op": "ActionSpeed",
+      "label": "倒悬",
+      "start": 20,
+      "endExclusive": 25,
+      "rate": 0.7
+    },
+    "drop": {
+      "op": "ActionSpeed",
+      "label": "坠击",
+      "start": 36,
+      "endExclusive": 44,
+      "rate": 1.65
+    },
+    "settle": {
+      "op": "Pose",
+      "label": "双刃落地",
+      "start": 41,
+      "endExclusive": 62,
+      "pose": "knife_land",
+      "accentAt": 4,
+      "poseHold": 2
+    },
+    "bury": {
+      "op": "PlayCue",
+      "label": "落地扎刃",
+      "start": 41,
+      "cue": "twin_drop",
+      "anchor": "self",
+      "ticks": 19,
+      "scale": 1.12,
+      "sound": false
+    },
+    "land": {
+      "op": "AreaQuery",
+      "label": "扎地溅刃",
+      "start": 45,
+      "shape": "circle",
+      "radius": 2.34
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 50,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "翻刃切割",
+      "on": "shadow.hit",
+      "power": 0.42
+    },
+    "wound": {
+      "op": "AddBuff",
+      "label": "留下流血",
+      "on": "end.applied",
+      "buff": "bleed",
+      "target": "hit"
+    },
+    "gleam": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 8,
+      "scale": 0.51,
+      "anchor": "hit",
+      "sound": false
+    },
+    "tick": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "hit.applied",
+      "soundId": "slash",
+      "gain": 0.54,
+      "minGap": 4
+    },
+    "first": {
+      "op": "HitEvent",
+      "label": "提气斩",
+      "on": "rise.hit",
+      "power": 0.56
+    },
+    "end": {
+      "op": "HitEvent",
+      "label": "倒刺钉地",
+      "on": "land.hit",
+      "power": 0.86
+    },
+    "pound": {
+      "op": "PlaySound",
+      "label": "钉地",
+      "on": "land.hit",
+      "soundId": "impact",
+      "gain": 0.58,
+      "minGap": 5
+    },
+    "kick": {
+      "op": "CameraShake",
+      "label": "坠地顿挫",
+      "on": "end.applied",
+      "strength": 0.23,
+      "ticks": 7,
+      "axis": "vertical",
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 24,
+    "distance": 1.9,
+    "targets": 4
+  }
+}

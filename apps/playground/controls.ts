@@ -2,10 +2,11 @@ import type { InputKey } from '../../packages/runtime'
 import type { SkillButtons, Training } from './training'
 import { movement, type Binding } from './shortcuts'
 
-export type Action = 'attack' | 'counter' | 'dodge'
+export type Action = 'attack' | 'basic' | 'counter' | 'dodge'
 type Handlers = {
   paused(): boolean
   selected(): number
+  basic(): number
   counter(): number
   shortcut(code: string): Binding | undefined
   cycle(delta: number): void
@@ -36,6 +37,7 @@ export function controls(handlers: Handlers) {
     }
   }
   function resolve(key: Action | number) {
+    if (key === 'basic') return handlers.basic()
     return key === 'attack' ? handlers.selected() : key === 'counter' ? handlers.counter() : key
   }
   function tap(key: Action | number) {
@@ -134,7 +136,13 @@ export function controls(handlers: Handlers) {
     if (e.repeat) return
     if (code === 'KeyR') handlers.reset()
     else if (code === 'Escape') handlers.settings()
-    else if (typeof binding === 'number' || binding === 'counter' || binding === 'dodge') press(code, binding)
+    else if (
+      typeof binding === 'number' ||
+      binding === 'basic' ||
+      binding === 'counter' ||
+      binding === 'dodge'
+    )
+      press(code, binding)
     else if (binding) handlers[binding]()
   })
   window.addEventListener('keyup', (e) => {

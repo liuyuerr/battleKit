@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "id": "last_light",
+  "name": "残灯收割",
+  "job": "assassin",
+  "icon": "last_light",
+  "element": "shadow",
+  "description": "扑向最虚弱的敌人，从上方倒握双刃刺下。击杀回血，幸存者易伤。",
+  "category": "双刃与追击",
+  "design": "按剩余生命比例选一人。蓄腿后读名单，从目标附近落下，仅在残血者还在刀下时命中。击杀返还生命，未击杀则附加易伤。",
+  "duration": 48,
+  "cooldown": 78,
+  "buffRefs": [
+    "vulnerable"
+  ],
+  "steps": {
+    "gather": {
+      "op": "Pose",
+      "label": "蓄影",
+      "start": 0,
+      "endExclusive": 8,
+      "pose": "fade_step"
+    },
+    "pick": {
+      "op": "FindTarget",
+      "label": "寻找残血",
+      "start": 0,
+      "list": "prey",
+      "shape": "circle",
+      "radius": 3.4,
+      "maxTargets": 1,
+      "sort": "lowestHpRatio"
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "审视破绽",
+      "start": 2,
+      "endExclusive": 8,
+      "rate": 0.75
+    },
+    "flight": {
+      "op": "PlayCue",
+      "label": "空中换步",
+      "start": 7,
+      "cue": "afterimage",
+      "anchor": "self",
+      "ticks": 9,
+      "scale": 1,
+      "sound": false
+    },
+    "dark": {
+      "op": "SceneDim",
+      "label": "压暗背景",
+      "start": 8,
+      "opacity": 0.37,
+      "ticks": 24,
+      "fadeIn": 3,
+      "fadeOut": 5,
+      "bindCast": true
+    },
+    "strike": {
+      "op": "Pose",
+      "label": "腾空反握双匕",
+      "start": 8,
+      "endExclusive": 45,
+      "pose": "knife_dive",
+      "accentAt": 9,
+      "poseHold": 3
+    },
+    "launch": {
+      "op": "TargetOperation",
+      "label": "取猎物位置",
+      "start": 8,
+      "list": "prey"
+    },
+    "shadow": {
+      "op": "PlayCue",
+      "label": "黑羽掠颈",
+      "start": 15,
+      "cue": "reaper_feather",
+      "anchor": "self",
+      "ticks": 24,
+      "scale": 1.13,
+      "sound": false
+    },
+    "slash": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 16,
+      "soundId": "slash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "read": {
+      "op": "TargetOperation",
+      "label": "读回猎物",
+      "start": 17,
+      "list": "prey"
+    },
+    "alive": {
+      "op": "TargetOperation",
+      "label": "检查存活",
+      "start": 18,
+      "list": "prey"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 28,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "lock": {
+      "op": "PlayCue",
+      "label": "瞄准标记",
+      "on": "pick.found",
+      "cue": "reticle",
+      "ticks": 17,
+      "scale": 0.63,
+      "anchor": "hit",
+      "sound": false
+    },
+    "test": {
+      "op": "AreaQuery",
+      "label": "影刃距离",
+      "on": "read.each",
+      "anchor": "self",
+      "shape": "circle",
+      "radius": 1.54,
+      "onlyEventTarget": true
+    },
+    "kill": {
+      "op": "HitEvent",
+      "label": "收割",
+      "on": "test.hit",
+      "power": 1.88
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "kill.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.68,
+      "anchor": "hit",
+      "sound": false
+    },
+    "reward": {
+      "op": "Heal",
+      "label": "收割回复",
+      "on": "kill.kill",
+      "target": "self",
+      "power": 1.15
+    },
+    "petals": {
+      "op": "PlayCue",
+      "label": "灯火回归",
+      "on": "kill.kill",
+      "cue": "petals",
+      "ticks": 23,
+      "scale": 0.85,
+      "anchor": "self",
+      "sound": false
+    },
+    "debuff": {
+      "op": "AddBuff",
+      "label": "存活时易伤",
+      "on": "alive.each",
+      "buff": "vulnerable",
+      "target": "hit",
+      "when": "kill.applied && !kill.kill"
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "kill.applied",
+      "ticks": 2
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "kill.applied",
+      "strength": 0.22,
+      "axis": "both",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "harvested": {
+      "op": "EmitSignal",
+      "label": "收割成功",
+      "on": "kill.kill",
+      "when": "!harvested.start",
+      "order": 10,
+      "signal": "harvested",
+      "hudText": "收割成功"
+    },
+    "mercy": {
+      "op": "EmitSignal",
+      "label": "残敌易伤",
+      "on": "debuff.applied",
+      "when": "!mercy.start",
+      "order": 10,
+      "signal": "mercy",
+      "hudText": "残敌易伤"
+    },
+    "face": {
+      "op": "FaceTarget",
+      "label": "转向猎物",
+      "on": "launch.each",
+      "target": "hit",
+      "order": -1
+    },
+    "step": {
+      "op": "Teleport",
+      "label": "落在猎物身前",
+      "on": "launch.each",
+      "anchor": "hit",
+      "distance": -0.74
+    }
+  },
+  "demo": {
+    "frame": 19,
+    "distance": 2.05,
+    "targets": 4
+  }
+}

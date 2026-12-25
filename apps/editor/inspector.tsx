@@ -39,7 +39,15 @@ import {
   isExtension,
   isId,
 } from '../../packages/schema/catalog'
-import { ICONS, isHitEvent, type InputKey, type Step, type Skill } from '../../packages/schema/model'
+import {
+  ICONS,
+  JOBS,
+  JOB_NAMES,
+  isHitEvent,
+  type InputKey,
+  type Step,
+  type Skill,
+} from '../../packages/schema/model'
 import { asset } from '../../packages/renderer/assets'
 import { hasSprite } from '../../packages/renderer/sprites'
 import { signals, stepSignals } from '../../packages/compiler'
@@ -845,6 +853,33 @@ function SkillEditor({ d }: { d: Desk }) {
         </Row>
         <Row title="技能 ID">
           <TextBox name="技能 ID" mono value={s.id} onChange={(id) => patch({ id })} />
+        </Row>
+        <Row title="角色" hint="选择演示角色及武器。通用技能沿用当前角色。">
+          <Choice
+            name="角色"
+            options={[['', '通用'], ...JOBS.map((job) => [job, JOB_NAMES[job]] as const)]}
+            value={s.job ?? ''}
+            onChange={(job) => patch({ job: (job || undefined) as Skill['job'] })}
+          />
+        </Row>
+        <Row title="职业奥义" hint="标识大招，伤害、冷却和施法规则仍由技能配置决定。">
+          <Switch
+            label="职业奥义"
+            checked={!!s.ultimate}
+            onChange={(enabled) => patch({ ultimate: enabled || undefined })}
+          />
+        </Row>
+        <Row title="施法提示" hint="控制演武场图标和进度提示。按住、松开和提前收招仍由输入窗口和跳转控制。">
+          <Choice
+            name="施法提示"
+            options={[
+              ['', '自动识别'],
+              ['charge', '蓄力'],
+              ['channel', '持续施法'],
+            ]}
+            value={s.castMode ?? ''}
+            onChange={(mode) => patch({ castMode: (mode || undefined) as Skill['castMode'] })}
+          />
         </Row>
         <Row title="动作类型" hint="沉默仅限制技能，定身限制闪避及自身位移。">
           <Choice

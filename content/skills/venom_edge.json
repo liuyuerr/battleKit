@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "id": "venom_edge",
+  "name": "蛇牙滑刺",
+  "job": "assassin",
+  "icon": "venom_edge",
+  "element": "poison",
+  "description": "贴地滑进，双刃挑开脚踝并下毒。有流血时消耗一层，毒液溅向周围。",
+  "category": "双刃与追击",
+  "design": "滑行中以窄扇面选一个人。先上毒，再取走一层自己的流血，让毒液从敌人身上向外传。先放折刃三闪或双月腾轮可观察扩散。",
+  "duration": 42,
+  "cooldown": 54,
+  "buffRefs": [
+    "bleed",
+    "poison"
+  ],
+  "steps": {
+    "body": {
+      "op": "Pose",
+      "label": "低身双牙刺",
+      "start": 0,
+      "endExclusive": 40,
+      "pose": "knife_slide",
+      "accentAt": 12,
+      "poseHold": 2
+    },
+    "press": {
+      "op": "Move",
+      "label": "前探",
+      "start": 2,
+      "endExclusive": 13,
+      "distance": 0.89,
+      "curve": "smooth"
+    },
+    "blade": {
+      "op": "PlayCue",
+      "label": "双刃淬毒",
+      "start": 8,
+      "cue": "toxin_edge",
+      "anchor": "self",
+      "ticks": 19,
+      "scale": 1,
+      "sound": false
+    },
+    "cut": {
+      "op": "AreaQuery",
+      "label": "近身刺一人",
+      "start": 12,
+      "anchor": "self",
+      "shape": "sector",
+      "radius": 2.08,
+      "angle": 79,
+      "maxTargets": 1
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "刺入",
+      "start": 12,
+      "soundId": "hit",
+      "gain": 0.65,
+      "minGap": 6
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 26,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "淬毒刺",
+      "on": "cut.hit",
+      "power": 1.01
+    },
+    "apply": {
+      "op": "AddBuff",
+      "label": "基础中毒",
+      "on": "hit.applied",
+      "buff": "poison",
+      "target": "hit"
+    },
+    "drain": {
+      "op": "RemoveBuff",
+      "label": "消耗一层自己的流血",
+      "on": "hit.applied",
+      "order": 1,
+      "buff": "bleed",
+      "source": "own",
+      "target": "hit",
+      "stacks": 1
+    },
+    "spray": {
+      "op": "AreaQuery",
+      "label": "血液携毒向外扩散",
+      "on": "drain.removed",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.73
+    },
+    "spread": {
+      "op": "AddBuff",
+      "label": "扩散中毒",
+      "on": "spray.hit",
+      "buff": "poison",
+      "target": "hit"
+    },
+    "poison": {
+      "op": "PlayCue",
+      "label": "毒舌",
+      "on": "apply.applied",
+      "cue": "spark",
+      "anchor": "hit",
+      "ticks": 12,
+      "scale": 0.8,
+      "sound": false
+    },
+    "cloud": {
+      "op": "PlayCue",
+      "label": "伤口喷溅",
+      "on": "spray.start",
+      "cue": "toxin_edge",
+      "anchor": "hit",
+      "ticks": 13,
+      "scale": 0.87,
+      "sound": false
+    },
+    "pulse": {
+      "op": "PlayCue",
+      "label": "传毒反馈",
+      "on": "spread.applied",
+      "cue": "spark",
+      "anchor": "hit",
+      "ticks": 16,
+      "scale": 0.65,
+      "sound": false
+    },
+    "note": {
+      "op": "PlaySound",
+      "label": "扩散音",
+      "on": "spray.start",
+      "soundId": "buff",
+      "gain": 0.65,
+      "minGap": 6
+    },
+    "contagion": {
+      "op": "EmitSignal",
+      "label": "血引扩散",
+      "on": "drain.removed",
+      "when": "!contagion.start",
+      "order": 10,
+      "signal": "contagion",
+      "hudText": "血引扩散"
+    }
+  },
+  "demo": {
+    "frame": 15,
+    "distance": 1.6,
+    "targets": 4
+  }
+}

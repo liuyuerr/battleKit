@@ -22,6 +22,7 @@
 | --- | --- |
 | 找人并立即加标记 | 用 `FindTarget` 的 `each` 触发 `PlayCue` 或 `AddBuff`。只作用于第一人就监听 `found` |
 | 延迟逐人施放、分主次效果 | 另设 `TargetOperation` 读取同名 `list`。前 `maxTargets` 人逐个发 `each`，其余逐个发 `rest`。找不到人发一次 `empty` |
+| 逐个闪身刻印 | 百影归鞘令 `TargetOperation.consumeTargets=true`。派发回调前从名单取走前 `maxTargets` 名有效目标，嵌套或再次读取都跳过已取者。默认关闭，日志仍显示本次读取时的完整名单 |
 | 固定预警位置，目标走开也不变 | 用 `CapturePoint` 记录世界位置。目标列表只保存角色身份 |
 | 直接判断命中 | `AreaQuery` 查一次，`HitWindow` 按帧查并记录重复命中间隔。`Chain` 每跳排除已访问者，按新原点重选 |
 | 选完后继续查找 | 再执行一次 `FindTarget`，同名结果覆盖。需要同时保留前后两批就使用两个列表名 |

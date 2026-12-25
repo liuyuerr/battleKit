@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "id": "astral_gate",
+  "name": "星渊坍缩",
+  "job": "mage",
+  "castMode": "channel",
+  "ultimate": true,
+  "icon": "astral_gate",
+  "element": "shadow",
+  "description": "按住聚敌，松开坍缩。满条且侵蚀三次，追加坠星。",
+  "category": "法师奥义",
+  "design": "黑洞定在起手时记录的位置。范围、牵引原点和最后的坠星共用一个坐标。按实际扣血次数累计能量，格挡不算。松键收起黑洞，检查引导时间和能量，只有两者都达标才追加陨星。",
+  "duration": 153,
+  "cooldown": 352,
+  "buffRefs": [
+    "armor"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "面向聚敌中心",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
+    "place": {
+      "op": "CapturePoint",
+      "label": "黑洞中心",
+      "start": 0,
+      "slot": "gate",
+      "anchor": "nearest",
+      "forward": 1.08
+    },
+    "lift": {
+      "op": "Pose",
+      "label": "悬空引星",
+      "start": 0,
+      "endExclusive": 101,
+      "pose": "staff_orbit",
+      "accentAt": 28,
+      "poseHold": 9
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "展开黑洞",
+      "start": 0,
+      "endExclusive": 9,
+      "rate": 0.75
+    },
+    "ready": {
+      "op": "InputWindow",
+      "label": "引导完成",
+      "start": 0,
+      "endExclusive": 99,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 75
+    },
+    "hum": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 0,
+      "soundId": "charge",
+      "gain": 0.74,
+      "minGap": 5
+    },
+    "present": {
+      "op": "InputWindow",
+      "label": "确认起手输入",
+      "start": 0,
+      "endExclusive": 2,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 1
+    },
+    "ward": {
+      "op": "AddBuff",
+      "label": "聚能霸体",
+      "start": 1,
+      "buff": "armor",
+      "target": "self"
+    },
+    "dots": {
+      "op": "PlayCue",
+      "label": "星屑浮动",
+      "start": 8,
+      "cue": "pulse",
+      "ticks": 9,
+      "scale": 0.84,
+      "anchor": "point",
+      "sound": false,
+      "point": "gate",
+      "repeat": 9,
+      "every": 11
+    },
+    "pull": {
+      "op": "AreaQuery",
+      "label": "引导范围",
+      "start": 8,
+      "anchor": "point",
+      "shape": "circle",
+      "radius": 3.47,
+      "point": "gate",
+      "repeat": 9,
+      "every": 11
+    },
+    "dark": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 8,
+      "ticks": 100,
+      "opacity": 0.32,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "release": {
+      "op": "InputWindow",
+      "label": "松键收束",
+      "start": 10,
+      "endExclusive": 99,
+      "input": "attack",
+      "mode": "release",
+      "bufferTicks": 14
+    },
+    "empty": {
+      "op": "Transition",
+      "label": "无按键直接收束",
+      "start": 10,
+      "to": 101,
+      "when": "!present.accept"
+    },
+    "collapse": {
+      "op": "BeginStage",
+      "label": "黑洞收束",
+      "start": 101
+    },
+    "shade": {
+      "op": "SceneDim",
+      "label": "压暗背景",
+      "start": 101,
+      "opacity": 0.43,
+      "ticks": 21,
+      "fadeIn": 3,
+      "fadeOut": 5,
+      "bindCast": true
+    },
+    "fast": {
+      "op": "ActionSpeed",
+      "label": "法杖落下",
+      "start": 101,
+      "endExclusive": 111,
+      "rate": 2
+    },
+    "slam": {
+      "op": "Pose",
+      "label": "倒转法杖压星",
+      "start": 101,
+      "endExclusive": 145,
+      "pose": "staff_collapse",
+      "accentAt": 8,
+      "poseHold": 4
+    },
+    "blast": {
+      "op": "AreaQuery",
+      "label": "坍缩冲击",
+      "start": 109,
+      "anchor": "point",
+      "shape": "circle",
+      "radius": 3.52,
+      "point": "gate"
+    },
+    "nova": {
+      "op": "PlayCue",
+      "label": "视界坍缩",
+      "start": 109,
+      "cue": "implosion",
+      "anchor": "point",
+      "ticks": 26,
+      "scale": 1.48,
+      "sound": false,
+      "point": "gate"
+    },
+    "thump": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 109,
+      "soundId": "impact",
+      "gain": 0.88,
+      "minGap": 5
+    },
+    "after": {
+      "op": "SpawnProjectile",
+      "label": "碎星追击",
+      "start": 110,
+      "projectile": "Gate_Star",
+      "anchor": "point",
+      "point": "gate",
+      "offsetY": 4.5,
+      "when": "ready.accept && var:energy>=3"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 117,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "exit": {
+      "op": "Transition",
+      "label": "结束引导",
+      "on": "release.accept",
+      "to": 101
+    },
+    "seal": {
+      "op": "PlayCue",
+      "label": "咒纹展开",
+      "on": "place.captured",
+      "cue": "sigil",
+      "anchor": "point",
+      "ticks": 26,
+      "scale": 1.25,
+      "sound": false,
+      "point": "gate",
+      "bindCast": true
+    },
+    "drag": {
+      "op": "Knockback",
+      "label": "吸向星门中心",
+      "on": "pull.hit",
+      "force": -0.43,
+      "anchor": "point",
+      "point": "gate"
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "引导侵蚀",
+      "on": "pull.hit",
+      "power": 0.19
+    },
+    "count": {
+      "op": "SetVariable",
+      "label": "记录侵蚀次数",
+      "on": "cut.applied",
+      "variable": "energy",
+      "change": "add",
+      "value": 1
+    },
+    "glow": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "cut.applied",
+      "cue": "spark",
+      "ticks": 5,
+      "scale": 0.21,
+      "anchor": "hit",
+      "sound": false
+    },
+    "ring": {
+      "op": "PlayCue",
+      "label": "星核凝聚",
+      "on": "ready.accept",
+      "cue": "focus",
+      "anchor": "self",
+      "ticks": 18,
+      "scale": 1.1,
+      "sound": false
+    },
+    "chime": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "ready.accept",
+      "soundId": "buff",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "坍缩",
+      "on": "blast.hit",
+      "power": 1.98
+    },
+    "end": {
+      "op": "AreaQuery",
+      "label": "碎星扩散",
+      "on": "after.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 3.7
+    },
+    "extra": {
+      "op": "HitEvent",
+      "label": "追加星落",
+      "on": "end.hit",
+      "power": 2.28
+    },
+    "shatter": {
+      "op": "PlayCue",
+      "label": "碎星落下",
+      "on": "after.expire",
+      "cue": "shatter",
+      "ticks": 19,
+      "scale": 1.32,
+      "anchor": "hit",
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "hit.applied",
+      "strength": 0.26,
+      "axis": "vertical",
+      "ticks": 12,
+      "punch": 0.02,
+      "minGap": 10
+    },
+    "aftershock": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "extra.applied",
+      "strength": 0.29,
+      "axis": "both",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "open": {
+      "op": "SpawnProjectile",
+      "label": "撑开黑洞",
+      "on": "place.captured",
+      "projectile": "Void_Gate",
+      "anchor": "point",
+      "point": "gate"
+    },
+    "endgate": {
+      "op": "EndProjectile",
+      "label": "关闭黑洞",
+      "on": "collapse.start",
+      "launcher": "open"
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "星雨落地",
+      "on": "after.expire",
+      "cue": "implosion",
+      "anchor": "hit",
+      "ticks": 23,
+      "scale": 1.23,
+      "sound": false
+    },
+    "unward": {
+      "op": "RemoveBuff",
+      "label": "收束时解除霸体",
+      "on": "collapse.start",
+      "buff": "armor",
+      "target": "self",
+      "source": "own"
+    },
+    "energy_ready": {
+      "op": "EmitSignal",
+      "label": "侵蚀达标",
+      "on": "cut.applied",
+      "when": "var:energy>=3 && !energy_ready.start",
+      "order": 10,
+      "signal": "energy_ready",
+      "hudText": "侵蚀达标"
+    },
+    "star_ready": {
+      "op": "EmitSignal",
+      "label": "坠星就绪",
+      "on": "ready.accept",
+      "when": "var:energy>=3 && !star_ready.start",
+      "order": 10,
+      "signal": "star_ready",
+      "hudText": "坠星就绪"
+    },
+    "star_fall": {
+      "op": "EmitSignal",
+      "label": "追加坠星",
+      "on": "after.start",
+      "when": "!star_fall.start",
+      "order": 10,
+      "signal": "star_fall",
+      "hudText": "追加坠星"
+    }
+  },
+  "demo": {
+    "frame": 107,
+    "distance": 4.28,
+    "targets": 6,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 86
+      }
+    ]
+  }
+}

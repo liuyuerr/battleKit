@@ -35,8 +35,8 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 | `content/buffs/*.json` | 独立公共定义，文件名去掉扩展名即 ID。在 `data/buffs.json` 中按 ID 组织 |
 | `linkBuffs(author, library)` | 仅需解析公共状态时使用。`buffRefs` 中的 ID 不能重复，也不能与 `buffs` 中的 ID 重名 |
 | `linkProjectiles(author, projectiles, buffs)` | 编译前从项目库展开缺少的投射物，再解析 `buffRefs`。同名投射物优先取技能内定义。接入侧可先调用 `validateProjectileLibrary(projectiles)` 校验整库 |
-| `data/projectiles.json` | 11 个公共原型，按资源 ID 索引。源文件见 [投射物库](../content/projectiles.json)，打包后的单技能无需加载整库 |
-| `data/skills.json` | 19 个精简对象的数组。用 `JSON.parse` 后逐项 `compile`，或 HTTP gzip 传整份。仅从集合读取一个技能时可按 `id` 查找 |
+| `data/projectiles.json` | 29 个公共原型，按资源 ID 索引。源文件见 [投射物库](../content/projectiles.json)，打包后的单技能无需加载整库 |
+| `data/skills.json` | 53 个精简对象的数组。用 `JSON.parse` 后逐项 `compile`，或 HTTP gzip 传整份。仅从集合读取一个技能时可按 `id` 查找 |
 | `decodeSkill(data)` | 异步接收单份 JSON 字符串、ArrayBuffer 或 Uint8Array，自动识别 gzip，返回校验过的对象 |
 | `compile(object)` · `loadProgram(data)` | 前者校验对象后编译，后者从字节或字符串异步完成读取、校验、编译 |
 | `diagnose(value)` · `validate(value)` | 前者列出含路径的错误和警告，后者遇到错误抛出 `InvalidSkill`。类型正确后仍需校验引用、帧区间与行为 |
@@ -66,10 +66,10 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 
 | 分工 | 命令 | 约定 |
 | --- | --- | --- |
-| 动作与位移 | `Pose`、`Move`、`Teleport`、`FaceTarget` | 动画姿势与位移分开，朝向沿 ±X。正向位移乘面向，纵深使用 Z |
+| 动作与位移 | `Pose`、`ActionSpeed`、`Move`、`Teleport`、`FaceTarget` | 动画姿势与位移分开，朝向沿 ±X。正向位移乘面向，纵深使用 Z |
 | 目标 | `FindTarget`、`TargetOperation` | [按阵营、范围和优先级保存名单，再逐人执行](targeting.md)。不产生碰撞命中 |
 | 判定 | `HitWindow`、`AreaQuery`、`Chain` | 逐帧命中窗口、即时区域查询、逐跳重选的连锁。均发出 `<步骤>.hit` |
-| 弹道 | `CapturePoint`、`SpawnProjectile` | [记录位置、指定对象与挂点](projectiles.md)，支持直线、追踪、环绕、抛物线、坠落、往返波环和独立动作。`.hit` 携带目标，`.expire` 携带终点，可再做范围判定 |
+| 弹道 | `CapturePoint`、`SpawnProjectile`、`EndProjectile` | [记录位置、指定对象与挂点](projectiles.md)，支持直线、追踪、环绕、抛物线、坠落、往返波环和独立动作。`.hit` 携带目标，`.expire` 携带终点，可再做范围判定 |
 | 效果请求 | `HitEvent`、`Heal`、`Knockback` | 项目接收命中、回复和控制请求，决定执行结果 |
 | 扩展示例 | `Summon` | 创建临时实体，按世界帧发出 pulse 和 expire，可在收招后继续工作 |
 | 状态 | `AddBuff`、`RemoveBuff`、`SettleBuff` | 施加、分层消耗或移除、提前结算 |
@@ -79,19 +79,32 @@ console.log(world.stats.damage, world.enemies[0].hp) // 240 760
 
 命令字段、范围、默认值和信号收录在 `runtime/commands.json`。完整工程中可运行 `npm run -s battle -- commands AddBuff --json`，替换名称查看其他类型。配置不得嵌入脚本。旧稿的 `Damage` 在编译时归一为 `HitEvent`。通过 `registerCommand` 注册可信瞬时命令，表单、Schema、校验器、CLI、AI 参数表和信号订阅共用其声明。`EmitSignal` 只把消息交给宿主，消息接收失败不会替代伤害或状态执行。当前命令集没有 QTE、UI 交互、行为树专用类型。
 
+### 位置、连线与手动结束
+
+- `Teleport` 默认为相对自身位移。事件里可用 `anchor: "hit"` 贴近目标，回程用 `anchor: "point"`、`point` 和 `distance: 0` 回到起手点。`Knockback` 可指定记录点作为中心，负值向中心牵引。每次从记录点计算的拉力最多覆盖当时的距离。
+- `shape: "segment"` 将当前原点与 `endPoint` 指定的记录位置连成一条带宽度的线。`radius` 是半宽，两端为半圆，端点重合时退化成圆。命中计入目标半径。缺失终点时跳过。`PlayCue.endPoint` 可让牵丝、霜脊和日轮追焰与实际判定对齐。
+- `EndProjectile.launcher` 是发射步骤 ID。找到本次施法下该步骤最后一枚仍在场的投射物，先移出有效集合，同步触发发射步骤的 `expire`，再触发结束步骤的 `ended`。找不到时只发 `empty`。强制销毁保留原来的不派发 `expire` 语义。
+- `castMode`、`ultimate` 和角色 `EmitSignal.hudText` 用于宿主提示。长按、松开与接续由实际输入窗口判定。演武场用本次施法的 `observeStep` 获取通过条件检查的提示，旧施法的延迟事件不会覆盖新卡片。
+
 ### 投射物动作
 
 [御剑归锋](projectiles.md)使用 `motion: "actions"`。每枚弹体拥有独立局部帧和目标，`startAction` 指向入口。投射物不会占用角色的 `cast`。在只接调度器的项目中，`SpawnProjectile` 的实现还需要驱动弹体局部命令。加载预编译计划时声明实际支持的 `MoveProjectile`、`FindTarget`、`HitEvent`、`PlayCue` 和 `EmitSignal`。与角色共用命令名的字段和时机请按 `commands Projectile --json` 的 `actions` 读取。Web 的 `World` 已提供整套执行示例。
 
 ### 时间和条件
 
+每秒 60 个世界帧 W。每次施法独立记录动作帧 F、当前倍率 `cast.rate` 和帧内进度 `cast.phase`。F0 在起手当帧执行。角色的 `job` 用于选择武器与动作，`actionType` 决定沉默等规则，两者可以分别设置。
+
+- `ActionSpeed` 的 `rate` 范围为 0.1～4，省略时为 1.5。生效区间是动作帧 `[start, endExclusive)`。最后开启且尚未结束的区间优先，结束后回落到上一层，全部结束后恢复 1×。
+- 变速同步推进姿势、位移、输入窗口、攻击判定和取消点。每次跨过动作帧都执行该帧，跨越倍率边界时用剩余的世界时间继续计算。慢放时可在同一动作帧内接收按下和松开，持续按住只按实际经过的动作帧累计。
+- 冷却、状态、投射物、召唤物和已播放特效使用各自的世界时间。命中停顿或跳转可截断当前世界帧内的加速推进。跳转清除旧区间，主动取消或中断不会把倍率带给下一招。看 [听风拔剑](../content/skills/wind_draw.json) 的 `quiet` 与 `quick`，对照 [弦月贯星](../content/skills/full_draw.json) 的 `charge` 与 `release`。
+
 - 每次 `step` 对应一个世界帧，初值 -1，第一次为 0。`world.cast(program)` 申请下一帧开始，成功返回施放对象。默认只允许本场玩家。用 `new World({ enemyCasts: true })` 开启敌方施法后可调用 `world.cast(program, world.enemies[0])`。通常需通过冷却、生命、状态锁和当前动作的取消权限检查。`world.cast(program, actor, true)` 供强制切换使用，只跳过冷却和占用检查。
 - 每帧依次处理可选打断、状态到期与周期、击退、玩家输入与双方动作、训练来袭、投射物、临时实体、跳转。推进动作帧时先处理到期区间的结束信号，再执行本帧的定时步骤。`BeginStage` 必须填 `start`，在这些定时步骤中优先检查它的 `when`。条件不成立则立即收招。其余按帧事件依 `order` 及稳定 ID 升序执行。持续事件使用 `[start, endExclusive)`，先开启区间，再推进本帧动作和移动、输入、窗口判定。`AreaQuery` 属于执行时立即查询。信号监听同步执行。
 - `HitStop` 令后续指定帧暂停当前动作。按键边沿、状态、弹道仍随世界更新。`Transition` 只允许向后续动作帧跳转，或用 -1 结束，下一次动作推进时生效。跳转清理旧区间，已跳过的帧不会补发。`interrupt` 停止动作，不合成正常结束事件。已施加的状态继续，弹道依 `onInterrupt` 继续或销毁。
-- `InputWindow` 的 `hold` 要求连续动作帧，`press` 和 `release` 按世界帧缓存边沿，`bufferTicks` 是可提前的帧数。一个边沿只被消费一次。成功发 `.accept`，未接续自然结束发 `.miss`。网页把正在施放的技能键或触屏「施放」映射为 `attack`，把闪避键或闪避按钮映射为 `dodge`。默认 K 闪避、J 独立施放影遁反击。网页宿主按 `apps/playground/loadout.json` 中的技能槽和快捷键建立查找表。Tab 与 Shift+Tab 只切换选择。其他技能按键不能延续先前的蓄力或确认其连击。蓄力由技能的 `InputWindow` 决定，填 `input=attack`、`mode=hold` 和 `holdTicks`。旧稿 `charge` 会从同一次攻击输入获得兼容映射。独立宿主可以自行映射语义按键。
+- `InputWindow` 的 `hold` 要求连续动作帧，`press` 和 `release` 按世界帧缓存边沿，`bufferTicks` 是可提前的帧数。一个边沿只被消费一次。成功发 `.accept`，未接续自然结束发 `.miss`。网页把正在施放的技能键或触屏「施放」映射为 `attack`，把闪避键或闪避按钮映射为 `dodge`。默认 J 施放职业普攻、K 闪避、L 施放影遁反击。网页宿主按 `content/jobs.json` 和 `apps/playground/loadout.json` 中的技能槽与快捷键建立查找表。Tab 与 Shift+Tab 只切换选择。其他技能按键不能延续先前的蓄力或确认其连击。蓄力由技能的 `InputWindow` 决定，填 `input=attack`、`mode=hold` 和 `holdTicks`。旧稿 `charge` 会从同一次攻击输入获得兼容映射。独立宿主可以自行映射语义按键。
 - `on` 选择触发信号，`when` 在步骤执行时检查条件。`cut.hit` 表示这次施放中已发生的信号，`var:combo>=2` 检查本次计数，`target:burn>=2`、`self:evade` 分别检查当前事件目标和施法者身上对应状态的当前层数。私有状态只读本次技能 ID 和施加者，公共状态按共享范围读取。前置 `!` 取反。
 - `when` 是最长 512 字符的字符串。按 `!`、`&&`、`||` 的优先级求值，可嵌套 16 层括号。支持整数比较 `==`、`>=`、`<=`、`>`、`<`，省略时按 `>=1` 判断。例如 `target:burn && (!self:slow || var:combo>=2)` 要求目标有灼烧，且施法者未减速或连击达到两次。所有分支在编译时校验，执行时按从左到右的顺序短路。没有目标时目标层数为 0。
-- 单条件仍生成格式 1 的预编译计划。含组合条件的计划使用格式 2，需配套更新 `timeline.mjs`。当前 `loadPlan` 可读两种格式。技能作者稿仍为 v1。
+- 含 `ActionSpeed` 的预编译计划使用格式 3。其余计划按条件复杂度使用格式 1 或 2。当前 `loadPlan` 兼容这三种格式。已有接入方需同步更新 `timeline.mjs` 才能播放变速计划。技能作者稿仍为 v1。
 
 ### 命中、伤害与状态
 

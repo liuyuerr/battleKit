@@ -853,9 +853,10 @@ function aiText(d: Desk, format: string) {
       ' 个动作帧。',
     '角色步骤含 op，可选 label、order、disabled、when。区间同时填 start 和 endExclusive。标有 start | on 的命令二选一，选 start 时才可加 repeat、every，多次必填间隔。on 监听信号，不能循环。when 在执行时检查条件，不会等待信号。',
     'HitWindow、AreaQuery 等接触后发 <步骤ID>.hit。例如判定步骤叫 cut，伤害步骤 strike 用 HitEvent 监听 cut.hit，target="hit"。接触特效监听 cut.hit，实际扣血后挂状态监听 strike.applied。另有 strike.blocked、strike.kill。Heal 发送回复请求。攻防、生命和训练倍率由宿主提供。',
-    '选人用 FindTarget 写 list，side 选阵营，sort 排序，maxTargets 限人数。例如步骤 pick 发 pick.found、pick.each 或 pick.empty，选中不计命中。TargetOperation 读同名列表，前 maxTargets 人走 each，其余走 rest，空名单走 empty。日志 targets 保留完整有效名单。',
-    '投射物 ID 为 1～96 位资源名，区分大小写，允许中英文、数字和下划线，非首位还可用 . - / : @ 和空格。JSON Patch 中路径段里的 / 要写成 ~1。SpawnProjectile 的发射原点 anchor 和落点 endAnchor 分开计算。forward 随面向镜像，offsetZ 为世界纵深，offsetY 为高度。斜落用 motion="fall"，先决定锁定地点还是追踪目标。需要预警时先用 CapturePoint 记录位置，发射和落点共用 point。爆炸监听弹体 expire，使用 anchor="hit"。',
+    '选人用 FindTarget 写 list，side 选阵营，sort 排序，maxTargets 限人数。例如步骤 pick 发 pick.found、pick.each 或 pick.empty，选中不计命中。TargetOperation 读同名列表，前 maxTargets 人走 each，其余走 rest，空名单走 empty。日志 targets 保留完整有效名单。consumeTargets=true 可逐次取走前几人。Teleport 可用 anchor="hit" 追到所选目标，再用 anchor="point" 返回。',
+    '投射物 ID 为 1～96 位资源名，区分大小写，允许中英文、数字和下划线，非首位还可用 . - / : @ 和空格。JSON Patch 中路径段里的 / 要写成 ~1。SpawnProjectile 的原点 anchor、起射方向 aim 和落点 endAnchor 分开计算。aim 默认 facing，nearest 从起点瞄准最近敌人，event 瞄准事件目标且无目标时跳过。forward 随面向镜像，offsetZ 为世界纵深，offsetY 为高度。斜落用 motion="fall"，先决定锁定地点还是追踪目标。需要预警时先用 CapturePoint 记录位置，发射和落点共用 point。爆炸监听弹体 expire，使用 anchor="hit"。',
     'AddCancelPoint 分别开放移动和接招。续按用 InputWindow 的 mode="press"。BeginStage 必填 start，按需用 when 检查输入是否已接受。同帧的定时步骤先判段入口，条件不满足立即收招，进入后重置取消权限。其余同批步骤按 order 再按 ID 升序。ArmorWindow 可抗普通受击打断，仍会扣血。',
+    'EndProjectile.launcher 填发射步骤 ID，可在弹体当前位置提前触发该步的 expire，适合二按引爆和单次陷阱。未找到存活弹体则只发 empty。',
     '投射物 onCancel 和 onInterrupt 分别决定主动取消与被打断后的去留。contact=false 跳过接触判定。PlayCue.bindCast 让特效随施法终止。落点预警可在发射后用 anchor="object"、object="shot:发射步骤ID"、bindLanding=true 绑定该枚弹体。查特效起始位置看 cue 日志的 cueX、cueZ。',
     '新稿打击感建议（60 Hz，震屏与近战顿帧按需分别选择）',
     ...impactLevels.map(
@@ -882,6 +883,11 @@ function aiText(d: Desk, format: string) {
       ),
     '当前技能已展开引用。buffs 已有的 ID 直接使用，勿再写入 buffRefs。新增公共状态才用 buffRefs 引用。scope 为 caster 或 target 仍属公共，改定义会影响其他引用者。仅调本次公共跳伤用 AddBuff.factor。公共状态只允许监听 buff.<id>.applied，私有状态另支持 full、tick、expire、remove。kind="shield" 的 value 填每层吸收点数。',
     'AddBuff 入区即挂可监听范围步骤 .hit，实际扣血才挂用命中事件 .applied。按帧给自己用 start 和 target="self"。when 可用已发生的信号、self:名称、target:名称、var:名称>=2。按 !、&&、|| 的优先级判断，可用括号分组，例如 target:burn && (!self:slow || var:combo>=2)。moveRate、dealtRate、takenRate、healRate 分别是移速、伤害、承伤、受治疗的每层增量，-0.2 表示降低 20%。',
+    'job 决定演示角色和武器。swordsman 长剑、assassin 双刃、archer 长弓、mage 法杖。通用动作省略 job。远程发射时按动作选择 bow、dagger、staff 等挂点。',
+    'ActionSpeed 在动作帧区间 [start,endExclusive) 内调整施法者的动作倍率 rate（0.1～4）。位移、输入持续帧、判定和取消点一起变速。蓄力要按动作帧累计，按下与松开按世界帧缓存。独立弹体、冷却、状态和 HitStop 仍按世界帧推进。',
+    '用 ultimate=true 标记职业奥义，标识仅影响显示。需要按住再释放的技能用 castMode="charge" 标记蓄力，按住期间持续生效的用 castMode="channel"。该字段只控制演武场提示，实际行为用 InputWindow 和 Transition 等步骤编排。',
+    '用角色 EmitSignal.hudText 显示本次施法真实触发的分支，最多 12 字。EndProjectile.launcher 填发射步骤 ID，提前结束最后一枚存活弹体并同步触发原发射步骤的 expire。TargetOperation.consumeTargets 可在本次施法逐次取走名单中的目标。',
+    '两点连线用 shape="segment" 和 endPoint 指向 CapturePoint 保存的终点，radius 为半宽。PlayCue 可共用 endPoint。Teleport 可从 hit 或 point 定位，Knockback 指定 point 时负值向记录点牵引。',
     'actionType 默认 skill，basic 为普攻，dodge 为闪避。沉默允许普攻与闪避，定身限制移动与闪避，眩晕打断，冰冻暂停。中毒用 poison 元素。',
     '公共 Buff 库（仅供查阅，补丁只改当前技能） ' + JSON.stringify(d.buffLibrary),
     '当前技能校验允许的信号（实际触发取决于配置和分支） ' + signals(d.skill).join(' '),
@@ -1051,12 +1057,14 @@ function Help({ d }: { d: Desk }) {
             选中来源步骤，在「关联事件」里选择触发点并添加命令，编辑器自动写入监听事件。「闪电风暴」的雷云可以独立计时。选「放出雷云」，展开「落雷索敌」改首帧、间隔和次数。
           </p>
           <p>
-            点击「试玩」带入当前技能。新稿未装槽时可直接点右下角「施放」，也可点「键位」装备并保存。 Tab
-            或点图标只选择技能。按图标上的键施放，连击松开再按，蓄力长按。试玩需手动输入。 默认 WASD 移动，J
-            反击，K 闪避，G 演示连招，I 切换对手，H 在木桩模式模拟受击，R 复位。
+            点击「试玩」带入当前技能。用技能名旁的「施放」试招，或点「键位」装备并保存。Tab
+            或点图标选择技能，按图标上的键直接施放，接段再按同一键，蓄力长按。点左上角的职业名切换技能栏。
+            默认 WASD 移动，J 普攻（长按连击），K 闪避，L 反击，G 演示连招，I 切换对手，H
+            在木桩模式模拟受击，R 复位。
           </p>
           <p>
-            动作时间轴包含开始帧，不包含结束帧。技能播放按 60 Hz 推进，命中停顿期间世界时间和状态周期继续。
+            动作时间轴包含开始帧，不包含结束帧。世界帧 W 每秒推进 60 次。「动作变速」调整动作帧 F
+            的推进速度，例如 2× 会逐一执行经过的两帧。命中停顿期间世界时间和状态周期继续。
           </p>
         </div>
         <div className="shortcuts">

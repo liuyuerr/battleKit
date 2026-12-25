@@ -2,20 +2,22 @@
   "version": 1,
   "id": "heavy_strike",
   "name": "裂地重击",
+  "job": "swordsman",
+  "castMode": "charge",
   "icon": "heavy_strike",
   "element": "physical",
-  "description": "点按技能键快斩，按住 24 帧蓄满后震地击退。两种攻击都会造成流血，蓄满后流血也享受强化。",
+  "description": "蓄满震地，早松改横斩。两式都让敌人流血，击碎自己的冰冻可增伤。",
   "category": "近战与连段",
-  "design": "前 36 帧蓄力，可被打断。F36～50 霸体，F46 执行轻击或重击。实际造成伤害才施加流血，按命中时的攻击强度每 30 帧跳伤，共三次。F50 可走或接招，离开后仍会流血。 点按走平斩。蓄满瞬间收光压暗，举剑越过头顶后下砸。地裂跟落点，火星跟接触，裂光与纵向震动只跟实际伤害。",
+  "design": "前 36 帧蓄力，可被打断。F36～50 霸体，F46 执行轻击或重击。实际造成伤害才施加流血，按命中时的攻击强度每 30 帧跳伤，共三次。F50 可走或接招，离开后仍会流血。 点按走平斩。蓄满瞬间收光压暗，举剑越过头顶后下砸。地裂跟落点，火星跟接触，裂光与纵向震动只跟实际伤害。 攻击倍率先读取自己施加的冰冻，再于伤害生效后移除。环身剑阵刚冻住人时立刻出手，能赶在解冻前碎冰。",
   "duration": 90,
   "cooldown": 102,
   "steps": {
     "wind": {
       "op": "Pose",
-      "label": "蓄势",
+      "label": "双手提剑过顶",
       "start": 0,
       "endExclusive": 36,
-      "pose": "charge"
+      "pose": "sword_charge"
     },
     "warm": {
       "op": "PlayCue",
@@ -35,30 +37,30 @@
       "input": "attack",
       "holdTicks": 24
     },
-    "count": {
-      "op": "SetVariable",
-      "label": "蓄力完成",
-      "on": "hold.accept",
-      "variable": "boost",
-      "change": "set",
-      "value": 1
-    },
-    "boost": {
-      "op": "AddBuff",
-      "label": "强化攻击",
-      "on": "hold.accept",
-      "buff": "might",
-      "target": "self"
-    },
     "raise": {
       "op": "Pose",
-      "label": "举剑下砸",
+      "label": "弓步破地",
       "start": 36,
       "endExclusive": 64,
-      "pose": "slam",
+      "pose": "sword_break",
       "accentAt": 10,
       "poseHold": 2,
       "when": "hold.accept"
+    },
+    "armor": {
+      "op": "ArmorWindow",
+      "label": "挥剑霸体",
+      "start": 36,
+      "endExclusive": 51
+    },
+    "quick": {
+      "op": "Pose",
+      "label": "点按横切",
+      "start": 36,
+      "pose": "sweep",
+      "endExclusive": 59,
+      "accentAt": 10,
+      "when": "!hold.accept"
     },
     "advance": {
       "op": "Move",
@@ -66,6 +68,37 @@
       "start": 37,
       "endExclusive": 45,
       "distance": 0.48
+    },
+    "overhead": {
+      "op": "PlayCue",
+      "label": "坠刃 · 由上劈落",
+      "start": 39,
+      "cue": "cleave",
+      "ticks": 18,
+      "scale": 1.13,
+      "sound": false,
+      "when": "hold.accept",
+      "element": "fire",
+      "bindCast": true,
+      "forward": 0.28
+    },
+    "windup": {
+      "op": "PlaySound",
+      "label": "重刃破风",
+      "start": 42,
+      "soundId": "slash",
+      "gain": 0.94,
+      "minGap": 6,
+      "when": "hold.accept"
+    },
+    "flick": {
+      "op": "PlayCue",
+      "label": "普通斩",
+      "start": 45,
+      "cue": "slash",
+      "ticks": 11,
+      "scale": 0.92,
+      "when": "!hold.accept"
     },
     "heavy": {
       "op": "AreaQuery",
@@ -86,38 +119,83 @@
       "angle": 95,
       "when": "!hold.accept"
     },
-    "massive": {
-      "op": "HitEvent",
-      "label": "重击伤害",
-      "on": "heavy.hit",
-      "power": 1.9
-    },
-    "less": {
-      "op": "HitEvent",
-      "label": "轻击伤害",
-      "on": "light.hit",
-      "power": 0.94
-    },
     "blast": {
       "op": "PlayCue",
       "label": "大地震波",
       "start": 46,
       "cue": "shockwave",
       "ticks": 23,
-      "scale": 1.42,
+      "scale": 0.77,
       "forward": 1,
       "when": "hold.accept",
       "element": "fire",
       "sound": false
     },
-    "flick": {
+    "fault": {
       "op": "PlayCue",
-      "label": "普通斩",
-      "start": 45,
-      "cue": "slash",
-      "ticks": 11,
-      "scale": 0.92,
-      "when": "!hold.accept"
+      "label": "剑锋楔入地面",
+      "start": 46,
+      "cue": "sword_wedge",
+      "ticks": 34,
+      "scale": 1.17,
+      "sound": false,
+      "when": "hold.accept",
+      "element": "fire",
+      "forward": 1
+    },
+    "land": {
+      "op": "PlaySound",
+      "label": "落地闷响",
+      "start": 46,
+      "soundId": "impact",
+      "gain": 1,
+      "minGap": 6,
+      "when": "hold.accept"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 50,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "count": {
+      "op": "SetVariable",
+      "label": "蓄力完成",
+      "on": "hold.accept",
+      "variable": "boost",
+      "change": "set",
+      "value": 1
+    },
+    "boost": {
+      "op": "AddBuff",
+      "label": "强化攻击",
+      "on": "hold.accept",
+      "buff": "might",
+      "target": "self"
+    },
+    "massive": {
+      "op": "HitEvent",
+      "label": "重击伤害",
+      "on": "heavy.hit",
+      "power": 1.9,
+      "buff": "freeze",
+      "metric": "stacks",
+      "source": "own",
+      "perUnit": 1.16,
+      "cap": 1
+    },
+    "less": {
+      "op": "HitEvent",
+      "label": "轻击伤害",
+      "on": "light.hit",
+      "power": 0.94,
+      "buff": "freeze",
+      "metric": "stacks",
+      "source": "own",
+      "perUnit": 1.16,
+      "cap": 1
     },
     "push": {
       "op": "Knockback",
@@ -130,20 +208,6 @@
       "label": "重击停顿",
       "on": "heavy.hit",
       "ticks": 4
-    },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 50,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "armor": {
-      "op": "ArmorWindow",
-      "label": "挥剑霸体",
-      "start": 36,
-      "endExclusive": 51
     },
     "bleed": {
       "op": "AddBuff",
@@ -185,58 +249,6 @@
       "soundId": "buff",
       "gain": 0.68,
       "minGap": 6
-    },
-    "quick": {
-      "op": "Pose",
-      "label": "点按横切",
-      "start": 36,
-      "pose": "sweep",
-      "endExclusive": 59,
-      "accentAt": 10,
-      "when": "!hold.accept"
-    },
-    "overhead": {
-      "op": "PlayCue",
-      "label": "坠刃 · 由上劈落",
-      "start": 39,
-      "cue": "cleave",
-      "ticks": 18,
-      "scale": 1.13,
-      "sound": false,
-      "when": "hold.accept",
-      "element": "fire",
-      "bindCast": true,
-      "forward": 0.28
-    },
-    "windup": {
-      "op": "PlaySound",
-      "label": "重刃破风",
-      "start": 42,
-      "soundId": "slash",
-      "gain": 0.94,
-      "minGap": 6,
-      "when": "hold.accept"
-    },
-    "fault": {
-      "op": "PlayCue",
-      "label": "落地 · 震裂飞石",
-      "start": 46,
-      "cue": "fracture",
-      "ticks": 34,
-      "scale": 1.05,
-      "sound": false,
-      "when": "hold.accept",
-      "element": "fire",
-      "forward": 1
-    },
-    "land": {
-      "op": "PlaySound",
-      "label": "落地闷响",
-      "start": 46,
-      "soundId": "impact",
-      "gain": 1,
-      "minGap": 6,
-      "when": "hold.accept"
     },
     "contact": {
       "op": "PlayCue",
@@ -289,6 +301,62 @@
       "ticks": 6,
       "punch": 0,
       "minGap": 10
+    },
+    "quake_thaw": {
+      "op": "RemoveBuff",
+      "label": "击碎自己的冰封",
+      "on": "massive.applied",
+      "target": "hit",
+      "buff": "freeze",
+      "source": "own"
+    },
+    "quake_shatter": {
+      "op": "PlayCue",
+      "label": "碎冰回响",
+      "on": "quake_thaw.removed",
+      "cue": "shatter",
+      "anchor": "hit",
+      "element": "ice",
+      "ticks": 19,
+      "scale": 1.36,
+      "sound": false
+    },
+    "quake_reward": {
+      "op": "EmitSignal",
+      "label": "碎冰增伤",
+      "on": "quake_thaw.removed",
+      "signal": "quake_reward",
+      "when": "!quake_reward.start",
+      "hudText": "碎冰增伤",
+      "order": 10
+    },
+    "swing_thaw": {
+      "op": "RemoveBuff",
+      "label": "击碎自己的冰封",
+      "on": "less.applied",
+      "target": "hit",
+      "buff": "freeze",
+      "source": "own"
+    },
+    "swing_shatter": {
+      "op": "PlayCue",
+      "label": "碎冰回响",
+      "on": "swing_thaw.removed",
+      "cue": "shatter",
+      "anchor": "hit",
+      "element": "ice",
+      "ticks": 19,
+      "scale": 1.36,
+      "sound": false
+    },
+    "swing_reward": {
+      "op": "EmitSignal",
+      "label": "碎冰增伤",
+      "on": "swing_thaw.removed",
+      "signal": "swing_reward",
+      "when": "!swing_reward.start",
+      "hudText": "碎冰增伤",
+      "order": 10
     }
   },
   "buffs": {
@@ -314,6 +382,7 @@
     ]
   },
   "buffRefs": [
-    "bleed"
+    "bleed",
+    "freeze"
   ]
 }

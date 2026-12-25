@@ -2,9 +2,10 @@
   "version": 1,
   "id": "sanctuary",
   "name": "回春结界",
+  "job": "mage",
   "icon": "sanctuary",
   "element": "wind",
-  "description": "给自己一面 60 点护盾，同时在脚下留下治疗区。演示中 F16 受到 85 点攻击，盾抵消 60 点，剩余损伤由区域内的治疗逐跳恢复。",
+  "description": "获得60点护盾，脚下留下治疗区。站在圈内逐次回血，离开就停止。",
   "category": "独立飞行物",
   "design": "护盾跟随角色，治疗区留在施放地点。区域每 24 帧查询 2.2 米内生命比例最低的两名友方。演示的余伤可以打断施法，已生成的结界仍回复。离开范围会错过治疗。 先亮护盾再开结界。花瓣跟结界脉冲，治疗光和轻音跟实际回复。满血不反复亮治疗光，镜头保持稳定。",
   "duration": 40,
@@ -13,11 +14,21 @@
     "cast": {
       "op": "Pose",
       "start": 0,
-      "endExclusive": 12,
-      "pose": "cast",
+      "endExclusive": 26,
+      "pose": "staff_bloom",
       "label": "引风开阵",
       "accentAt": 10,
-      "poseHold": 1
+      "poseHold": 4
+    },
+    "bud": {
+      "op": "PlayCue",
+      "label": "结界萌动",
+      "start": 0,
+      "cue": "petals",
+      "ticks": 12,
+      "scale": 0.79,
+      "sound": false,
+      "bindCast": true
     },
     "ward": {
       "op": "AddBuff",
@@ -25,15 +36,6 @@
       "buff": "ward",
       "target": "self",
       "label": "先覆护盾"
-    },
-    "cover": {
-      "op": "PlayCue",
-      "on": "ward.applied",
-      "anchor": "self",
-      "cue": "guard",
-      "ticks": 18,
-      "scale": 0.84,
-      "label": "护盾成形"
     },
     "field": {
       "op": "SpawnProjectile",
@@ -48,6 +50,24 @@
       "order": 10,
       "allowMove": true,
       "allowSkill": true
+    },
+    "flower": {
+      "op": "PlayCue",
+      "label": "枝叶生长",
+      "start": 10,
+      "cue": "life_tree",
+      "ticks": 74,
+      "scale": 1.06,
+      "sound": false
+    },
+    "cover": {
+      "op": "PlayCue",
+      "on": "ward.applied",
+      "anchor": "self",
+      "cue": "guard",
+      "ticks": 18,
+      "scale": 0.84,
+      "label": "护盾成形"
     },
     "friends": {
       "op": "FindTarget",
@@ -77,32 +97,6 @@
       "ticks": 20,
       "scale": 0.77,
       "positiveOnly": true,
-      "sound": false
-    },
-    "shelter": {
-      "op": "Pose",
-      "label": "抬手护身",
-      "start": 12,
-      "pose": "guard",
-      "endExclusive": 26
-    },
-    "bud": {
-      "op": "PlayCue",
-      "label": "结界萌动",
-      "start": 0,
-      "cue": "focus",
-      "ticks": 12,
-      "scale": 0.62,
-      "sound": false,
-      "bindCast": true
-    },
-    "flower": {
-      "op": "PlayCue",
-      "label": "结界展开",
-      "start": 10,
-      "cue": "petals",
-      "ticks": 30,
-      "scale": 1.01,
       "sound": false
     },
     "petal_fall": {

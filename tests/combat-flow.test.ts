@@ -24,6 +24,40 @@ const starts = {
   detonate: 8,
   lightning_storm: 15,
   sanctuary: 10,
+  sword_basic: 12,
+  wind_draw: 22,
+  aegis_cut: 105,
+  skyfall: 40,
+  sword_echo: 130,
+  knife_basic: 8,
+  twin_fang: 24,
+  shadow_pass: 16,
+  veil_step: 38,
+  hook_blade: 34,
+  last_light: 28,
+  venom_edge: 26,
+  venom_burst: 32,
+  shade_mark: 23,
+  night_rush: 50,
+  falling_knives: 79,
+  phantom_dance: 105,
+  bow_basic: 13,
+  split_shot: 16,
+  full_draw: 47,
+  vault_shot: 24,
+  pinning_arrow: 19,
+  echo_arrow: 16,
+  hawk_eye: 20,
+  firing_line: 131,
+  thorn_trap: 17,
+  star_rain: 49,
+  spiral_shot: 20,
+  gale_quiver: 20,
+  sun_arrow: 68,
+  staff_basic: 15,
+  frost_step: 42,
+  star_familiar: 79,
+  astral_gate: 117,
 }
 const followup = compile({
   version: 1,
@@ -64,7 +98,8 @@ describe('template cancel contract', () => {
       w.walk(0, 1)
       expect(w.hero.cast?.endReason).toBe('move')
       expect(w.hero.x).toBeCloseTo(x)
-      expect(w.hero.z - z).toBeCloseTo(0.069)
+      const speedBonus = id === 'vault_shot' || id === 'veil_step' ? 0.25 : id === 'phantom_dance' ? 0.2 : 0
+      expect(w.hero.z - z).toBeCloseTo(0.069 * (1 + speedBonus), 5)
       const w2 = new Preview(s, { autoInput: false }).seek(w.time).world
       const previous = w2.hero.cast!
       expect(w2.cast(followup)).toBeTruthy()
@@ -87,9 +122,9 @@ describe('template cancel contract', () => {
     doc.steps.tail = { op: 'PlayCue', start: 0, cue: 'fx/tail', ticks: 150 }
     const p = new Preview(doc)
     const at = (t: number) => p.seek(t).world.effects.map((e) => e.cue)
-    expect(at(32)).toEqual(expect.arrayContaining(['charge', 'fx/echo', 'fx/tail']))
+    expect(at(32)).toEqual(expect.arrayContaining(['cloud_spiral', 'fx/echo', 'fx/tail']))
     const done = at(38)
-    expect(done).not.toContain('charge')
+    expect(done).not.toContain('cloud_spiral')
     expect(done).not.toContain('fx/echo')
     expect(done).toContain('fx/tail')
     const later = at(50)
@@ -98,15 +133,15 @@ describe('template cancel contract', () => {
   })
   it('stops the channel and its linked visual only on an actual interruption', () => {
     const w = new Preview(skill('whirlwind')).seek(24).world
-    expect(w.effects.some((e) => e.cue === 'vortex')).toBe(true)
+    expect(w.effects.some((e) => e.cue === 'turning_edge')).toBe(true)
     const hits = w.stats.hits
     w.walk(1, 0)
-    expect(w.effects.some((e) => e.cue === 'vortex')).toBe(true)
+    expect(w.effects.some((e) => e.cue === 'turning_edge')).toBe(true)
     w.interrupt()
-    expect(w.effects.some((e) => e.cue === 'vortex')).toBe(false)
+    expect(w.effects.some((e) => e.cue === 'turning_edge')).toBe(false)
     for (let i = 0; i < 80; i++) w.step()
     expect(w.stats.hits).toBe(hits)
-    expect(w.effects.some((e) => e.cue === 'vortex')).toBe(false)
+    expect(w.effects.some((e) => e.cue === 'turning_edge')).toBe(false)
   })
 })
 describe('damage interruption is a project rule', () => {

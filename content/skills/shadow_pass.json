@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "id": "shadow_pass",
+  "name": "越影回刺",
+  "job": "assassin",
+  "icon": "shadow_pass",
+  "element": "shadow",
+  "description": "翻过对手，落地转身。途中再按一次，双匕回刺刚才越过的人。",
+  "category": "双刃与追击",
+  "design": "第一段就完成穿身和转向。只存一名近敌，落地朝他转身。第二段在实际位置再验距离，不会转刺另一个人。",
+  "duration": 54,
+  "cooldown": 52,
+  "steps": {
+    "first": {
+      "op": "Pose",
+      "label": "翻肩擦刃",
+      "start": 0,
+      "endExclusive": 18,
+      "pose": "knife_pass",
+      "accentAt": 6
+    },
+    "pick": {
+      "op": "FindTarget",
+      "label": "锁住近身一人",
+      "start": 4,
+      "list": "focus",
+      "shape": "sector",
+      "radius": 2.32,
+      "maxTargets": 1,
+      "sort": "nearest",
+      "angle": 112
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 4,
+      "soundId": "hit",
+      "gain": 0.54,
+      "minGap": 5
+    },
+    "vanish": {
+      "op": "PlayCue",
+      "label": "匕刃抹喉",
+      "start": 4,
+      "cue": "knife_lift",
+      "anchor": "self",
+      "ticks": 10,
+      "scale": 0.78,
+      "sound": false
+    },
+    "shift": {
+      "op": "Move",
+      "label": "踩肩翻越",
+      "start": 4,
+      "endExclusive": 15,
+      "distance": 2.76,
+      "curve": "smooth"
+    },
+    "rush": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 4,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "follow": {
+      "op": "InputWindow",
+      "label": "越身回刺",
+      "start": 8,
+      "endExclusive": 17,
+      "input": "attack",
+      "mode": "press",
+      "bufferTicks": 2
+    },
+    "fade": {
+      "op": "PlayCue",
+      "label": "留影",
+      "start": 8,
+      "cue": "afterimage",
+      "ticks": 9,
+      "scale": 1,
+      "anchor": "self",
+      "sound": false
+    },
+    "recall": {
+      "op": "TargetOperation",
+      "label": "读取原目标",
+      "start": 15,
+      "list": "focus"
+    },
+    "free_a": {
+      "op": "AddCancelPoint",
+      "label": "放弃追刺",
+      "start": 16,
+      "allowMove": true,
+      "allowSkill": true,
+      "when": "!follow.accept"
+    },
+    "followthrough": {
+      "op": "BeginStage",
+      "label": "越身回刺",
+      "start": 18,
+      "when": "follow.accept && wound.applied && !wound.kill"
+    },
+    "second": {
+      "op": "Pose",
+      "label": "反手回马刺",
+      "start": 18,
+      "endExclusive": 50,
+      "pose": "knife_recoil",
+      "accentAt": 7,
+      "poseHold": 2
+    },
+    "pace": {
+      "op": "ActionSpeed",
+      "label": "迅速回刺",
+      "start": 18,
+      "endExclusive": 24,
+      "rate": 1.5
+    },
+    "streak": {
+      "op": "PlayCue",
+      "label": "暗色割痕",
+      "start": 24,
+      "cue": "pierce",
+      "ticks": 11,
+      "scale": 0.79,
+      "anchor": "self",
+      "sound": false
+    },
+    "read": {
+      "op": "TargetOperation",
+      "label": "复核名单",
+      "start": 25,
+      "list": "focus"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 33,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "touch": {
+      "op": "AreaQuery",
+      "label": "只检查锁定者",
+      "on": "pick.each",
+      "shape": "sector",
+      "angle": 112,
+      "radius": 2.32,
+      "onlyEventTarget": true
+    },
+    "wound": {
+      "op": "HitEvent",
+      "label": "试探刺",
+      "on": "touch.hit",
+      "power": 1.06
+    },
+    "mark": {
+      "op": "PlayCue",
+      "label": "瞄准标记",
+      "on": "wound.applied",
+      "cue": "reticle",
+      "ticks": 16,
+      "scale": 0.82,
+      "anchor": "hit",
+      "sound": false
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "wound.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "turn": {
+      "op": "FaceTarget",
+      "label": "回身看向首击",
+      "on": "recall.each",
+      "target": "hit"
+    },
+    "cross": {
+      "op": "AreaQuery",
+      "label": "仅检验原目标",
+      "on": "read.each",
+      "shape": "sector",
+      "angle": 110,
+      "radius": 2.1,
+      "onlyEventTarget": true
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "背刺",
+      "on": "cross.hit",
+      "power": 1.39
+    },
+    "impact": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "cut.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.94,
+      "anchor": "hit",
+      "sound": false
+    },
+    "thud": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "cut.applied",
+      "soundId": "impact",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "cut.applied",
+      "ticks": 2
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "cut.applied",
+      "strength": 0.22,
+      "axis": "horizontal",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    }
+  },
+  "demo": {
+    "frame": 10,
+    "distance": 1.65,
+    "targets": 3,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 1
+      },
+      {
+        "key": "attack",
+        "start": 11,
+        "endExclusive": 12
+      }
+    ]
+  }
+}

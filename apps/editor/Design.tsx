@@ -1,11 +1,74 @@
 import { ArrowUpRight, Copy, SlidersHorizontal } from 'lucide-react'
+import { useMemo } from 'react'
 import { stagesOf, extractStage } from '../../packages/compiler/stages'
 import { iconUrl } from '../../packages/renderer/sprites'
 import { CATALOG } from '../../packages/schema/catalog'
 import { nameOf, unique } from './doc'
 import type { Desk } from './useDesk'
+import { compareLesson, comparisonEnd, experiment, lessons, parameter, type Lesson } from './lessons'
+import { runtimeDrill } from './training'
 
 const cueNames = new Map(CATALOG.PlayCue.fields.find((f) => f.key === 'cue')?.options)
+
+function Assembly({ d, plan, jump }: { d: Desk; plan: Lesson; jump: (id: string) => void }) {
+  const { skill, drill } = d
+  const diff = useMemo(() => compareLesson(skill, plan, runtimeDrill(drill)), [skill, plan, drill])
+  const focus = skill.steps[plan.step]
+  return (
+    <section className="assembly" aria-label="组装实验">
+      <h4>
+        组装拆解 <span>{plan.topic}</span>
+      </h4>
+      <div className="design-links" aria-label="组装步骤">
+        {plan.path.map((id) => {
+          const step = skill.steps[id]
+          return (
+            <button
+              key={id}
+              data-step={id}
+              onClick={() => jump(id)}
+              title={id + ' · ' + (step.on ?? 'F' + step.start) + ' · ' + step.op + ' · 点击定位'}
+            >
+              <code>{CATALOG[step.op].name}</code>
+              {nameOf(step)}
+            </button>
+          )
+        })}
+      </div>
+      <div className="assembly-trial">
+        <div className="trial-heading">
+          <button className="text-link" onClick={() => jump(plan.step)}>
+            {nameOf(focus)} · {parameter(skill, plan)}
+            <ArrowUpRight size={13} />
+          </button>
+          <button
+            className="trial-copy"
+            title="创建可撤销的自定义副本，定位到改动步骤"
+            onClick={() => {
+              if (d.edit((draft) => experiment(draft, plan))) jump(plan.step)
+            }}
+          >
+            <Copy size={13} />
+            复制试改
+          </button>
+        </div>
+        <p>{plan.prediction}</p>
+        <div className="trial-results" aria-label="试改对照">
+          <span>当前演练 · W0–{comparisonEnd}</span>
+          {diff.length ? (
+            diff.map(({ key, from, to }) => (
+              <span key={key}>
+                {key} {from} → <b>{to}</b>
+              </span>
+            ))
+          ) : (
+            <span>本次演练数值相同，试试恢复默认站位与输入。</span>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export default function Design({ d }: { d: Desk }) {
   const skill = d.skill
@@ -58,6 +121,7 @@ export default function Design({ d }: { d: Desk }) {
       </div>
       <h4>技能效果</h4>
       <p>{skill.description || '在技能设置中填写效果说明。'}</p>
+      {d.builtin && lessons[skill.id] && <Assembly d={d} plan={lessons[skill.id]} jump={jump} />}
       <div className="design-intent">
         <b>设计逻辑</b>
         <p>{skill.design || '建议写明命中时机、目标选择和打断后的行为，便于复用。'}</p>

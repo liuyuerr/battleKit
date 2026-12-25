@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "id": "bow_basic",
+  "name": "普攻 · 连珠",
+  "job": "archer",
+  "icon": "bow_basic",
+  "element": "wind",
+  "description": "弓弦轻响射出一箭，按住普攻接射第二箭，箭矢离弦后可移动。",
+  "category": "普通攻击",
+  "design": "箭从弓把向前飞行，独立检查碰撞。第一次放箭后可接招，若保持按键则重新开弓，第二箭速度更快且能穿透。离弦光与触点反馈都读对应箭矢的实际坐标，可比较第一箭和穿透箭的不同命中次数。",
+  "actionType": "basic",
+  "duration": 56,
+  "cooldown": 0,
+  "steps": {
+    "one": {
+      "op": "BeginStage",
+      "label": "第一箭",
+      "start": 0
+    },
+    "draw": {
+      "op": "Pose",
+      "label": "提弓平射",
+      "start": 0,
+      "endExclusive": 24,
+      "pose": "bow_shot",
+      "accentAt": 9
+    },
+    "first": {
+      "op": "SpawnProjectile",
+      "label": "青羽出弦",
+      "start": 9,
+      "projectile": "Reed_Arrow",
+      "socket": "bow"
+    },
+    "wind": {
+      "op": "PlayCue",
+      "label": "弓弦弹开",
+      "start": 9,
+      "cue": "muzzle",
+      "ticks": 7,
+      "scale": 0.72,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:first",
+      "order": 4
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 9,
+      "soundId": "projectile",
+      "gain": 0.52,
+      "minGap": 5
+    },
+    "again": {
+      "op": "InputWindow",
+      "label": "再次开弓",
+      "start": 10,
+      "endExclusive": 24,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "free_a": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 13,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "two": {
+      "op": "BeginStage",
+      "label": "第二箭",
+      "start": 24,
+      "when": "again.accept"
+    },
+    "draw_b": {
+      "op": "Pose",
+      "label": "收弓快射",
+      "start": 24,
+      "endExclusive": 54,
+      "pose": "bow_shot",
+      "accentAt": 8
+    },
+    "fast": {
+      "op": "ActionSpeed",
+      "label": "快速搭箭",
+      "start": 24,
+      "endExclusive": 32,
+      "rate": 1.6
+    },
+    "second": {
+      "op": "SpawnProjectile",
+      "label": "铁羽出弦",
+      "start": 32,
+      "projectile": "Steel_Arrow",
+      "socket": "bow"
+    },
+    "gust": {
+      "op": "PlayCue",
+      "label": "强弓离弦",
+      "start": 32,
+      "cue": "muzzle",
+      "ticks": 7,
+      "scale": 0.93,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:second",
+      "order": 4
+    },
+    "sfx_b": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 32,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 37,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "第一箭命中",
+      "on": "first.hit",
+      "power": 0.63
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:first"
+    },
+    "pierce": {
+      "op": "HitEvent",
+      "label": "第二箭贯穿",
+      "on": "second.hit",
+      "power": 0.78
+    },
+    "spark_b": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "pierce.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.78,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:second"
+    }
+  },
+  "demo": {
+    "frame": 22,
+    "distance": 4.7,
+    "targets": 3,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 42
+      }
+    ]
+  }
+}

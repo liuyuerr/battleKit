@@ -295,6 +295,7 @@ export function summary(s: Step) {
   if (s.op === 'SceneDim') return '暗化 ' + Math.round((s.opacity ?? 0.42) * 100) + '%'
   if (s.op === 'CameraShake') return '震屏 ' + Math.round((s.strength ?? DEFAULT_SHAKE_STRENGTH) * 100) + '%'
   if (s.op === 'HitStop') return (s.ticks ?? 3) + ' 帧'
+  if (s.op === 'ActionSpeed') return (s.rate ?? 1.5) + '×'
   if (s.op === 'InputWindow') return keyLabels[s.input ?? 'attack']
   if (s.op === 'Knockback') return (s.force ?? 0.6) + ' m'
   return CATALOG[s.op].name
@@ -341,6 +342,7 @@ export function signalText(s: Skill, signal: string) {
 type Rehearsal = ReturnType<typeof rehearse>
 // Dedicated editor rows make short hit feedback visible together without changing the command catalog.
 export const feedbackRows: Partial<Record<Op, string>> = {
+  ActionSpeed: '变速',
   HitStop: '顿帧',
   CameraShake: '震屏',
   SceneDim: '暗化',
@@ -349,6 +351,8 @@ const trackOrder = [TRACKS[0], ...Object.values(feedbackRows), ...TRACKS.slice(1
 
 function feedbackLabel(a: Step, ticks: number | undefined) {
   switch (a.op) {
+    case 'ActionSpeed':
+      return ' · ' + (a.rate ?? 1.5) + '×'
     case 'HitStop':
       return ' · ' + ticks + ' 帧'
     case 'CameraShake':
@@ -441,6 +445,8 @@ export function rename(s: Skill, old: string, key: string) {
   for (const a of Object.values(s.steps)) redirect(a, { [old]: key })
 }
 function redirect(a: Step, names: Record<string, string>) {
+  if (a.op === 'EndProjectile' && a.launcher && Object.hasOwn(names, a.launcher))
+    a.launcher = names[a.launcher]
   for (const key of ['object', 'endObject'] as const) {
     const ref = a[key]
     if (ref?.startsWith('shot:') && Object.hasOwn(names, ref.slice(5))) a[key] = 'shot:' + names[ref.slice(5)]
@@ -466,7 +472,7 @@ export function dependencies(s: Skill, ids: string[]) {
     const signals = atoms.filter((c) => c.kind === 'signal').map((c) => c.name)
     if (a.on) signals.push(a.on)
     const owners = signals.filter((v) => v.split('.').length === 2).map((v) => v.split('.')[0])
-    const launcher = landingLauncher(a)
+    const launcher = a.op === 'EndProjectile' ? a.launcher : landingLauncher(a)
     if (launcher) owners.push(launcher)
     return { id, owners, counters }
   })
@@ -506,7 +512,7 @@ export function makeStep(s: Skill, op: Op, start: number, on?: string, prototype
   else if (
     s.steps[a.on.split('.')[0]]?.op === 'SpawnProjectile' &&
     !a.on.endsWith('.start') &&
-    d.fields.some((f) => f.key === 'anchor')
+    d.fields.some((f) => f.key === 'anchor' && f.options?.some(([value]) => value === 'hit'))
   )
     a.anchor = 'hit'
   if (op === 'FindTarget' || op === 'TargetOperation') {
@@ -524,6 +530,20 @@ export function makeStep(s: Skill, op: Op, start: number, on?: string, prototype
         .sort((a, b) => b.start! - a.start!)[0]
       a.list = (source?.op === 'FindTarget' ? source : (latest ?? writers[0]))?.list ?? 'targets'
     }
+  }
+  if (op === 'EndProjectile') {
+    const source = on?.split('.')[0]
+    const shots = Object.entries(s.steps).filter(
+      ([, step]) => step.op === 'SpawnProjectile' && !step.disabled,
+    )
+    a.launcher =
+      source && s.steps[source]?.op === 'SpawnProjectile'
+        ? source
+        : (shots
+            .filter(([, step]) => step.start !== undefined && step.start <= start)
+            .sort((a, b) => b[1].start! - a[1].start!)[0]?.[0] ??
+          shots[0]?.[0] ??
+          'spawn_projectile')
   }
   if (op === 'SetVariable') a.variable = 'combo'
   if (op === 'SettleBuff') {

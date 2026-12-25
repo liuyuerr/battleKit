@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "id": "veil_step",
+  "name": "鸦烟散刃",
+  "job": "assassin",
+  "icon": "veil_step",
+  "element": "shadow",
+  "description": "砸烟隐身，向后翻身甩出三把飞刀。烟中按闪避可提前飞出。",
+  "category": "双刃与追击",
+  "design": "单按就会走完撤离和投刀。可在烟幕中按闪避，提前跳到后翻段。无敌在位移时挂上，落地移除并换成加速，飞刀仍按原朝向飞。",
+  "duration": 52,
+  "cooldown": 88,
+  "buffRefs": [
+    "invulnerable",
+    "haste"
+  ],
+  "steps": {
+    "cut": {
+      "op": "Pose",
+      "label": "砸下烟弹",
+      "start": 0,
+      "endExclusive": 19,
+      "pose": "knife_smoke",
+      "accentAt": 5
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "烟弹落地",
+      "start": 4,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "edge": {
+      "op": "PlayCue",
+      "label": "烟幕遮身",
+      "start": 4,
+      "cue": "smoke_bomb",
+      "anchor": "self",
+      "ticks": 29,
+      "scale": 1.08,
+      "sound": false
+    },
+    "touch": {
+      "op": "HitWindow",
+      "label": "烟弹冲击",
+      "start": 5,
+      "endExclusive": 8,
+      "shape": "circle",
+      "radius": 1.95,
+      "maxTargets": 5
+    },
+    "dodge": {
+      "op": "InputWindow",
+      "label": "提前翻出",
+      "start": 7,
+      "endExclusive": 17,
+      "input": "dodge",
+      "mode": "press",
+      "bufferTicks": 2
+    },
+    "back": {
+      "op": "BeginStage",
+      "label": "撤步飞刀",
+      "start": 19
+    },
+    "veil": {
+      "op": "AddBuff",
+      "label": "隐身保护",
+      "start": 19,
+      "buff": "invulnerable",
+      "target": "self"
+    },
+    "retreat": {
+      "op": "Move",
+      "label": "向后滑行",
+      "start": 19,
+      "endExclusive": 36,
+      "distance": -2.1,
+      "curve": "smooth"
+    },
+    "swoosh": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 19,
+      "soundId": "dash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "throw": {
+      "op": "Pose",
+      "label": "后翻散刃",
+      "start": 19,
+      "endExclusive": 51,
+      "pose": "knife_toss",
+      "accentAt": 12
+    },
+    "mist": {
+      "op": "PlayCue",
+      "label": "黑羽散开",
+      "start": 28,
+      "cue": "shadow_fan",
+      "anchor": "self",
+      "ticks": 15,
+      "scale": 0.91,
+      "sound": false
+    },
+    "knife": {
+      "op": "SpawnProjectile",
+      "label": "落地前散出三刃",
+      "start": 31,
+      "projectile": "Raven_Knife",
+      "socket": "dagger",
+      "count": 3,
+      "spread": 32
+    },
+    "end": {
+      "op": "RemoveBuff",
+      "label": "显形",
+      "start": 36,
+      "buff": "invulnerable",
+      "target": "self"
+    },
+    "run": {
+      "op": "AddBuff",
+      "label": "加速离场",
+      "start": 36,
+      "buff": "haste",
+      "target": "self"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 38,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "抹刃伤害",
+      "on": "touch.hit",
+      "power": 0.47
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "pass": {
+      "op": "Transition",
+      "label": "转入后撤",
+      "on": "dodge.accept",
+      "to": 19
+    },
+    "hit_b": {
+      "op": "HitEvent",
+      "label": "飞刀伤害",
+      "on": "knife.hit",
+      "power": 0.89
+    },
+    "spark_b": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit_b.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.76,
+      "anchor": "hit",
+      "sound": false
+    }
+  },
+  "demo": {
+    "frame": 27,
+    "distance": 1.48,
+    "targets": 3
+  }
+}

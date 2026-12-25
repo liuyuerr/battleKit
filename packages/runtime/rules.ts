@@ -36,7 +36,14 @@ export interface BattleRules {
   damage?: DamageFormula
   control?: (kind: Control, target: Actor, cast: Cast, step: Instruction) => string | undefined
   buff?: (definition: Status['def'], target: Actor, cast: Cast, step: Instruction) => string | undefined
-  reaction?: (source: DamageSource, target: Actor, from: Actor, cast: Cast, stepId: string) => Reaction
+  /** Return undefined to keep the default hit / armor response. */
+  reaction?: (
+    source: DamageSource,
+    target: Actor,
+    from: Actor,
+    cast: Cast,
+    stepId: string,
+  ) => Reaction | undefined
   /** Borrow a project-provided actor list. Undefined uses the default team, [] explicitly finds nothing. */
   candidates?: (query: Readonly<TargetQuery>, defaults: readonly Actor[]) => readonly Actor[] | undefined
   /** Restrict eligibility, also when reusing a previously saved list. */

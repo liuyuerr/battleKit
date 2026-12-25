@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "id": "venom_burst",
+  "name": "回镰汲血",
+  "job": "assassin",
+  "icon": "venom_burst",
+  "element": "poison",
+  "description": "双刃从两侧回旋割向身前。抽走一层毒回血，没中毒的敌人会被挂毒。",
+  "category": "双刃与追击",
+  "design": "先用左手扫膝，右手镰刃在第二拍收割。记住每个敌人扣血时是否中毒，再分别抽毒或种毒。调高种毒层数，比较第二次收割后能留下多少层。",
+  "duration": 51,
+  "cooldown": 86,
+  "buffRefs": [
+    "poison"
+  ],
+  "steps": {
+    "rise": {
+      "op": "Pose",
+      "label": "两臂展镰收拢",
+      "start": 0,
+      "endExclusive": 49,
+      "pose": "knife_reap",
+      "accentAt": 22,
+      "poseHold": 2
+    },
+    "guard": {
+      "op": "ArmorWindow",
+      "label": "低姿卸力",
+      "start": 7,
+      "endExclusive": 25
+    },
+    "pulse_b": {
+      "op": "PlayCue",
+      "label": "钩刃大回环",
+      "start": 8,
+      "cue": "harvest_blades",
+      "anchor": "self",
+      "ticks": 32,
+      "scale": 1.19,
+      "sound": false
+    },
+    "delay": {
+      "op": "ActionSpeed",
+      "label": "蓄毒放慢",
+      "start": 9,
+      "endExclusive": 15,
+      "rate": 0.75
+    },
+    "open": {
+      "op": "AreaQuery",
+      "label": "展臂割膝",
+      "start": 10,
+      "shape": "circle",
+      "radius": 2.35
+    },
+    "area": {
+      "op": "AreaQuery",
+      "label": "震破范围",
+      "start": 22,
+      "anchor": "self",
+      "shape": "circle",
+      "radius": 3.35
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 22,
+      "soundId": "impact",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 32,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "blast": {
+      "op": "HitEvent",
+      "label": "近身震击",
+      "on": "area.hit",
+      "power": 1.04
+    },
+    "clear": {
+      "op": "SetVariable",
+      "label": "逐敌重置检测",
+      "on": "blast.applied",
+      "variable": "had_venom",
+      "change": "set",
+      "value": 0,
+      "order": -2
+    },
+    "check": {
+      "op": "SetVariable",
+      "label": "记住抽取前的毒",
+      "on": "blast.applied",
+      "variable": "had_venom",
+      "change": "set",
+      "value": 1,
+      "order": -1,
+      "when": "target:poison"
+    },
+    "seed": {
+      "op": "AddBuff",
+      "label": "无毒时留下毒种",
+      "on": "blast.applied",
+      "buff": "poison",
+      "target": "hit",
+      "when": "var:had_venom<1",
+      "order": 2
+    },
+    "draw": {
+      "op": "RemoveBuff",
+      "label": "抽取一层毒",
+      "on": "blast.applied",
+      "when": "var:had_venom>=1",
+      "order": 0,
+      "buff": "poison",
+      "target": "hit",
+      "source": "own",
+      "stacks": 1
+    },
+    "pay": {
+      "op": "Heal",
+      "label": "毒血回流",
+      "on": "draw.removed",
+      "target": "self",
+      "power": 0.48
+    },
+    "smoke": {
+      "op": "PlayCue",
+      "label": "补毒",
+      "on": "seed.applied",
+      "cue": "spark",
+      "anchor": "hit",
+      "ticks": 15,
+      "scale": 0.62,
+      "sound": false
+    },
+    "sink": {
+      "op": "PlayCue",
+      "label": "吸出毒血",
+      "on": "draw.removed",
+      "cue": "knife_lift",
+      "anchor": "hit",
+      "ticks": 14,
+      "scale": 0.52,
+      "sound": false
+    },
+    "bloom": {
+      "op": "PlayCue",
+      "label": "回流治愈",
+      "on": "pay.applied",
+      "cue": "heal",
+      "anchor": "self",
+      "ticks": 20,
+      "scale": 0.62,
+      "sound": false,
+      "positiveOnly": true
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "blast.applied",
+      "strength": 0.14,
+      "axis": "both",
+      "ticks": 8,
+      "minGap": 10
+    },
+    "paid": {
+      "op": "EmitSignal",
+      "label": "抽毒回血",
+      "on": "draw.removed",
+      "when": "!paid.start",
+      "order": 10,
+      "signal": "paid",
+      "hudText": "抽毒回血"
+    },
+    "sow": {
+      "op": "EmitSignal",
+      "label": "种毒",
+      "on": "seed.applied",
+      "when": "!paid.start && !sow.start",
+      "order": 10,
+      "signal": "sow",
+      "hudText": "种毒"
+    },
+    "first": {
+      "op": "HitEvent",
+      "label": "左手钩割",
+      "on": "open.hit",
+      "power": 0.42
+    }
+  },
+  "demo": {
+    "frame": 28,
+    "distance": 1.85,
+    "targets": 3,
+    "incomingAt": 13
+  }
+}

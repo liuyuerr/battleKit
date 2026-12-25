@@ -23,7 +23,9 @@ describe('open visual identifiers', () => {
     expect(() => parsePack(pack)).toThrow()
     const restored = parsePack(pack, 'restore')
     expect(restored.sprites).toEqual(pack.sprites)
-    const heavy = skills.find((s) => s.id === 'heavy_strike')!
+    // Restore a legacy user-authored variant, even when the current kit uses its own sword motion.
+    const heavy = structuredClone(skills.find((s) => s.id === 'heavy_strike')!)
+    heavy.steps.raise.pose = 'slam'
     const rows = effectsIn([heavy], restored.sprites, {})
     for (const id of ['impact', 'slam']) {
       const items = rows.filter((row) => row.id === id)

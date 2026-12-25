@@ -2,9 +2,10 @@
   "version": 1,
   "id": "lightning_storm",
   "name": "闪电风暴",
+  "job": "mage",
   "icon": "lightning_storm",
   "element": "lightning",
-  "description": "放出一团缓慢前移的雷云。雷云每 18 帧在自身附近重新选择至多两名敌人，连续落雷六次。出手后能转身、移动或接其他技能。",
+  "description": "雷云缓慢前移，沿途落雷六次，每次重选云下最近的两人。",
   "category": "独立飞行物",
   "design": "雷云独立移动 108 帧，关闭触碰伤害。弹体 F17 首次落雷，此后每 18 帧从自身位置重新查询 2.35 米圆形范围，优先打最近两人。F15 前被打断不会出云，出云后即使施法者受击也继续放电。 脚下起风，雷云离手后自行游走。每轮点亮云下落雷范围，落雷才有雷声，镜头按间隔限制，不随目标数放大。",
   "duration": 38,
@@ -12,21 +13,21 @@
   "steps": {
     "cast": {
       "op": "Pose",
-      "label": "引雷",
+      "label": "举过头顶旋杖",
       "start": 0,
       "endExclusive": 27,
-      "pose": "cast",
+      "pose": "staff_cyclone",
       "accentAt": 15,
       "poseHold": 2
     },
     "gather": {
       "op": "PlayCue",
-      "label": "聚电",
+      "label": "卷起气流",
       "start": 0,
-      "cue": "charge",
-      "ticks": 15,
+      "cue": "cloud_spiral",
+      "ticks": 27,
       "bindCast": true,
-      "scale": 0.68
+      "scale": 1.07
     },
     "cloud": {
       "op": "SpawnProjectile",
@@ -43,6 +44,14 @@
       "order": 10,
       "allowMove": true,
       "allowSkill": true
+    },
+    "start_cloud": {
+      "op": "PlaySound",
+      "label": "唤云",
+      "start": 15,
+      "soundId": "cast",
+      "gain": 0.69,
+      "minGap": 6
     },
     "scan": {
       "op": "AreaQuery",
@@ -90,31 +99,13 @@
       "sound": false,
       "scale": 1.02
     },
-    "cloud_lift": {
-      "op": "PlayCue",
-      "label": "送云",
-      "start": 15,
-      "cue": "crescent",
-      "ticks": 17,
-      "scale": 0.75,
-      "sound": false,
-      "forward": 0.55
-    },
-    "start_cloud": {
-      "op": "PlaySound",
-      "label": "唤云",
-      "start": 15,
-      "soundId": "cast",
-      "gain": 0.69,
-      "minGap": 6
-    },
     "storm_field": {
       "op": "PlayCue",
       "label": "云下电纹",
       "on": "cloud.strike",
       "cue": "pulse",
       "ticks": 12,
-      "scale": 0.91,
+      "scale": 0.59,
       "sound": false,
       "anchor": "hit"
     },

@@ -1,5 +1,8 @@
 import {
   ACCENT_CUES,
+  TECHNIQUE_APPEARANCES,
+  TECHNIQUE_CUES,
+  TECHNIQUE_POSES,
   ACCENT_POSES,
   ART_ID_PATTERN,
   APPEARANCES,
@@ -26,7 +29,13 @@ export interface ArtPack {
   sprites: Sprite[]
 }
 const defaults = new Set<string>(['none', ...APPEARANCES, ...CUES, ...ICONS, ...POSES])
-const formerlyCustom = new Set<string>([...ACCENT_CUES, ...ACCENT_POSES])
+const formerlyCustom = new Set<string>([
+  ...ACCENT_CUES,
+  ...ACCENT_POSES,
+  ...TECHNIQUE_APPEARANCES,
+  ...TECHNIQUE_CUES,
+  ...TECHNIQUE_POSES,
+])
 export const isLegacyArtId = (id: string) => formerlyCustom.has(id)
 const pattern = new RegExp(ART_ID_PATTERN, 'u')
 export const MAX_ART_FILE = 4 * 1024 * 1024

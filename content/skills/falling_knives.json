@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "id": "falling_knives",
+  "name": "寒丝封阵",
+  "job": "assassin",
+  "ultimate": true,
+  "icon": "falling_knives",
+  "element": "ice",
+  "description": "双匕钉住后排，三边依次收紧。碰到两条霜线就冻结。",
+  "category": "刺客奥义",
+  "design": "记录脚下与后排两侧，钉入双匕。三条连线共用这三个点，前两条逐次切过，末段横切封口。记录的霜痕只在第二次叠上时触发冻结。点选连线可对照真实判定宽度与末端圆帽。",
+  "duration": 115,
+  "cooldown": 306,
+  "buffRefs": [
+    "slow",
+    "freeze"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "对准后排刀钉",
+      "on": "find.found",
+      "target": "hit",
+      "order": -3
+    },
+    "base": {
+      "op": "CapturePoint",
+      "label": "定下线轴",
+      "start": 0,
+      "slot": "spool",
+      "anchor": "self"
+    },
+    "find": {
+      "op": "FindTarget",
+      "label": "后排为顶点",
+      "start": 0,
+      "list": "roster",
+      "shape": "circle",
+      "radius": 9,
+      "maxTargets": 8,
+      "sort": "farthest"
+    },
+    "lift": {
+      "op": "Pose",
+      "label": "双刃扬起",
+      "start": 0,
+      "endExclusive": 36,
+      "pose": "wire_cast",
+      "accentAt": 17,
+      "poseHold": 2
+    },
+    "focus": {
+      "op": "PlayCue",
+      "label": "丝线蓄光",
+      "start": 2,
+      "cue": "focus",
+      "anchor": "self",
+      "ticks": 15,
+      "scale": 0.79,
+      "sound": false
+    },
+    "hush": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 8,
+      "ticks": 88,
+      "opacity": 0.4,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "pick": {
+      "op": "TargetOperation",
+      "label": "标出前两名",
+      "start": 12,
+      "list": "roster",
+      "maxTargets": 2
+    },
+    "guard": {
+      "op": "ArmorWindow",
+      "label": "手腕发力不受打断",
+      "start": 15,
+      "endExclusive": 74
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "双匕破风",
+      "start": 17,
+      "soundId": "projectile",
+      "gain": 0.82,
+      "minGap": 6
+    },
+    "drop": {
+      "op": "SpawnProjectile",
+      "label": "霜匕落左",
+      "start": 17,
+      "projectile": "Frost_Dagger",
+      "anchor": "point",
+      "point": "left",
+      "endAnchor": "origin",
+      "forward": -2.38,
+      "offsetY": 4
+    },
+    "drop_b": {
+      "op": "SpawnProjectile",
+      "label": "霜匕落右",
+      "start": 23,
+      "projectile": "Frost_Dagger",
+      "anchor": "point",
+      "point": "right",
+      "endAnchor": "origin",
+      "forward": -2.38,
+      "offsetY": 4
+    },
+    "still": {
+      "op": "Pose",
+      "label": "双手持线",
+      "start": 36,
+      "endExclusive": 93,
+      "pose": "wire_snap",
+      "accentAt": 32,
+      "poseHold": 4
+    },
+    "tighten": {
+      "op": "ActionSpeed",
+      "label": "缓拉急收",
+      "start": 50,
+      "endExclusive": 60,
+      "rate": 0.7
+    },
+    "bridge": {
+      "op": "PlayCue",
+      "label": "绞线封口",
+      "start": 60,
+      "cue": "thread",
+      "anchor": "point",
+      "ticks": 26,
+      "scale": 1.44,
+      "sound": false,
+      "point": "left",
+      "endPoint": "right",
+      "bindCast": true
+    },
+    "rush": {
+      "op": "ActionSpeed",
+      "label": "收线",
+      "start": 62,
+      "endExclusive": 75,
+      "rate": 1.75
+    },
+    "snap": {
+      "op": "PlaySound",
+      "label": "封口铮鸣",
+      "start": 68,
+      "soundId": "impact",
+      "gain": 0.83,
+      "minGap": 6
+    },
+    "close": {
+      "op": "AreaQuery",
+      "label": "横切两钉之间",
+      "start": 68,
+      "anchor": "point",
+      "shape": "segment",
+      "radius": 1.05,
+      "point": "left",
+      "endPoint": "right"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 79,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "left": {
+      "op": "CapturePoint",
+      "label": "左钉",
+      "on": "find.found",
+      "slot": "left",
+      "anchor": "hit",
+      "offsetZ": -1.85,
+      "forward": 0.12
+    },
+    "right": {
+      "op": "CapturePoint",
+      "label": "右钉",
+      "on": "find.found",
+      "slot": "right",
+      "anchor": "hit",
+      "offsetZ": 1.85,
+      "forward": 0.12
+    },
+    "slow": {
+      "op": "AddBuff",
+      "label": "后续名单挂霜",
+      "on": "pick.rest",
+      "buff": "slow",
+      "target": "hit"
+    },
+    "predict": {
+      "op": "PlayCue",
+      "label": "锁定后排",
+      "on": "pick.each",
+      "cue": "reticle",
+      "anchor": "hit",
+      "ticks": 22,
+      "scale": 0.78,
+      "sound": false
+    },
+    "pin_a": {
+      "op": "PlayCue",
+      "label": "第一枚冰钉",
+      "on": "drop.expire",
+      "cue": "ice_pin",
+      "anchor": "hit",
+      "ticks": 45,
+      "scale": 0.83,
+      "sound": false
+    },
+    "pin_b": {
+      "op": "PlayCue",
+      "label": "第二枚冰钉",
+      "on": "drop_b.expire",
+      "cue": "ice_pin",
+      "anchor": "hit",
+      "ticks": 39,
+      "scale": 0.83,
+      "sound": false
+    },
+    "line_a": {
+      "op": "PlayCue",
+      "label": "左手拉线",
+      "on": "drop.expire",
+      "cue": "thread",
+      "anchor": "point",
+      "ticks": 44,
+      "scale": 1,
+      "sound": false,
+      "point": "spool",
+      "endPoint": "left"
+    },
+    "line_b": {
+      "op": "PlayCue",
+      "label": "右手拉线",
+      "on": "drop_b.expire",
+      "cue": "thread",
+      "anchor": "point",
+      "ticks": 38,
+      "scale": 1,
+      "sound": false,
+      "point": "spool",
+      "endPoint": "right"
+    },
+    "side_a": {
+      "op": "AreaQuery",
+      "label": "左线划过",
+      "on": "drop.expire",
+      "anchor": "point",
+      "shape": "segment",
+      "radius": 0.86,
+      "point": "spool",
+      "endPoint": "left"
+    },
+    "side_b": {
+      "op": "AreaQuery",
+      "label": "右线划过",
+      "on": "drop_b.expire",
+      "anchor": "point",
+      "shape": "segment",
+      "radius": 0.86,
+      "point": "spool",
+      "endPoint": "right"
+    },
+    "rake_a": {
+      "op": "HitEvent",
+      "label": "左刃丝",
+      "on": "side_a.hit",
+      "power": 1.37
+    },
+    "rake_b": {
+      "op": "HitEvent",
+      "label": "右刃丝",
+      "on": "side_b.hit",
+      "power": 1.37
+    },
+    "etch_a": {
+      "op": "AddBuff",
+      "label": "左丝留痕",
+      "on": "rake_a.applied",
+      "buff": "seam",
+      "target": "hit"
+    },
+    "etch_b": {
+      "op": "AddBuff",
+      "label": "右丝留痕",
+      "on": "rake_b.applied",
+      "buff": "seam",
+      "target": "hit"
+    },
+    "slice": {
+      "op": "HitEvent",
+      "label": "横丝切开",
+      "on": "close.hit",
+      "power": 2.35
+    },
+    "etch": {
+      "op": "AddBuff",
+      "label": "横丝留痕",
+      "on": "slice.applied",
+      "buff": "seam",
+      "target": "hit"
+    },
+    "freeze": {
+      "op": "AddBuff",
+      "label": "两道霜痕才冻结",
+      "on": "buff.seam.full",
+      "buff": "freeze",
+      "target": "hit"
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "丝刃割伤",
+      "on": "buff.seam.applied",
+      "cue": "cross_scar",
+      "anchor": "hit",
+      "ticks": 11,
+      "scale": 0.56,
+      "sound": false
+    },
+    "glass": {
+      "op": "PlayCue",
+      "label": "冰封",
+      "on": "freeze.applied",
+      "cue": "shatter",
+      "anchor": "hit",
+      "ticks": 19,
+      "scale": 0.93,
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "slice.applied",
+      "strength": 0.22,
+      "axis": "horizontal",
+      "ticks": 8,
+      "minGap": 10
+    },
+    "lock": {
+      "op": "HitStop",
+      "label": "刀锋顿帧",
+      "on": "slice.applied",
+      "ticks": 3
+    },
+    "bound": {
+      "op": "EmitSignal",
+      "label": "双线冻结",
+      "on": "freeze.applied",
+      "when": "!bound.start",
+      "order": 10,
+      "signal": "bound",
+      "hudText": "双线冻结"
+    }
+  },
+  "demo": {
+    "frame": 61,
+    "distance": 2.8,
+    "targets": 6
+  },
+  "buffs": {
+    "seam": {
+      "name": "霜痕",
+      "kind": "mark",
+      "duration": 64,
+      "maxStacks": 2,
+      "scope": "skill"
+    }
+  }
+}

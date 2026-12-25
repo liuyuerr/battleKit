@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "id": "sword_basic",
+  "name": "普攻 · 三式剑",
+  "job": "swordsman",
+  "icon": "sword_basic",
+  "element": "physical",
+  "description": "轻点出剑，按住依次横抹、进刺、回身破斩。每一式后都能接技能。",
+  "category": "普通攻击",
+  "design": "前两刀各有短暂的同键接续窗口。最后一刀先收腕再快速送剑，命中顿帧在出剑加速中生效。",
+  "actionType": "basic",
+  "duration": 74,
+  "cooldown": 0,
+  "steps": {
+    "open": {
+      "op": "BeginStage",
+      "label": "一式 · 抹",
+      "start": 0
+    },
+    "draw": {
+      "op": "Pose",
+      "label": "横剑起手",
+      "start": 0,
+      "endExclusive": 19,
+      "pose": "sweep",
+      "accentAt": 6
+    },
+    "foot": {
+      "op": "Move",
+      "label": "探步",
+      "start": 0,
+      "endExclusive": 6,
+      "distance": 0.35,
+      "curve": "out"
+    },
+    "swing": {
+      "op": "PlayCue",
+      "label": "横抹",
+      "start": 5,
+      "cue": "slash",
+      "ticks": 10,
+      "scale": 0.74,
+      "anchor": "self",
+      "sound": false
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 5,
+      "soundId": "slash",
+      "gain": 0.52,
+      "minGap": 5
+    },
+    "edge": {
+      "op": "HitWindow",
+      "label": "剑尖划过",
+      "start": 6,
+      "endExclusive": 9,
+      "shape": "sector",
+      "radius": 2.08,
+      "angle": 112,
+      "maxTargets": 5
+    },
+    "link": {
+      "op": "InputWindow",
+      "label": "续刺",
+      "start": 7,
+      "endExclusive": 19,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "free_one": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 12,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "two": {
+      "op": "BeginStage",
+      "label": "二式 · 刺",
+      "start": 19,
+      "when": "link.accept"
+    },
+    "stab": {
+      "op": "Pose",
+      "label": "沉肩突刺",
+      "start": 19,
+      "endExclusive": 40,
+      "pose": "thrust",
+      "accentAt": 7
+    },
+    "surge": {
+      "op": "Move",
+      "label": "进步",
+      "start": 21,
+      "endExclusive": 26,
+      "distance": 0.42,
+      "curve": "out"
+    },
+    "line": {
+      "op": "PlayCue",
+      "label": "白虹",
+      "start": 25,
+      "cue": "pierce",
+      "ticks": 12,
+      "scale": 0.88,
+      "anchor": "self",
+      "sound": false
+    },
+    "sound_b": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 25,
+      "soundId": "slash",
+      "gain": 0.6,
+      "minGap": 5
+    },
+    "point": {
+      "op": "HitWindow",
+      "label": "剑尖贯刺",
+      "start": 26,
+      "endExclusive": 29,
+      "shape": "sector",
+      "radius": 2.5,
+      "angle": 58,
+      "maxTargets": 5
+    },
+    "close": {
+      "op": "InputWindow",
+      "label": "续斩",
+      "start": 27,
+      "endExclusive": 40,
+      "input": "attack",
+      "mode": "hold"
+    },
+    "free_two": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 32,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "three": {
+      "op": "BeginStage",
+      "label": "三式 · 破",
+      "start": 40,
+      "when": "close.accept"
+    },
+    "finish": {
+      "op": "Pose",
+      "label": "回剑劈落",
+      "start": 40,
+      "endExclusive": 70,
+      "pose": "slam",
+      "accentAt": 9,
+      "poseHold": 2
+    },
+    "snap": {
+      "op": "ActionSpeed",
+      "label": "加速劈落",
+      "start": 43,
+      "endExclusive": 49,
+      "rate": 1.5
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "破斩",
+      "start": 48,
+      "cue": "cleave",
+      "ticks": 14,
+      "scale": 1,
+      "anchor": "self",
+      "sound": false
+    },
+    "cut": {
+      "op": "HitWindow",
+      "label": "破斩范围",
+      "start": 49,
+      "endExclusive": 53,
+      "shape": "sector",
+      "radius": 2.56,
+      "angle": 116,
+      "maxTargets": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 57,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "first": {
+      "op": "HitEvent",
+      "label": "横抹伤害",
+      "on": "edge.hit",
+      "power": 0.56
+    },
+    "clink": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "first.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "second": {
+      "op": "HitEvent",
+      "label": "进刺伤害",
+      "on": "point.hit",
+      "power": 0.68
+    },
+    "clang": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "second.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.72,
+      "anchor": "hit",
+      "sound": false
+    },
+    "last": {
+      "op": "HitEvent",
+      "label": "破斩伤害",
+      "on": "cut.hit",
+      "power": 0.94
+    },
+    "blast": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "last.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "hit",
+      "sound": false
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "last.applied",
+      "ticks": 2
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "last.applied",
+      "strength": 0.14,
+      "axis": "vertical",
+      "ticks": 6,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "sound_c": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "last.applied",
+      "soundId": "impact",
+      "gain": 0.65,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 49,
+    "distance": 1.75,
+    "targets": 2,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 58
+      }
+    ]
+  }
+}

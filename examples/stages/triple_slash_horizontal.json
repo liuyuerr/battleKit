@@ -2,6 +2,7 @@
   "version": 1,
   "id": "triple_slash_horizontal",
   "name": "破空三连 · 一式 · 横斩",
+  "job": "swordsman",
   "icon": "triple_slash",
   "element": "physical",
   "description": "从「破空三连」提取一式 · 横斩，可单独施放。",
@@ -30,6 +31,14 @@
       "pose": "sweep",
       "accentAt": 8
     },
+    "blade_a": {
+      "op": "PlayCue",
+      "label": "横斩刀光",
+      "start": 7,
+      "cue": "slash",
+      "ticks": 11,
+      "scale": 0.91
+    },
     "a": {
       "op": "HitWindow",
       "label": "第一斩",
@@ -38,14 +47,6 @@
       "shape": "sector",
       "radius": 2.45,
       "angle": 104
-    },
-    "blade_a": {
-      "op": "PlayCue",
-      "label": "横斩刀光",
-      "start": 7,
-      "cue": "slash",
-      "ticks": 11,
-      "scale": 0.91
     },
     "cancel": {
       "op": "AddCancelPoint",
@@ -84,6 +85,5 @@
     "frame": 8,
     "distance": 3,
     "targets": 3
-  },
-  "actionType": "basic"
+  }
 }

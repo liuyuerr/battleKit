@@ -2,30 +2,50 @@
   "version": 1,
   "id": "chain_lightning",
   "name": "奔雷连锁",
+  "job": "mage",
   "icon": "chain_lightning",
   "element": "lightning",
-  "description": "从最近敌人开始，逐次跳向 5 米内未命中的目标，最多连锁五人。受伤者感电，在随后 6 秒内承受八次雷伤。",
+  "description": "闪电逐人跳跃，最多五人。每人只连一次，随后感电八次。",
   "category": "选敌与弹道",
-  "design": "F22 从上一名目标继续搜索，单轮排除已命中的人。首击实际扣血后才挂感电。每 45 帧放电，最后一次在 360 帧，按施法者分别计时，换招不会中止。 举手聚电，手掌放电时压暗背景。保留同帧连锁结算，电弧逐跳亮起，命中端留小火星，一次连锁只给一次重音。",
+  "design": "F22 从上一名目标继续搜索，单轮排除已命中的人。首击实际扣血后才挂感电。每 45 帧放电，最后一次在 360 帧，按施法者分别计时，换招不会中止。 杖尖聚电，横杖放电时压暗背景。保留同帧连锁结算，电弧逐跳亮起，命中端留小火星，一次连锁只给一次重音。",
   "duration": 72,
   "cooldown": 92,
   "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "转向连锁起点",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
     "cast": {
       "op": "Pose",
-      "label": "引雷",
+      "label": "横杖放电",
       "start": 0,
       "endExclusive": 45,
-      "pose": "cast",
+      "pose": "staff_conduct",
       "accentAt": 22,
       "poseHold": 3
     },
-    "gather": {
+    "coil": {
       "op": "PlayCue",
-      "label": "蓄雷",
-      "start": 0,
-      "cue": "charge",
-      "ticks": 22,
-      "scale": 0.58,
+      "label": "杖端积电",
+      "start": 9,
+      "cue": "fuse_spark",
+      "ticks": 14,
+      "scale": 0.83,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.39
+    },
+    "surge": {
+      "op": "SceneDim",
+      "label": "放电前压暗",
+      "start": 17,
+      "ticks": 23,
+      "opacity": 0.48,
+      "fadeIn": 5,
+      "fadeOut": 10,
       "bindCast": true
     },
     "chain": {
@@ -34,6 +54,24 @@
       "start": 22,
       "range": 5,
       "count": 5
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 22,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "discharge": {
+      "op": "PlayCue",
+      "label": "杖尖触发",
+      "start": 22,
+      "cue": "lightning",
+      "ticks": 12,
+      "scale": 0.54,
+      "sound": false,
+      "forward": 0.72
     },
     "strike": {
       "op": "HitEvent",
@@ -61,50 +99,11 @@
       "anchor": "hit",
       "sound": false
     },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 22,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
     "electrify": {
       "op": "AddBuff",
       "label": "附加感电",
       "on": "strike.applied",
       "buff": "shock"
-    },
-    "coil": {
-      "op": "PlayCue",
-      "label": "电荷收拢",
-      "start": 9,
-      "cue": "focus",
-      "ticks": 14,
-      "scale": 0.68,
-      "sound": false,
-      "bindCast": true,
-      "forward": 0.39
-    },
-    "surge": {
-      "op": "SceneDim",
-      "label": "放电前压暗",
-      "start": 17,
-      "ticks": 23,
-      "opacity": 0.48,
-      "fadeIn": 5,
-      "fadeOut": 10,
-      "bindCast": true
-    },
-    "discharge": {
-      "op": "PlayCue",
-      "label": "起弧",
-      "start": 22,
-      "cue": "lightning",
-      "ticks": 12,
-      "scale": 0.61,
-      "sound": false,
-      "forward": 0.72
     },
     "jolt": {
       "op": "CameraShake",

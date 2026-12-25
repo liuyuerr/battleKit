@@ -2,9 +2,10 @@
   "version": 1,
   "id": "ember_dash",
   "name": "焰影突斩",
+  "job": "swordsman",
   "icon": "ember_dash",
   "element": "fire",
-  "description": "向前突进并扇形斩击，击退目标并施加公共灼烧。每 15 帧按层数结算，持续 60 帧，最多 3 层。F24 后可移动或接招。",
+  "description": "压肩突进，反手撩起火刃。剑尖挑退敌人，附加可叠三层的灼烧。",
   "category": "近战与连段",
   "design": "进步位移结束后，扇形判定触发伤害。只在实际扣血后击退、停顿并附加公共灼烧。出刀前受击会失去这一刀，已上的灼烧会继续。 先压身再加速。突进留两道减淡的身影，剑锋到位才点燃目标，横向短震跟实际命中，余火不再震屏。",
   "duration": 38,
@@ -15,33 +16,10 @@
   "steps": {
     "ready": {
       "op": "Pose",
-      "label": "起势",
+      "label": "压肩拖剑",
       "start": 0,
-      "endExclusive": 8,
-      "pose": "charge"
-    },
-    "dash": {
-      "op": "Pose",
-      "label": "突进",
-      "start": 8,
       "endExclusive": 12,
-      "pose": "dash"
-    },
-    "slash": {
-      "op": "Pose",
-      "label": "挥斩",
-      "start": 12,
-      "endExclusive": 32,
-      "pose": "slash",
-      "accentAt": 5,
-      "poseHold": 1
-    },
-    "back": {
-      "op": "Pose",
-      "label": "收刀",
-      "start": 32,
-      "endExclusive": 38,
-      "pose": "guard"
+      "pose": "sword_drive"
     },
     "step": {
       "op": "Move",
@@ -59,13 +37,55 @@
       "scale": 0.96,
       "bindCast": true
     },
+    "trace_a": {
+      "op": "PlayCue",
+      "label": "冲刺留影",
+      "start": 8,
+      "cue": "afterimage",
+      "ticks": 15,
+      "scale": 1,
+      "sound": false,
+      "bindCast": true,
+      "order": 5
+    },
+    "cut_wind": {
+      "op": "PlayCue",
+      "label": "刃尖风压",
+      "start": 10,
+      "cue": "pierce",
+      "ticks": 9,
+      "scale": 0.69,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.38
+    },
+    "slash": {
+      "op": "Pose",
+      "label": "拖火上挑",
+      "start": 12,
+      "endExclusive": 32,
+      "pose": "sword_flare",
+      "accentAt": 5,
+      "poseHold": 1
+    },
+    "trace_b": {
+      "op": "PlayCue",
+      "label": "拔刀留影",
+      "start": 12,
+      "cue": "afterimage",
+      "ticks": 12,
+      "scale": 1,
+      "sound": false,
+      "bindCast": true,
+      "order": 5
+    },
     "arc": {
       "op": "PlayCue",
-      "label": "烈焰刀光",
+      "label": "剑身撩火",
       "start": 15,
-      "cue": "slash",
-      "ticks": 15,
-      "scale": 1.09
+      "cue": "ember_arc",
+      "ticks": 21,
+      "scale": 1.03
     },
     "cut": {
       "op": "HitWindow",
@@ -75,6 +95,21 @@
       "shape": "sector",
       "radius": 2.68,
       "angle": 108
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 24,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "back": {
+      "op": "Pose",
+      "label": "收刀",
+      "start": 32,
+      "endExclusive": 38,
+      "pose": "guard"
     },
     "strike": {
       "op": "HitEvent",
@@ -109,47 +144,6 @@
       "scale": 0.86,
       "anchor": "hit",
       "sound": false
-    },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 24,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "trace_a": {
-      "op": "PlayCue",
-      "label": "冲刺留影",
-      "start": 8,
-      "cue": "afterimage",
-      "ticks": 15,
-      "scale": 1,
-      "sound": false,
-      "bindCast": true,
-      "order": 5
-    },
-    "trace_b": {
-      "op": "PlayCue",
-      "label": "拔刀留影",
-      "start": 12,
-      "cue": "afterimage",
-      "ticks": 12,
-      "scale": 1,
-      "sound": false,
-      "bindCast": true,
-      "order": 5
-    },
-    "cut_wind": {
-      "op": "PlayCue",
-      "label": "刃尖风压",
-      "start": 15,
-      "cue": "pierce",
-      "ticks": 11,
-      "scale": 0.83,
-      "sound": false,
-      "bindCast": true,
-      "forward": 0.38
     },
     "lunge_hit": {
       "op": "CameraShake",

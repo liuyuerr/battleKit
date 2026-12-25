@@ -2,6 +2,7 @@
   "version": 1,
   "id": "triple_slash_thrust",
   "name": "破空三连 · 二式 · 突刺",
+  "job": "swordsman",
   "icon": "triple_slash",
   "element": "physical",
   "description": "从「破空三连」提取二式 · 突刺，可单独施放。",
@@ -17,10 +18,10 @@
     },
     "second": {
       "op": "Pose",
-      "label": "二式·突刺",
+      "label": "送肩长刺",
       "start": 0,
       "endExclusive": 22,
-      "pose": "thrust",
+      "pose": "sword_chase",
       "accentAt": 8,
       "poseHold": 1
     },
@@ -31,6 +32,23 @@
       "endExclusive": 9,
       "distance": 0.32
     },
+    "blade_b": {
+      "op": "PlayCue",
+      "label": "突刺剑气",
+      "start": 6,
+      "cue": "pierce",
+      "ticks": 14,
+      "scale": 1.02,
+      "sound": false
+    },
+    "thrust_sound": {
+      "op": "PlaySound",
+      "label": "刺出破风",
+      "start": 7,
+      "soundId": "dash",
+      "gain": 0.75,
+      "minGap": 6
+    },
     "b": {
       "op": "HitWindow",
       "label": "第二斩",
@@ -40,15 +58,6 @@
       "forward": 1.65,
       "width": 3.35,
       "depth": 1.8
-    },
-    "blade_b": {
-      "op": "PlayCue",
-      "label": "突刺剑气",
-      "start": 6,
-      "cue": "pierce",
-      "ticks": 14,
-      "scale": 1.02,
-      "sound": false
     },
     "cancel_two": {
       "op": "AddCancelPoint",
@@ -65,14 +74,6 @@
       "allowMove": true,
       "allowSkill": true,
       "order": 10
-    },
-    "thrust_sound": {
-      "op": "PlaySound",
-      "label": "刺出破风",
-      "start": 7,
-      "soundId": "dash",
-      "gain": 0.75,
-      "minGap": 6
     },
     "two": {
       "op": "HitEvent",
@@ -105,6 +106,5 @@
     "frame": 8,
     "distance": 3,
     "targets": 3
-  },
-  "actionType": "basic"
+  }
 }

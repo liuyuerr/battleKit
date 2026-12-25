@@ -1,4 +1,5 @@
 import { chromium } from 'playwright'
+import { tsImport } from 'tsx/esm/api'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { mkdir, readFile } from 'node:fs/promises'
@@ -51,8 +52,12 @@ try {
   await shot('mist')
   await btn('投射物库').click()
   await shots('Storm_Cloud').click()
-  assert.equal(await loc('[data-shot]').count(), 11)
-  assert.match(await loc('.catalog-bar').innerText(), /11 个定义/)
+  const ids = Object.keys(JSON.parse(await readFile('content/projectiles.json', 'utf8'))).sort()
+  assert.deepEqual(
+    await loc('[data-shot]').evaluateAll((rows) => rows.map((r) => r.dataset.shot).sort()),
+    ids,
+  )
+  assert.ok((await loc('.catalog-bar').innerText()).includes(ids.length + ' 个定义'))
   await check()
   await shot('shots')
   const download = page.waitForEvent('download')
@@ -120,10 +125,22 @@ try {
   await storeDraft(page)
   console.log('✓ 投射物总数、按所属技能过滤、独立导出与导入、直接编辑、插入发射、定位引用、无引用定义移除')
   await btn('特效库').click()
-  assert.equal(await loc('[data-art]').count(), 36)
-  for (const id of ['cleave', 'fracture', 'impact', 'focus', 'miasma', 'shatter', 'petals', 'afterimage'])
-    assert.equal(await art(id).count(), 1, 'missing effect ' + id)
-  assert.equal(await art('jade_sword').count(), 1)
+  // The selected projectile can open the library on the last page.
+  const { CUES, APPEARANCES } = await tsImport('../packages/schema/model.ts', import.meta.url)
+  const previous = btn('特效上一页')
+  const next = btn('特效下一页')
+  const expected = [...CUES, ...APPEARANCES].sort()
+  const seen = []
+  while (await previous.isEnabled()) await previous.click()
+  for (;;) {
+    const visible = await loc('[data-art]').evaluateAll((rows) => rows.map((r) => r.dataset.art))
+    assert.equal(visible.length, Math.min(36, expected.length - seen.length))
+    seen.push(...visible)
+    if (await next.isDisabled()) break
+    await next.click()
+  }
+  assert.deepEqual(seen.sort(), expected)
+  while (await previous.isEnabled()) await previous.click()
   await art('lightning').click()
   await btn('暂停特效').click()
   await field('特效进度').fill('15')

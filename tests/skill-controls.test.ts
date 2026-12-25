@@ -140,7 +140,7 @@ describe('channel or detached emission', () => {
   })
 })
 describe('guarded retaliation', () => {
-  it('never damages either side on J alone in the arena, including legacy drill data', () => {
+  it('never damages either side on L alone in the arena, including legacy drill data', () => {
     const g = game('counter')
     const w = advance(g, 120)
     expect([w.hero.hp, w.stats.damage, w.stats.blocked]).toEqual([1000, 0, 0])

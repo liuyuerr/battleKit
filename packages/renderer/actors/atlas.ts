@@ -1,6 +1,8 @@
 import type { ActorPose } from '../actors'
 import { armor, weapons } from './armor'
 import { masks } from './masks'
+import { costume } from './costume'
+import type { Job } from '../../schema/model'
 
 export type Kind = ActorPose['kind']
 export type PaintContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
@@ -55,14 +57,32 @@ export type Brush = {
   line(color: string, d: string, width?: number): void
 }
 export type Illustration = Record<Piece, [number, number]>
-export type Atlas = { surface: Surface; offsets: Illustration }
-const atlases: Partial<Record<Kind, Atlas>> = {}
+export type Atlas = { surface: Surface; offsets: Illustration; bounds: typeof boxes }
+const atlases: Partial<Record<Kind | Job, Atlas>> = {}
 
-export function atlasFor(kind: Kind): Atlas {
-  const cached = atlases[kind]
+export function atlasFor(kind: Kind, job: Job = 'swordsman'): Atlas {
+  const id = kind === 'hero' ? job : kind
+  const cached = atlases[id]
   if (cached) return cached
-  const shapes = { ...armor(kind), ...weapons(kind), ...masks(kind) }
-  const parts = (Object.keys(boxes) as Piece[]).sort((a, b) => boxes[b][3] - boxes[a][3])
+  const bounds = { ...boxes }
+  const shapes = {
+    ...armor(kind, job),
+    ...weapons(kind, job),
+    ...masks(kind),
+    ...(kind === 'hero' ? costume(job) : {}),
+  }
+  if (id === 'archer') {
+    bounds.weapon = [-28, -50, 43, 100]
+    bounds.coat = [-39, -51, 57, 82]
+    bounds.mane = [-45, -21, 55, 50]
+  } else if (id === 'mage') {
+    bounds.weapon = [-48, -18, 109, 36]
+    bounds.head = [-35, -49, 64, 59]
+    bounds.coat = [-44, -10, 70, 54]
+    bounds.belt = [-16, -7, 36, 48]
+    bounds.mane = [-39, -12, 50, 55]
+  } else if (id === 'assassin') bounds.weapon = [-14, -12, 54, 24]
+  const parts = (Object.keys(bounds) as Piece[]).sort((a, b) => bounds[b][3] - bounds[a][3])
   const offsets = {} as Illustration
   // Pack one transparent texel margin around every part for bilinear filtering.
   const width = 730
@@ -70,8 +90,8 @@ export function atlasFor(kind: Kind): Atlas {
     y = 1,
     height = 0
   for (const id of parts) {
-    const w = boxes[id][2] * resolution,
-      h = boxes[id][3] * resolution
+    const w = bounds[id][2] * resolution,
+      h = bounds[id][3] * resolution
     if (x + w >= width) {
       x = 1
       y = height + 2
@@ -103,7 +123,7 @@ export function atlasFor(kind: Kind): Atlas {
   }
   for (const id of parts) {
     const [a, b] = offsets[id]
-    const [dx, dy, w, h] = boxes[id]
+    const [dx, dy, w, h] = bounds[id]
     g.save()
     g.setTransform(resolution, 0, 0, resolution, a - dx * resolution, b - dy * resolution)
     g.beginPath()
@@ -112,7 +132,7 @@ export function atlasFor(kind: Kind): Atlas {
     shapes[id](brush)
     g.restore()
   }
-  return (atlases[kind] = { surface, offsets })
+  return (atlases[id] = { surface, offsets, bounds })
 }
 
 export function part(
@@ -126,7 +146,7 @@ export function part(
   sy = 1,
 ) {
   const [u, v] = atlas.offsets[id]
-  const [dx, dy, w, h] = boxes[id]
+  const [dx, dy, w, h] = atlas.bounds[id]
   const c = Math.cos(angle),
     s = Math.sin(angle)
   g.save()

@@ -2,9 +2,10 @@
   "version": 1,
   "id": "detonate",
   "name": "烈焰引爆",
+  "job": "mage",
   "icon": "detonate",
   "element": "fire",
-  "description": "引爆周围 5 米内的敌人，基础伤害为攻击的 100%。每层自身施加的灼烧额外提升 20%，最多 3 层。命中后立刻结算剩余灼烧并清空层数。可接追焰火球和焰影突斩。",
+  "description": "引爆身边的灼烧。每层增加两成直击伤害，再结清剩余灼烧。",
   "category": "状态与结算",
   "design": "F8 在施法者身上爆发一次，即使打空也能看到。按自己施加给每个目标的灼烧层数分别增伤，直击生效才结算剩余灼烧。起手被打断不消耗层数。 起手短促，火圈先从自身外推。普通命中只有一团火，结算到自身灼烧时才追加火印、冲击波和更强的震动。",
   "duration": 32,
@@ -15,20 +16,20 @@
   "steps": {
     "cast": {
       "op": "Pose",
-      "label": "聚焰",
+      "label": "攥拳收火",
       "start": 0,
-      "endExclusive": 22,
-      "pose": "cast",
+      "endExclusive": 30,
+      "pose": "staff_crush",
       "accentAt": 8,
       "poseHold": 2
     },
     "gather": {
       "op": "PlayCue",
-      "label": "集火",
+      "label": "余焰向手心收缩",
       "start": 0,
-      "cue": "charge",
-      "ticks": 8,
-      "scale": 0.61,
+      "cue": "cinder_pinch",
+      "ticks": 13,
+      "scale": 1.36,
       "bindCast": true
     },
     "flare": {
@@ -47,10 +48,10 @@
       "label": "火环外扩",
       "start": 8,
       "anchor": "self",
-      "cue": "pulse",
+      "cue": "fire_coil",
       "element": "fire",
-      "ticks": 22,
-      "scale": 1.73,
+      "ticks": 16,
+      "scale": 0.88,
       "sound": false
     },
     "blast": {
@@ -59,6 +60,22 @@
       "start": 8,
       "shape": "circle",
       "radius": 5
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 8,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "ignite": {
+      "op": "PlaySound",
+      "label": "放火",
+      "start": 8,
+      "soundId": "flame",
+      "gain": 0.8,
+      "minGap": 6
     },
     "strike": {
       "op": "HitEvent",
@@ -76,9 +93,9 @@
       "label": "爆炎",
       "on": "strike.applied",
       "anchor": "hit",
-      "cue": "burst",
-      "ticks": 17,
-      "scale": 0.8,
+      "cue": "cinder_pinch",
+      "ticks": 11,
+      "scale": 0.77,
       "sound": false
     },
     "settle": {
@@ -102,22 +119,6 @@
       "scale": 1.04,
       "sound": false
     },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 8,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "ignite": {
-      "op": "PlaySound",
-      "label": "放火",
-      "start": 8,
-      "soundId": "flame",
-      "gain": 0.8,
-      "minGap": 6
-    },
     "flash_view": {
       "op": "CameraShake",
       "label": "点燃 · 短促回弹",
@@ -132,9 +133,9 @@
       "op": "PlayCue",
       "label": "结算 · 余烬上冲",
       "on": "settle.settled",
-      "cue": "sigil",
-      "ticks": 21,
-      "scale": 1.22,
+      "cue": "burst",
+      "ticks": 15,
+      "scale": 1.04,
       "sound": false,
       "anchor": "hit"
     },

@@ -141,7 +141,11 @@ try {
   assert.ok((await game.locator('#prompt').innerText()).startsWith('冷却'))
   await game.locator('#slots [data-skill-id="ember_dash"]').click()
   await game.locator('[data-action=attack]').click()
-  await game.getByText('施放中', { exact: true }).waitFor()
+  await game
+    .locator('#prompt')
+    .filter({ hasText: /^施放中$/ })
+    .waitFor()
+  await game.locator('#cast-hud[data-cast-id="ember_dash"]').getByText('施放中', { exact: true }).waitFor()
   assert.equal(await game.locator('#skill-name').innerText(), '焰影突斩')
   await game.waitForFunction(() => Number(document.querySelector('#damage').textContent) >= 229)
   await game.close()
@@ -177,6 +181,7 @@ try {
   legacy.name = '旧版直落'
   legacy.id = 'legacy_fall'
   delete legacy.steps.aim
+  delete legacy.steps.turn
   // Pre-capture drafts play these directly, without an aim.captured condition.
   delete legacy.steps.launch.when
   delete legacy.steps.eclipse.when

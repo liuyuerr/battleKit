@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "id": "star_familiar",
+  "name": "日冕贯界",
+  "job": "mage",
+  "ultimate": true,
+  "icon": "star_familiar",
+  "element": "fire",
+  "description": "朝前架起日轮，光束贯穿六次。日核在远端炸开，再扩束轰退整列敌人。",
+  "category": "法师奥义",
+  "design": "记录杖前和远端两点。光束、持续判定与渡光日核共用这两点。光束每 6 帧灼烧一次，日核抵达后在实际落点向外扫出火环。收拢日轮后再次查找整条路径，扩束一击能打中刚进入外沿的敌人。短暂的护盾只保护蓄势，击碎它不会取消光束。",
+  "duration": 100,
+  "cooldown": 336,
+  "steps": {
+    "body": {
+      "op": "Pose",
+      "label": "举杖托日",
+      "start": 0,
+      "endExclusive": 24,
+      "pose": "staff_zenith",
+      "accentAt": 16,
+      "poseHold": 2
+    },
+    "place": {
+      "op": "CapturePoint",
+      "label": "记下杖前轮心",
+      "start": 0,
+      "slot": "lens",
+      "anchor": "self",
+      "forward": 1.29
+    },
+    "mark": {
+      "op": "CapturePoint",
+      "label": "记下光束尽头",
+      "start": 0,
+      "slot": "rim",
+      "anchor": "self",
+      "forward": 8.24
+    },
+    "brace": {
+      "op": "ArmorWindow",
+      "label": "架炮稳身",
+      "start": 3,
+      "endExclusive": 76
+    },
+    "twilight": {
+      "op": "SceneDim",
+      "label": "极昼前夜",
+      "start": 3,
+      "opacity": 0.56,
+      "ticks": 87,
+      "fadeIn": 14,
+      "fadeOut": 17,
+      "bindCast": true
+    },
+    "tone": {
+      "op": "PlaySound",
+      "label": "聚能起音",
+      "start": 4,
+      "soundId": "charge",
+      "gain": 0.74,
+      "minGap": 8
+    },
+    "mirror": {
+      "op": "AddBuff",
+      "label": "曙光护身",
+      "start": 7,
+      "buff": "mirror",
+      "target": "self"
+    },
+    "orbit": {
+      "op": "SpawnProjectile",
+      "label": "在杖前架起日轮",
+      "start": 8,
+      "projectile": "Prism_Guard",
+      "anchor": "point",
+      "point": "lens"
+    },
+    "ritual": {
+      "op": "PlayCue",
+      "label": "展开背后星盘",
+      "start": 1,
+      "cue": "corona_halo",
+      "ticks": 78,
+      "scale": 1,
+      "sound": false,
+      "anchor": "self",
+      "bindCast": true
+    },
+    "aura": {
+      "op": "PlayCue",
+      "label": "折光瞄线",
+      "start": 14,
+      "cue": "corona_sight",
+      "ticks": 16,
+      "scale": 1,
+      "sound": false,
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim",
+      "bindCast": true
+    },
+    "wind": {
+      "op": "ActionSpeed",
+      "label": "沉杖蓄势",
+      "start": 12,
+      "endExclusive": 20,
+      "rate": 0.75
+    },
+    "aim": {
+      "op": "Pose",
+      "label": "贯日推杖",
+      "start": 24,
+      "endExclusive": 63,
+      "pose": "staff_beam",
+      "accentAt": 6,
+      "poseHold": 4
+    },
+    "snap": {
+      "op": "ActionSpeed",
+      "label": "翻腕出光",
+      "start": 24,
+      "endExclusive": 30,
+      "rate": 1.5
+    },
+    "beam": {
+      "op": "PlayCue",
+      "label": "六脉贯穿",
+      "start": 30,
+      "cue": "corona_ray",
+      "ticks": 35,
+      "scale": 1,
+      "sound": false,
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim",
+      "bindCast": true
+    },
+    "convert": {
+      "op": "SpawnProjectile",
+      "label": "日核沿光束渡向远端",
+      "start": 30,
+      "projectile": "Prism_Lance",
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim",
+      "endAnchor": "point"
+    },
+    "note": {
+      "op": "PlaySound",
+      "label": "开炮",
+      "start": 30,
+      "soundId": "flame",
+      "gain": 0.86,
+      "minGap": 8
+    },
+    "kindle": {
+      "op": "EmitSignal",
+      "label": "光轴点火",
+      "start": 30,
+      "signal": "beam_open",
+      "hudText": "日轮贯穿"
+    },
+    "sweep": {
+      "op": "HitWindow",
+      "label": "沿轴灼烧",
+      "start": 30,
+      "endExclusive": 61,
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim",
+      "shape": "segment",
+      "radius": 1.04,
+      "rehit": 6
+    },
+    "scorch": {
+      "op": "HitEvent",
+      "label": "每脉灼伤",
+      "on": "sweep.hit",
+      "power": 0.72
+    },
+    "fleck": {
+      "op": "PlayCue",
+      "label": "接触溅火",
+      "on": "scorch.applied",
+      "cue": "spark",
+      "ticks": 7,
+      "scale": 0.47,
+      "sound": false,
+      "anchor": "hit",
+      "positiveOnly": true
+    },
+    "pulse": {
+      "op": "PlaySound",
+      "label": "灼烧重音",
+      "on": "scorch.applied",
+      "soundId": "hit",
+      "gain": 0.44,
+      "minGap": 12
+    },
+    "quake": {
+      "op": "CameraShake",
+      "label": "首脉后坐",
+      "on": "scorch.applied",
+      "strength": 0.21,
+      "axis": "horizontal",
+      "ticks": 9,
+      "minGap": 48,
+      "punch": 0.012,
+      "positiveOnly": true
+    },
+    "blast": {
+      "op": "SpawnProjectile",
+      "label": "在日核终点放出火环",
+      "on": "convert.expire",
+      "projectile": "Prism_Wave",
+      "anchor": "hit"
+    },
+    "crown": {
+      "op": "PlayCue",
+      "label": "远端喷焰",
+      "on": "convert.expire",
+      "cue": "corona_flare",
+      "ticks": 25,
+      "scale": 0.98,
+      "sound": false,
+      "anchor": "hit"
+    },
+    "burst": {
+      "op": "HitEvent",
+      "label": "日环灼伤",
+      "on": "blast.hit",
+      "power": 1.34,
+      "edgePower": -0.42
+    },
+    "crack": {
+      "op": "PlaySound",
+      "label": "日核破裂",
+      "on": "convert.expire",
+      "soundId": "impact",
+      "gain": 0.65,
+      "minGap": 8
+    },
+    "recoil": {
+      "op": "Pose",
+      "label": "压杖扩束后仰收势",
+      "start": 63,
+      "endExclusive": 100,
+      "pose": "staff_overload",
+      "accentAt": 7,
+      "poseHold": 2
+    },
+    "close": {
+      "op": "EndProjectile",
+      "label": "收紧日轮",
+      "start": 68,
+      "launcher": "orbit"
+    },
+    "finish": {
+      "op": "PlayCue",
+      "label": "日冕全开",
+      "start": 70,
+      "cue": "corona_break",
+      "ticks": 24,
+      "scale": 1,
+      "sound": false,
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim"
+    },
+    "final": {
+      "op": "AreaQuery",
+      "label": "扩束复查外沿",
+      "start": 70,
+      "anchor": "point",
+      "point": "lens",
+      "endPoint": "rim",
+      "shape": "segment",
+      "radius": 1.62
+    },
+    "strike": {
+      "op": "HitEvent",
+      "label": "贯界冲击",
+      "on": "final.hit",
+      "power": 3.78
+    },
+    "push": {
+      "op": "Knockback",
+      "label": "轰退整列",
+      "on": "strike.applied",
+      "force": 1.63
+    },
+    "shards": {
+      "op": "PlayCue",
+      "label": "破晓飞星",
+      "on": "strike.applied",
+      "cue": "corona_shard",
+      "ticks": 21,
+      "scale": 0.94,
+      "sound": false,
+      "anchor": "hit",
+      "positiveOnly": true
+    },
+    "impact": {
+      "op": "CameraShake",
+      "label": "命中时扩束重震",
+      "on": "strike.applied",
+      "strength": 0.54,
+      "axis": "both",
+      "ticks": 14,
+      "punch": 0.043,
+      "minGap": 20,
+      "positiveOnly": true
+    },
+    "decisive": {
+      "op": "EmitSignal",
+      "label": "日冕重击",
+      "on": "strike.applied",
+      "signal": "sunburst",
+      "hudText": "贯界重击",
+      "when": "!decisive.start"
+    },
+    "ping": {
+      "op": "PlaySound",
+      "label": "贯界雷鸣",
+      "start": 70,
+      "soundId": "thunder",
+      "gain": 0.85,
+      "minGap": 8
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "落足接招",
+      "start": 79,
+      "allowMove": true,
+      "allowSkill": true
+    }
+  },
+  "demo": {
+    "frame": 46,
+    "distance": 3.1,
+    "targets": 4
+  },
+  "buffs": {
+    "mirror": {
+      "name": "曙光屏障",
+      "kind": "shield",
+      "value": 100,
+      "maxStacks": 1,
+      "duration": 58,
+      "scope": "skill",
+      "element": "fire"
+    }
+  }
+}

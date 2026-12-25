@@ -32,7 +32,8 @@
     }
   ],
   "controls": {
-    "counter": "J",
+    "basic": "J",
+    "counter": "L",
     "dodge": "K",
     "combo": "G",
     "incoming": "H",

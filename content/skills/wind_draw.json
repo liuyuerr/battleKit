@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "id": "wind_draw",
+  "name": "听风拔剑",
+  "job": "swordsman",
+  "icon": "wind_draw",
+  "element": "wind",
+  "description": "俯身听风，拔剑切开前方，短暂霸体。中剑的敌人攻击降低，接环身剑阵可把虚弱转为冰冻。",
+  "category": "剑技与架势",
+  "design": "前六帧半速压剑，随后十二帧以两倍速拔剑。F13 出刀时角色与判定同步前移，命中再停两帧，落空则不顿帧。剑压只在直接伤害生效后附加。飞剑能取走施放者自己留下的虚弱。",
+  "duration": 43,
+  "cooldown": 42,
+  "steps": {
+    "gather": {
+      "op": "Pose",
+      "label": "压低剑身",
+      "start": 0,
+      "endExclusive": 7,
+      "pose": "sword_gather"
+    },
+    "quiet": {
+      "op": "ActionSpeed",
+      "label": "蓄势放慢",
+      "start": 0,
+      "endExclusive": 6,
+      "rate": 0.5
+    },
+    "breath": {
+      "op": "PlayCue",
+      "label": "鞘口聚风",
+      "start": 0,
+      "cue": "focus",
+      "ticks": 13,
+      "scale": 0.57,
+      "anchor": "self",
+      "sound": false,
+      "bindCast": true
+    },
+    "tone": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 0,
+      "soundId": "charge",
+      "gain": 0.52,
+      "minGap": 5
+    },
+    "quick": {
+      "op": "ActionSpeed",
+      "label": "拔剑加速",
+      "start": 6,
+      "endExclusive": 18,
+      "rate": 2
+    },
+    "advance": {
+      "op": "Move",
+      "label": "并步踏出",
+      "start": 6,
+      "endExclusive": 14,
+      "distance": 1.14,
+      "curve": "in"
+    },
+    "draw": {
+      "op": "Pose",
+      "label": "拔剑横斩",
+      "start": 7,
+      "endExclusive": 39,
+      "pose": "draw_sword",
+      "accentAt": 6,
+      "poseHold": 2
+    },
+    "brace": {
+      "op": "ArmorWindow",
+      "label": "霸体保护",
+      "start": 8,
+      "endExclusive": 17
+    },
+    "trail": {
+      "op": "PlayCue",
+      "label": "留影",
+      "start": 9,
+      "cue": "afterimage",
+      "ticks": 10,
+      "scale": 1,
+      "anchor": "self",
+      "sound": false,
+      "repeat": 2,
+      "every": 3
+    },
+    "stroke": {
+      "op": "PlayCue",
+      "label": "一线平切",
+      "start": 12,
+      "cue": "draw_line",
+      "ticks": 19,
+      "scale": 1.1,
+      "anchor": "self",
+      "sound": false
+    },
+    "noise": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 12,
+      "soundId": "slash",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "edge": {
+      "op": "HitWindow",
+      "label": "横向扇面",
+      "start": 13,
+      "endExclusive": 17,
+      "shape": "sector",
+      "radius": 2.74,
+      "angle": 142,
+      "maxTargets": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 22,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "damage": {
+      "op": "HitEvent",
+      "label": "拔剑斩",
+      "on": "edge.hit",
+      "power": 1.54
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "damage.applied",
+      "ticks": 2
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "damage.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.78,
+      "anchor": "hit",
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "damage.applied",
+      "strength": 0.23,
+      "axis": "horizontal",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "expose": {
+      "op": "AddBuff",
+      "label": "剑压削弱攻击",
+      "on": "damage.applied",
+      "target": "hit",
+      "buff": "weakness"
+    }
+  },
+  "demo": {
+    "frame": 18,
+    "distance": 1.95,
+    "targets": 3
+  },
+  "buffRefs": [
+    "weakness"
+  ]
+}

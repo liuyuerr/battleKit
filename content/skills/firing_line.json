@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "id": "firing_line",
+  "name": "流矢连弦",
+  "job": "archer",
+  "castMode": "channel",
+  "icon": "firing_line",
+  "element": "physical",
+  "description": "按住加速连射。第五箭起沉肩，霸体射出四支穿甲箭。松开停射。",
+  "category": "弓术与箭阵",
+  "design": "每轮张弓的动作帧数相同，分三档调高动作速度。轻箭与穿甲箭各重复四次。松手跳过剩下的发射帧，飞行物仍按原速前进，能够观察快箭追上慢箭。第五箭开始至收弓前有霸体，松开当帧仍受保护，下一帧收弓时失效。",
+  "duration": 152,
+  "cooldown": 137,
+  "steps": {
+    "start": {
+      "op": "BeginStage",
+      "label": "连续开弓",
+      "start": 0
+    },
+    "sustain": {
+      "op": "InputWindow",
+      "label": "持续按住",
+      "start": 0,
+      "endExclusive": 128,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 122
+    },
+    "present": {
+      "op": "InputWindow",
+      "label": "确认起手输入",
+      "start": 0,
+      "endExclusive": 2,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 1
+    },
+    "shot_1": {
+      "op": "Pose",
+      "label": "腰间快射 · 1",
+      "start": 0,
+      "endExclusive": 16,
+      "pose": "bow_rhythm",
+      "accentAt": 7
+    },
+    "pair": {
+      "op": "SpawnProjectile",
+      "label": "连续四支青羽",
+      "start": 7,
+      "projectile": "Reed_Arrow",
+      "socket": "bow",
+      "repeat": 4,
+      "every": 16,
+      "offsetY": -0.26
+    },
+    "release": {
+      "op": "InputWindow",
+      "label": "松键收势",
+      "start": 9,
+      "endExclusive": 128,
+      "input": "attack",
+      "mode": "release",
+      "bufferTicks": 17
+    },
+    "empty": {
+      "op": "Transition",
+      "label": "无按键走点按",
+      "start": 9,
+      "to": 128,
+      "when": "!present.accept"
+    },
+    "shot_2": {
+      "op": "Pose",
+      "label": "腰间快射 · 2",
+      "start": 16,
+      "endExclusive": 32,
+      "pose": "bow_rhythm",
+      "accentAt": 7
+    },
+    "shot_3": {
+      "op": "Pose",
+      "label": "腰间快射 · 3",
+      "start": 32,
+      "endExclusive": 48,
+      "pose": "bow_rhythm",
+      "accentAt": 7
+    },
+    "quick": {
+      "op": "ActionSpeed",
+      "label": "连续搭弦",
+      "start": 32,
+      "endExclusive": 64,
+      "rate": 1.35
+    },
+    "shot_4": {
+      "op": "Pose",
+      "label": "腰间快射 · 4",
+      "start": 48,
+      "endExclusive": 64,
+      "pose": "bow_rhythm",
+      "accentAt": 7
+    },
+    "shot_5": {
+      "op": "Pose",
+      "label": "沉肩穿甲 · 5",
+      "start": 64,
+      "endExclusive": 80,
+      "pose": "bow_brace",
+      "accentAt": 7
+    },
+    "faster": {
+      "op": "ActionSpeed",
+      "label": "穿甲速射",
+      "start": 64,
+      "endExclusive": 128,
+      "rate": 1.8
+    },
+    "brace": {
+      "op": "ArmorWindow",
+      "label": "沉肩稳弓 · 穿甲连射霸体",
+      "start": 64,
+      "endExclusive": 128
+    },
+    "set": {
+      "op": "PlayCue",
+      "label": "穿甲箭上弦",
+      "start": 64,
+      "cue": "bolt_rack",
+      "anchor": "self",
+      "ticks": 16,
+      "scale": 0.86,
+      "sound": false
+    },
+    "steel": {
+      "op": "SpawnProjectile",
+      "label": "四箭贯穿",
+      "start": 71,
+      "projectile": "Steel_Arrow",
+      "socket": "bow",
+      "repeat": 4,
+      "every": 16,
+      "offsetY": -0.45
+    },
+    "shot_6": {
+      "op": "Pose",
+      "label": "沉肩穿甲 · 6",
+      "start": 80,
+      "endExclusive": 96,
+      "pose": "bow_brace",
+      "accentAt": 7
+    },
+    "shot_7": {
+      "op": "Pose",
+      "label": "沉肩穿甲 · 7",
+      "start": 96,
+      "endExclusive": 112,
+      "pose": "bow_brace",
+      "accentAt": 7
+    },
+    "shot_8": {
+      "op": "Pose",
+      "label": "沉肩穿甲 · 8",
+      "start": 112,
+      "endExclusive": 128,
+      "pose": "bow_brace",
+      "accentAt": 7
+    },
+    "next": {
+      "op": "BeginStage",
+      "label": "收弦",
+      "start": 128
+    },
+    "recover": {
+      "op": "Pose",
+      "label": "弓臂复位",
+      "start": 128,
+      "endExclusive": 148,
+      "pose": "bow_release",
+      "accentAt": 3
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 131,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "exit": {
+      "op": "Transition",
+      "label": "松开跳转收势",
+      "on": "release.accept",
+      "to": 128
+    },
+    "gust": {
+      "op": "PlayCue",
+      "label": "羽箭轨迹",
+      "on": "pair.start",
+      "cue": "pierce",
+      "ticks": 9,
+      "scale": 0.58,
+      "anchor": "self",
+      "sound": false
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "pair.start",
+      "soundId": "projectile",
+      "gain": 0.62,
+      "minGap": 5
+    },
+    "small": {
+      "op": "HitEvent",
+      "label": "第一轮",
+      "on": "pair.hit",
+      "power": 0.57
+    },
+    "glow": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "small.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:pair"
+    },
+    "echo": {
+      "op": "PlayCue",
+      "label": "铁羽轨迹",
+      "on": "steel.start",
+      "cue": "punch_wake",
+      "ticks": 11,
+      "scale": 0.76,
+      "anchor": "self",
+      "sound": false
+    },
+    "heavy": {
+      "op": "HitEvent",
+      "label": "第二轮",
+      "on": "steel.hit",
+      "power": 0.77
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "heavy.applied",
+      "cue": "impact",
+      "ticks": 10,
+      "scale": 0.67,
+      "anchor": "hit",
+      "sound": false
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "steel.start",
+      "soundId": "projectile",
+      "gain": 0.77,
+      "minGap": 5
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "heavy.applied",
+      "strength": 0.15,
+      "axis": "horizontal",
+      "ticks": 6,
+      "punch": 0,
+      "minGap": 10
+    },
+    "steel_ready": {
+      "op": "EmitSignal",
+      "label": "换穿甲箭",
+      "on": "steel.start",
+      "when": "!steel_ready.start",
+      "order": 10,
+      "signal": "steel_ready",
+      "hudText": "稳弦霸体 · 换穿甲箭"
+    }
+  },
+  "demo": {
+    "frame": 84,
+    "distance": 4.4,
+    "targets": 5,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 110
+      }
+    ]
+  }
+}

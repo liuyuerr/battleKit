@@ -2,20 +2,21 @@
   "version": 1,
   "id": "orbit_blades",
   "name": "环身剑阵",
+  "job": "swordsman",
   "icon": "orbit_blades",
   "element": "ice",
-  "description": "F14 生成四把飞剑，出剑后可直接移动或接招。飞剑围绕实际位置持续飞行 116 帧。",
+  "description": "四剑绕身，跟随移动。飞剑能把你留下的虚弱转为冰冻。",
   "category": "独立飞行物",
-  "design": "角色只负责召出飞剑。出剑前受击可以打断起手，出剑后角色即收招，没有护体站姿或自动前进。飞剑自行检测接触，下一招受击也不会收回它们。 短蓄后四剑同时成阵。刃光随成阵展开，旋转命中只留冰屑，不让每把剑都带动镜头。",
+  "design": "四剑按整圈均分角度，各自检测接触。命中后尝试移除自己施加的虚弱，只有实际移除成功的那一剑才触发冰冻。听风拔剑起手，贴近目标后再展开剑阵。",
   "duration": 15,
   "cooldown": 168,
   "steps": {
     "cast": {
       "op": "Pose",
-      "label": "布阵",
+      "label": "转身展阵",
       "start": 0,
       "endExclusive": 15,
-      "pose": "cast",
+      "pose": "sword_circle",
       "accentAt": 14
     },
     "gather": {
@@ -27,6 +28,16 @@
       "scale": 0.58,
       "bindCast": true
     },
+    "assemble": {
+      "op": "PlayCue",
+      "label": "冰刃凝聚",
+      "start": 4,
+      "cue": "focus",
+      "ticks": 12,
+      "scale": 0.77,
+      "sound": false,
+      "bindCast": true
+    },
     "orbit": {
       "op": "SpawnProjectile",
       "label": "环绕飞剑",
@@ -34,6 +45,31 @@
       "projectile": "ice_sword",
       "count": 4,
       "spread": 360
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "start": 14,
+      "order": 1,
+      "label": "放剑后立即收招",
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "orbit_flash": {
+      "op": "PlayCue",
+      "label": "分化冰剑",
+      "start": 14,
+      "cue": "shatter",
+      "ticks": 21,
+      "scale": 0.83,
+      "sound": false
+    },
+    "launch": {
+      "op": "PlaySound",
+      "label": "出阵",
+      "start": 14,
+      "soundId": "ice",
+      "gain": 0.86,
+      "minGap": 6
     },
     "slash": {
       "op": "HitEvent",
@@ -51,41 +87,6 @@
       "anchor": "hit",
       "sound": false
     },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "start": 14,
-      "order": 1,
-      "label": "放剑后立即收招",
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "orbit_flash": {
-      "op": "PlayCue",
-      "label": "剑阵张开",
-      "start": 14,
-      "cue": "crescent",
-      "ticks": 21,
-      "scale": 1.04,
-      "sound": false
-    },
-    "assemble": {
-      "op": "PlayCue",
-      "label": "冰刃凝聚",
-      "start": 4,
-      "cue": "focus",
-      "ticks": 12,
-      "scale": 0.8,
-      "sound": false,
-      "bindCast": true
-    },
-    "launch": {
-      "op": "PlaySound",
-      "label": "出阵",
-      "start": 14,
-      "soundId": "ice",
-      "gain": 0.86,
-      "minGap": 6
-    },
     "graze": {
       "op": "PlaySound",
       "label": "掠过冰鸣",
@@ -93,11 +94,50 @@
       "soundId": "slash",
       "gain": 0.4,
       "minGap": 40
+    },
+    "drain": {
+      "op": "RemoveBuff",
+      "label": "取走自己的剑压",
+      "on": "slash.applied",
+      "buff": "weakness",
+      "source": "own",
+      "target": "hit"
+    },
+    "lock": {
+      "op": "AddBuff",
+      "label": "由虚弱转为冻结",
+      "on": "drain.removed",
+      "buff": "freeze",
+      "target": "hit"
+    },
+    "shards": {
+      "op": "PlayCue",
+      "label": "剑压凝霜",
+      "on": "lock.applied",
+      "cue": "frost",
+      "anchor": "hit",
+      "element": "ice",
+      "ticks": 26,
+      "scale": 0.92,
+      "sound": false
+    },
+    "crystal": {
+      "op": "EmitSignal",
+      "label": "剑压凝霜",
+      "on": "lock.applied",
+      "signal": "crystal",
+      "when": "!crystal.start",
+      "hudText": "剑压凝霜",
+      "order": 10
     }
   },
   "demo": {
     "frame": 14,
     "distance": 2.4,
     "targets": 3
-  }
+  },
+  "buffRefs": [
+    "weakness",
+    "freeze"
+  ]
 }

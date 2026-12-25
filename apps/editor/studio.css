@@ -651,6 +651,22 @@ textarea.text-box {
 .skill-main > div {
   min-width: 0;
 }
+.library-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+}
+.library-icon b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 1px 3px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #321457;
+  background: #d6bdff;
+  border-radius: 5px 0;
+}
 .skill-main strong {
   display: block;
   overflow: hidden;
@@ -1290,6 +1306,11 @@ textarea.text-box {
   transform: translateX(13px);
   background: #fffaf6;
 }
+.skill-main small .ultimate-tag {
+  color: #ffd496;
+  font-weight: 600;
+  margin-left: 4px;
+}
 .shape-group {
   display: flex;
   align-items: center;
@@ -1305,7 +1326,8 @@ textarea.text-box {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 0 2px;
   color: #95a1b4;
   font-size: 12px;
   justify-content: center;

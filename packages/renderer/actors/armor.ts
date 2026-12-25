@@ -1,4 +1,5 @@
 import type { Brush, Kind } from './atlas'
+import type { Job } from '../../schema/model'
 
 const outline = '#0f0d22'
 const ties = '#231428'
@@ -16,6 +17,48 @@ const hues = {
     gold: '#ffdf87',
     sash: '#f66925',
     seam: '#66e2ef',
+  },
+  assassin: {
+    cloth: '#34214d',
+    shadow: '#14122e',
+    lit: '#613681',
+    bright: '#c593fd',
+    metal: '#604773',
+    edge: '#e5ccff',
+    ink: '#271635',
+    lining: '#b52f74',
+    brass: '#aa6db3',
+    gold: '#ffd7bf',
+    sash: '#f34a91',
+    seam: '#67ffe5',
+  },
+  archer: {
+    cloth: '#194448',
+    shadow: '#102532',
+    lit: '#2e8170',
+    bright: '#97faac',
+    metal: '#884526',
+    edge: '#ffe896',
+    ink: '#432333',
+    lining: '#4d9153',
+    brass: '#bf7837',
+    gold: '#ffe6a4',
+    sash: '#e5bb5e',
+    seam: '#83ffdc',
+  },
+  mage: {
+    cloth: '#302660',
+    shadow: '#141937',
+    lit: '#514ca5',
+    bright: '#a7baff',
+    metal: '#acaee8',
+    edge: '#fff5cd',
+    ink: '#2b2254',
+    lining: '#3760bd',
+    brass: '#dc9045',
+    gold: '#ffecac',
+    sash: '#39dbe7',
+    seam: '#73ffff',
   },
   enemy: {
     cloth: '#392942',
@@ -47,8 +90,12 @@ const hues = {
   },
 }
 
-export function armor(kind: Kind) {
-  const c = hues[kind],
+function palette(kind: Kind, job: Job) {
+  return hues[kind === 'hero' && job !== 'swordsman' ? job : kind]
+}
+
+export function armor(kind: Kind, job: Job) {
+  const c = palette(kind, job),
     hero = kind === 'hero',
     elite = kind === 'elite'
   return {
@@ -179,8 +226,8 @@ export function armor(kind: Kind) {
   }
 }
 
-export function weapons(kind: Kind) {
-  const c = hues[kind],
+export function weapons(kind: Kind, job: Job) {
+  const c = palette(kind, job),
     hero = kind === 'hero',
     elite = kind === 'elite'
   return {

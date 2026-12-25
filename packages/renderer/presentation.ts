@@ -1,13 +1,20 @@
 import type { Effect, Presentation } from '../runtime/model'
 
 const NARROW_WIDTH = 520
+const ACTOR_HEIGHT = 2.06
 
-/** Both hosts use the same horizontal view. Leave space above the controls in the arena. */
+/** World metres keep their XZ projection. Only model-relative sockets follow
+ * the height cap of a landscape arena and the perspective at release. */
+export function mountScale(height: number, depth: number) {
+  return (height / ACTOR_HEIGHT) * (1 + depth * 0.03)
+}
+
+/** Keep the wider landscape view on small phones so the arena HUD leaves room for weapons. */
 export function stageFraming(width: number, height: number, game: boolean, zoom: number) {
-  const narrow = width < NARROW_WIDTH
+  const narrow = width < NARROW_WIDTH && (!game || width <= height)
   const fit = Math.max(16, (height - 72) / 2.8)
   const scale = Math.min(width / (narrow ? 11 : 13.3), fit) * zoom
-  const actorSize = scale * 2.06
+  const actorSize = scale * ACTOR_HEIGHT
   const zScale = scale * (narrow ? 0.41 : 0.355)
   return {
     scale,
@@ -18,11 +25,14 @@ export function stageFraming(width: number, height: number, game: boolean, zoom:
 
 /** CSS pixels relative to the stage centre, before shake and punch. Leave extra room
  * for weapons on small screens. No history so a timeline seek matches live play. */
-export function stagePan(x: number, width: number) {
-  const over = Math.abs(x) - width * (width < NARROW_WIDTH ? 0.3 : 0.35)
+export function stagePan(x: number, width: number, inset = 0) {
+  const ease = width * 0.035
+  const edge = width * (width < NARROW_WIDTH ? 0.3 : 0.35)
+  // At full travel the eased pan leaves at most one extra ease length on screen.
+  const over = Math.abs(x) - Math.min(edge, Math.max(0, width / 2 - inset - ease))
   if (over <= 0) return 0
   // Ease into the pan with a slope between zero and one, never overtaking the actor.
-  return (Math.sign(x) * over * over) / (over + width * 0.035)
+  return (Math.sign(x) * over * over) / (over + ease)
 }
 
 /** Full-strength travel in CSS pixels. The vertical splitter must not reduce horizontal recoil. */

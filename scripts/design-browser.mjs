@@ -187,7 +187,7 @@ try {
   assert.equal(library.list.length, 1)
   assert.equal(library.list[0].steps.gather.cue, id)
   await button('追焰火球').click()
-  assert.equal((await active()).steps.gather.cue, 'charge')
+  assert.equal((await active()).steps.gather.cue, 'fire_coil')
   await button('破空三连').click()
   await button('技能设置').click()
   assert.equal(await ed.locator('.right-column textarea:visible').count(), 1)
@@ -250,7 +250,7 @@ try {
   await arena.locator('#slots button').last().waitFor()
   assert.deepEqual(
     await arena.locator('#actions button').evaluateAll((l) => l.map((b) => b.dataset.action)),
-    ['counter', 'dodge', 'attack'],
+    ['counter', 'dodge', 'basic'],
   )
   await arena.keyboard.press('k')
   await arena.locator('[data-action=dodge].cooling').waitFor()

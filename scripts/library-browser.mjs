@@ -50,7 +50,7 @@ try {
   const original = await examples.first().getAttribute('aria-label')
   const second = await examples.nth(1).getAttribute('aria-label')
   const count = await examples.count()
-  assert.equal(count, 19)
+  assert.equal(count, 53)
   assert.equal(await loc('.library-list>section').first().getAttribute('class'), 'builtin-library')
   assert.equal(await button('更新内置模板并保留备份').count(), 0)
   assert.equal(await rows.count(), 0)

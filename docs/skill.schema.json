@@ -38,6 +38,25 @@
       "minLength": 0,
       "maxLength": 32
     },
+    "job": {
+      "type": "string",
+      "enum": [
+        "swordsman",
+        "assassin",
+        "archer",
+        "mage"
+      ]
+    },
+    "castMode": {
+      "type": "string",
+      "enum": [
+        "charge",
+        "channel"
+      ]
+    },
+    "ultimate": {
+      "type": "boolean"
+    },
     "actionType": {
       "type": "string",
       "enum": [
@@ -126,6 +145,9 @@
             "$ref": "#/definitions/SpawnProjectile"
           },
           {
+            "$ref": "#/definitions/EndProjectile"
+          },
+          {
             "$ref": "#/definitions/Chain"
           },
           {
@@ -169,6 +191,9 @@
           },
           {
             "$ref": "#/definitions/SetVariable"
+          },
+          {
+            "$ref": "#/definitions/ActionSpeed"
           },
           {
             "$ref": "#/definitions/HitStop"
@@ -466,7 +491,7 @@
     },
     "Teleport": {
       "title": "瞬移",
-      "description": "立刻移动到相对位置。",
+      "description": "以所选坐标为原点偏移后瞬移。设为事件位置可追身，设为已记录位置可回到原处。定身或找不到原点时跳过。",
       "type": "object",
       "properties": {
         "op": {
@@ -495,6 +520,37 @@
           "minLength": 1,
           "maxLength": 512,
           "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
+        },
+        "anchor": {
+          "title": "坐标原点",
+          "description": "坐标原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "hit",
+            "nearest",
+            "point",
+            "world",
+            "object"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "object": {
+          "title": "对象 ID",
+          "description": "演武场主角为 1，敌人从 100 开始。可用 shot:事件ID 绑定本次施法最近生成的存活弹体，或使用项目对象键。",
+          "default": "100",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
         },
         "distance": {
           "title": "前进距离",
@@ -694,8 +750,18 @@
           "enum": [
             "box",
             "circle",
-            "sector"
+            "sector",
+            "segment"
           ]
+        },
+        "endPoint": {
+          "title": "连线终点",
+          "description": "填写记录位置的名称。连线两端为半圆，半径决定判定宽度。",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
         },
         "forward": {
           "title": "前向偏移",
@@ -885,8 +951,18 @@
           "enum": [
             "box",
             "circle",
-            "sector"
+            "sector",
+            "segment"
           ]
+        },
+        "endPoint": {
+          "title": "连线终点",
+          "description": "填写记录位置的名称。连线两端为半圆，半径决定判定宽度。",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
         },
         "forward": {
           "title": "前向偏移",
@@ -1104,8 +1180,18 @@
           "enum": [
             "box",
             "circle",
-            "sector"
+            "sector",
+            "segment"
           ]
+        },
+        "endPoint": {
+          "title": "连线终点",
+          "description": "填写记录位置的名称。连线两端为半圆，半径决定判定宽度。",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
         },
         "forward": {
           "title": "前向偏移",
@@ -1286,6 +1372,12 @@
           "minimum": 1,
           "maximum": 100
         },
+        "consumeTargets": {
+          "title": "从列表移除已取目标",
+          "description": "派发事件前从本次施法的名单中取走前几名。重复执行可逐个点名，未勾选则保留原名单。",
+          "default": false,
+          "type": "boolean"
+        },
         "on": {
           "type": "string",
           "minLength": 1,
@@ -1394,7 +1486,7 @@
         },
         "socket": {
           "title": "挂点名称",
-          "description": "留空使用默认原点。可填 head、chest、hand 或项目挂点名。",
+          "description": "留空使用默认原点。可填 head、chest、hand、feet、bow、dagger、staff 或项目挂点名。",
           "type": "string",
           "minLength": 1,
           "maxLength": 48
@@ -1530,7 +1622,7 @@
         },
         "socket": {
           "title": "挂点名称",
-          "description": "留空使用默认原点。可填 head、chest、hand 或项目挂点名。",
+          "description": "留空使用默认原点。可填 head、chest、hand、feet、bow、dagger、staff 或项目挂点名。",
           "type": "string",
           "minLength": 1,
           "maxLength": 48
@@ -1558,6 +1650,17 @@
           "type": "number",
           "minimum": -24,
           "maximum": 36
+        },
+        "aim": {
+          "title": "起射方向",
+          "description": "从实际起射点瞄准，展开角以瞄准线为中心。事件目标无效时不发射，最近敌人缺失时按原朝向发射。不会转动角色，固定落点仍由轨迹决定。",
+          "default": "facing",
+          "type": "string",
+          "enum": [
+            "facing",
+            "event",
+            "nearest"
+          ]
         },
         "endAnchor": {
           "title": "落点原点",
@@ -1644,6 +1747,81 @@
       "required": [
         "op",
         "projectile"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "start"
+          ]
+        },
+        {
+          "required": [
+            "on"
+          ]
+        }
+      ]
+    },
+    "EndProjectile": {
+      "title": "提前引爆",
+      "description": "结束本次施法指定发射步骤最新的一枚存活弹体，在当前位置触发发射步骤的 expire。未找到时只发 empty。用 expire 组装爆炸或分裂。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "EndProjectile"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
+        },
+        "launcher": {
+          "title": "发射步骤",
+          "description": "发射步骤",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "on": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "事件信号，如 cut.hit、cloud.strike 或 buff.burn.applied"
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "launcher"
       ],
       "additionalProperties": false,
       "oneOf": [
@@ -2245,7 +2423,7 @@
     },
     "Knockback": {
       "title": "击退",
-      "description": "沿远离施法者的方向推动目标，负数向内拉。",
+      "description": "沿远离原点的方向推动目标，负数向内拉。以记录位置为中心时可聚怪，拉力不超过与该点的距离。",
       "type": "object",
       "properties": {
         "op": {
@@ -2285,6 +2463,25 @@
             "hit",
             "nearest"
           ]
+        },
+        "anchor": {
+          "title": "推拉原点",
+          "description": "推拉原点",
+          "default": "self",
+          "type": "string",
+          "enum": [
+            "self",
+            "point"
+          ]
+        },
+        "point": {
+          "title": "位置名称",
+          "description": "位置名称",
+          "default": "aim",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
         },
         "force": {
           "title": "击退距离",
@@ -3118,6 +3315,59 @@
         }
       ]
     },
+    "ActionSpeed": {
+      "title": "动作变速",
+      "description": "按动作帧设置当前施法的倍率。动作、位移、判定和取消同步变速。重叠时后启动的区间优先，结束后自动恢复。世界时间不变。",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "ActionSpeed"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1799
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -999,
+          "maximum": 999
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "前置事件 e.hit，状态 target:burn>=2，变量 var:count>=1。按 !、&&、|| 的顺序判断，可用括号分组。"
+        },
+        "rate": {
+          "title": "动作倍率",
+          "description": "0.5 倍时每两个世界帧走一帧，2 倍时逐一执行跨过的动作帧。需要暂停请使用命中停顿。",
+          "default": 1.5,
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "endExclusive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        }
+      },
+      "required": [
+        "op",
+        "endExclusive",
+        "start"
+      ],
+      "additionalProperties": false
+    },
     "HitStop": {
       "title": "命中停顿",
       "description": "短暂停止施法者的动作时钟，世界时间仍然推进。",
@@ -3309,6 +3559,14 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 6
+        },
+        "endPoint": {
+          "title": "特效终点",
+          "description": "牵丝等连线表现可填写已记录的终点名。留空时沿用事件来源。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
         },
         "bindCast": {
           "title": "随动作结束收起",
@@ -3706,7 +3964,7 @@
     },
     "EmitSignal": {
       "title": "外部信号",
-      "description": "记录自定义玩法消息，宿主可订阅。",
+      "description": "记录自定义玩法消息，宿主可订阅。可在演武场显示本次施法已触发的分支。",
       "type": "object",
       "properties": {
         "op": {
@@ -3743,6 +4001,14 @@
           "minLength": 1,
           "maxLength": 48,
           "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "hudText": {
+          "title": "演武场提示",
+          "description": "最多 12 字。信号实际发出时在左侧技能窗显示，后续提示会替换上一条。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^.{0,12}$"
         },
         "on": {
           "type": "string",
@@ -3818,7 +4084,8 @@
           "type": "string",
           "enum": [
             "wisp",
-            "totem"
+            "totem",
+            "ballista"
           ]
         },
         "target": {

@@ -99,7 +99,7 @@ export class BattleOutput {
   playCue(
     c: Cast,
     s: Command<'PlayCue'> | ProjectileCommand<'PlayCue'>,
-    at: Point,
+    at: Point & Pick<Bullet, 'y' | 'mount'>,
     target: Actor,
     emitter?: Point,
     shot?: Bullet,
@@ -110,6 +110,11 @@ export class BattleOutput {
     if (effect) {
       effect.cast = c.serial
       effect.step = s.id
+      if ('anchor' in s && s.anchor === 'object' && at.y !== undefined) {
+        effect.y = at.y
+        effect.mount = at.mount
+      }
+      if (s.cue === 'grapple') effect.target = target.id
       if (shot && 'bindLanding' in s && s.bindLanding) {
         effect.boundProjectile = shot.id
         shot.hasBoundCues = true
@@ -127,6 +132,7 @@ export class BattleOutput {
       }
       effect.afterimage = {
         team: c.actor.team,
+        job: c.actor.job,
         pose: pose?.step.op === 'Pose' ? pose.step.pose : c.actor.pose,
         progress:
           pose?.step.op === 'Pose'

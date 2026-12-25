@@ -11,7 +11,7 @@ import type {
   Program,
   ProjectilePlan,
 } from '../compiler'
-import type { Buff, Cue, Element, InputKey, Pose } from '../schema/model'
+import type { Buff, Cue, Element, InputKey, Job, Pose } from '../schema/model'
 import type { Facing, Point, Volume } from './geometry'
 
 export interface WorldOptions {
@@ -116,9 +116,12 @@ export type Presentation =
   | { op: 'CameraShake'; strength: number; axis: 'horizontal' | 'vertical' | 'both'; punch: number }
   | { op: 'PlaySound'; soundId: string; gain: number }
 export interface Effect extends Point {
+  /** Snapshot of a shot's height for muzzle and impact effects. */
+  y?: number
+  mount?: LaunchMount
   seq: number
   presentation?: Presentation
-  afterimage?: { pose: Pose; progress: number; team: Actor['team'] }
+  afterimage?: { pose: Pose; progress: number; team: Actor['team']; job?: Job }
   cast?: number
   step?: string
   target?: number
@@ -174,6 +177,7 @@ export class Actor implements Point, Attributes {
   radius: number
   facing: Facing
   statuses: Status[] = []
+  job?: Job
   pose: Pose = 'idle'
   progress = 0
   /** These clocks are independent. Only the first tracks every loss of HP. */
@@ -236,6 +240,10 @@ export interface Span {
 export class Cast<T = Actor> {
   frame = -1
   next = 0
+  /** Fraction of the current frame already consumed. The next boundary uses the active rate. */
+  phase = 0
+  rate = 1
+  observeFrame?: (frame: number) => void
   paused = 0
   active = true
   interrupted = false
@@ -266,6 +274,11 @@ export class Cast<T = Actor> {
 }
 export interface WorldPoint extends Point {
   y: number
+}
+/** Reference artwork only. World-space collision and host sockets never use this adjustment. */
+export interface LaunchMount {
+  offsetX: number
+  depth: number
 }
 export interface FlightPath {
   readonly from: WorldPoint
@@ -303,6 +316,9 @@ export interface Bullet extends Point {
   id: number
   x0: number
   z0: number
+  /** Orientation at release. The owner can turn after firing. */
+  launchFacing?: Facing
+  mount?: LaunchMount
   dx: number
   dz: number
   angle: number
@@ -325,6 +341,8 @@ export interface Entity extends Point {
   interval: number
 }
 export interface Context<T = Actor> {
+  /** The exact member of a volley during synchronous hit and damage callbacks. */
+  shot?: Bullet
   rangeRatio?: number
   source?: DamageSource
   reason?: string

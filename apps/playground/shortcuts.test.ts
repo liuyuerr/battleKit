@@ -3,6 +3,7 @@ import {
   defaultLayout,
   shortcuts,
   readLayout,
+  switchProfile,
   code,
   keyName,
   label,
@@ -25,7 +26,8 @@ describe('training loadout', () => {
     const bar = shortcuts(entries, layout)
     expect(layout.keys.join('')).toBe('1234~QEFZXCV')
     expect(layout.controls).toEqual({
-      counter: 'J',
+      basic: 'J',
+      counter: 'L',
       dodge: 'K',
       combo: 'G',
       incoming: 'H',
@@ -48,19 +50,70 @@ describe('training loadout', () => {
     expect(l.ids[0]).toBe('fireball')
     expect(rebind(l, 'counter', '2')).toBe(0)
     expect(l.controls.counter).toBe('2')
-    expect(l.keys[0]).toBe('J')
+    expect(l.keys[0]).toBe('L')
     expect(rebind(l, 1, 'Numpad5')).toBeUndefined()
     expect(rebind(l, 1, 'Numpad5')).toBeUndefined()
     expect(rebind(l, 'dodge', 'Space')).toBeUndefined()
     equip(l, 1, 'fireball')
     expect(l.ids.slice(0, 2)).toEqual(['ember_dash', 'fireball'])
-    expect(l.keys.slice(0, 2)).toEqual(['J', 'Numpad5'])
+    expect(l.keys.slice(0, 2)).toEqual(['L', 'Numpad5'])
     expect(roundTrip(l)).toEqual(l)
     const bar = shortcuts(entries, l)
     expect(bar.byCode.get(code('Numpad5'))).toBe(bar.cycle[1])
     expect(bar.order[1].next).toBe(bar.cycle[0])
     expect(bar.byCode.get('Digit2')).toBe('counter')
     expect(bar.byCode.get('Space')).toBe('dodge')
+  })
+  it('migrates old counter layouts, preserving custom keys and learned orders', () => {
+    const layout = defaultLayout(entries)
+    const { basic, ...controls } = layout.controls
+    const old = { ...layout, controls: { ...controls, counter: 'J' } }
+    equip(layout, 0, 'returning_sword')
+    const restore = () => readLayout(JSON.stringify(old), entries)
+    expect(restore()).toEqual(layout)
+    old.keys[1] = 'L'
+    expect(restore().controls).toMatchObject({ basic: 'J', counter: 'U' })
+    expect(restore().keys[1]).toBe('L')
+    old.controls.counter = 'P'
+    old.keys[1] = 'J'
+    expect(restore().controls).toMatchObject({ basic: 'L', counter: 'P' })
+    expect(restore().keys[1]).toBe('J')
+  })
+  it('keeps independent slots and links across switches with shared key bindings', () => {
+    const layout = defaultLayout(entries)
+    equip(layout, 1, 'returning_sword')
+    const other = switchProfile(layout, 'archer', entries)
+    rebind(other, 'basic', 'U')
+    equip(other, 0, 'custom')
+    other.links.custom = 'next'
+    const restored = switchProfile(roundTrip(other), 'mixed', entries)
+    expect(restored.ids).toEqual(layout.ids)
+    expect(restored.controls.basic).toBe('U')
+    const again = switchProfile(roundTrip(restored), 'archer', entries)
+    expect(again.ids[0]).toBe('custom')
+    expect(again.links.custom).toBe('next')
+  })
+  it('upgrades only unchanged legacy presets and never rewrites a user choice on subsequent saves', () => {
+    const old = defaultLayout(undefined, 'archer')
+    equip(old, old.keys.indexOf('Z'), 'star_rain')
+    const mage = defaultLayout(undefined, 'mage')
+    mage.links.fireball = 'ignition'
+    mage.links.ignition = 'detonate'
+    delete mage.links.detonate
+    old.saved = { mage: { ids: mage.ids, links: mage.links, demo: mage.demo } }
+    const legacy = () => readLayout(JSON.stringify({ ...old, presetVersion: undefined }), entries)
+    expect(legacy().ids).toEqual(defaultLayout(undefined, 'archer').ids)
+    expect(legacy().saved?.mage?.links).toEqual(defaultLayout(undefined, 'mage').links)
+    expect(roundTrip(old)).toEqual(old)
+    rebind(old, 0, 'P')
+    expect(legacy()).toEqual(old)
+    rebind(old, 0, '1')
+    old.demo = ''
+    old.saved.mage!.links.fireball = 'meteor_rain'
+    expect(legacy()).toEqual(old)
+    old.demo = defaultLayout(undefined, 'archer').demo
+    equip(old, 0, 'full_draw')
+    expect(legacy()).toEqual(old)
   })
   it('keeps empty and missing slots inert, retains their keys, and resolves the skill again by ID', () => {
     const l = defaultLayout(entries)

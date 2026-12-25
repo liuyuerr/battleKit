@@ -12,6 +12,12 @@ export function referenceSocket(actor: Actor, key: string): WorldPoint | undefin
       return { x, y: 1.12, z }
     case 'hand':
       return { x: x + facing * 0.56, y: 1.03, z }
+    case 'bow':
+      return { x: x + facing * 0.78, y: 1.49, z }
+    case 'staff':
+      return { x: x + facing * 0.95, y: 1.58, z }
+    case 'dagger':
+      return { x: x + facing * 0.68, y: 1.3, z }
   }
 }
 

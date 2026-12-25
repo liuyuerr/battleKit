@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "id": "thorn_trap",
+  "name": "荆棘伏弩",
+  "job": "archer",
+  "icon": "thorn_trap",
+  "element": "poison",
+  "description": "在敌人脚下布弩。有人踩中，荆棘合拢定住附近敌人，只触发一次。",
+  "category": "弓术与箭阵",
+  "design": "抛物线落点取起手快照。机关脱手后按自己的时间轴探测小圈，只要一个目标就提前结束弹体。到期事件先检查是否踩中，再用大圈结算。无人进入时静默撤去。",
+  "duration": 55,
+  "cooldown": 137,
+  "buffRefs": [
+    "root"
+  ],
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "面向机关落点",
+      "on": "site.captured",
+      "target": "hit",
+      "order": -3
+    },
+    "site": {
+      "op": "CapturePoint",
+      "label": "记录脚下坐标",
+      "start": 0,
+      "slot": "snare",
+      "anchor": "nearest"
+    },
+    "body": {
+      "op": "Pose",
+      "label": "贴地弹出伏弩",
+      "start": 0,
+      "endExclusive": 40,
+      "pose": "bow_spike",
+      "accentAt": 12
+    },
+    "arc": {
+      "op": "SpawnProjectile",
+      "label": "抛射折叠弩匣",
+      "start": 12,
+      "projectile": "Briar_Seed",
+      "socket": "bow",
+      "endAnchor": "point",
+      "endPoint": "snare",
+      "offsetY": -0.49
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 17,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "warning": {
+      "op": "PlayCue",
+      "label": "陷阱落点",
+      "on": "site.captured",
+      "cue": "warning",
+      "ticks": 32,
+      "scale": 0.82,
+      "anchor": "point",
+      "sound": false,
+      "point": "snare"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "arc.start",
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "trap": {
+      "op": "SpawnProjectile",
+      "label": "生成陷阱",
+      "on": "arc.expire",
+      "projectile": "Briar_Field",
+      "anchor": "hit"
+    },
+    "rise": {
+      "op": "PlayCue",
+      "label": "机括弹开",
+      "on": "trap.sprout",
+      "cue": "bolt_rack",
+      "anchor": "hit",
+      "ticks": 15,
+      "scale": 0.9,
+      "sound": false
+    },
+    "tread": {
+      "op": "AreaQuery",
+      "label": "踩踏检测",
+      "on": "trap.prick",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 1.25,
+      "maxTargets": 1
+    },
+    "spring": {
+      "op": "EndProjectile",
+      "label": "机关合拢",
+      "on": "tread.hit",
+      "launcher": "trap"
+    },
+    "snare": {
+      "op": "AreaQuery",
+      "label": "踩中才结算",
+      "on": "trap.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.68,
+      "when": "tread.hit"
+    },
+    "bind": {
+      "op": "AddBuff",
+      "label": "缠住范围内敌人",
+      "on": "snare.hit",
+      "buff": "root",
+      "target": "hit"
+    },
+    "tick": {
+      "op": "HitEvent",
+      "label": "棘刺齐发",
+      "on": "snare.hit",
+      "power": 1.52
+    },
+    "glow": {
+      "op": "PlayCue",
+      "label": "棘刺封锁",
+      "on": "tick.applied",
+      "cue": "pierce",
+      "anchor": "hit",
+      "ticks": 14,
+      "scale": 0.7,
+      "sound": false
+    },
+    "thorns": {
+      "op": "PlayCue",
+      "label": "尖齿合拢",
+      "on": "snare.start",
+      "cue": "thorn_jaws",
+      "anchor": "hit",
+      "ticks": 24,
+      "scale": 1.17,
+      "sound": false
+    },
+    "sfx_b": {
+      "op": "PlaySound",
+      "label": "机关响动",
+      "on": "snare.start",
+      "soundId": "impact",
+      "gain": 0.69,
+      "minGap": 6
+    },
+    "armed": {
+      "op": "EmitSignal",
+      "label": "等待踩踏",
+      "on": "trap.start",
+      "when": "!armed.start",
+      "order": 10,
+      "signal": "armed",
+      "hudText": "等待踩踏"
+    },
+    "tripped": {
+      "op": "EmitSignal",
+      "label": "机关合拢",
+      "on": "spring.ended",
+      "when": "!tripped.start",
+      "order": 10,
+      "signal": "tripped",
+      "hudText": "机关合拢"
+    }
+  },
+  "demo": {
+    "frame": 54,
+    "distance": 4.35,
+    "targets": 4
+  }
+}

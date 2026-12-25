@@ -165,6 +165,11 @@ export class TargetLists {
       if (w.rules.target && !w.rules.target(actor, q)) continue
       result.push(actor)
     }
+    if (step?.op === 'TargetOperation' && !step.signals && step.consumeTargets) {
+      // Consume before dispatch so even nested reads cannot take the same rank twice.
+      const taken = new Set(result.slice(0, step.maxTargets))
+      saved.members = saved.members.filter(({ actor }) => !taken.has(actor))
+    }
     return result
   }
 }

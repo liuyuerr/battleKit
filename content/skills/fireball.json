@@ -2,23 +2,31 @@
   "version": 1,
   "id": "fireball",
   "name": "追焰火球",
+  "job": "mage",
   "icon": "fireball",
   "element": "fire",
-  "description": "向前发射追踪火球。接触目标或飞行结束时爆炸，对范围内敌人造成伤害并附加灼烧。出手后可接焰影突斩叠层，再用烈焰引爆结算。",
+  "description": "追踪火球接触敌人或飞尽时炸开，点燃周围目标。接烈焰引爆可立即结清剩下的灼烧伤害。",
   "category": "状态与结算",
-  "design": "追踪弹体在首次触碰或寿命结束时从弹体位置爆炸。只由爆炸范围产生实际伤害，避免重复结算。火球脱手后不依赖原动作，适合作为公共灼烧的远程起手。 掌心火焰向内卷，离手时喷出小段火尾。爆心和冲击波跟随火球实际终点，只有烧到目标才短震，不依赖施法者仍在动作中。",
+  "design": "追踪弹体在首次触碰或寿命结束时从弹体位置爆炸。只由爆炸范围产生实际伤害，避免重复结算。火球脱手后不依赖原动作，适合作为公共灼烧的远程起手。 杖尖火焰向内卷，离手时在弹体起点展开焰环。爆心和冲击波跟随火球实际终点，只有烧到目标才短震，不依赖施法者仍在动作中。",
   "duration": 36,
   "cooldown": 84,
   "buffRefs": [
     "burn"
   ],
   "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "转身锁定最近敌人",
+      "start": 0,
+      "target": "nearest",
+      "order": -2
+    },
     "cast": {
       "op": "Pose",
-      "label": "凝聚火球",
+      "label": "杖心揉出火种",
       "start": 0,
       "endExclusive": 36,
-      "pose": "cast",
+      "pose": "staff_kindle",
       "accentAt": 20,
       "poseHold": 2
     },
@@ -26,9 +34,9 @@
       "op": "PlayCue",
       "label": "聚焰",
       "start": 0,
-      "cue": "charge",
-      "ticks": 21,
-      "scale": 0.63,
+      "cue": "fire_coil",
+      "ticks": 23,
+      "scale": 1,
       "bindCast": true
     },
     "throw": {
@@ -36,7 +44,37 @@
       "label": "追踪火球",
       "start": 20,
       "projectile": "orb",
-      "forward": 0.6
+      "socket": "staff",
+      "forward": -0.35,
+      "aim": "nearest"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "可移动或接招",
+      "start": 20,
+      "order": 10,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "vent": {
+      "op": "PlayCue",
+      "label": "离杖焰环",
+      "start": 20,
+      "cue": "muzzle",
+      "ticks": 9,
+      "scale": 0.72,
+      "sound": false,
+      "anchor": "object",
+      "object": "shot:throw",
+      "order": 4
+    },
+    "whoosh": {
+      "op": "PlaySound",
+      "label": "离手",
+      "start": 20,
+      "soundId": "projectile",
+      "gain": 0.72,
+      "minGap": 6
     },
     "blast": {
       "op": "AreaQuery",
@@ -72,43 +110,6 @@
       "label": "爆破击退",
       "on": "blast.hit",
       "force": 0.48
-    },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "可移动或接招",
-      "start": 20,
-      "order": 10,
-      "allowMove": true,
-      "allowSkill": true
-    },
-    "core": {
-      "op": "PlayCue",
-      "label": "火核凝聚",
-      "start": 8,
-      "cue": "focus",
-      "ticks": 14,
-      "scale": 0.63,
-      "sound": false,
-      "bindCast": true,
-      "forward": 0.45
-    },
-    "vent": {
-      "op": "PlayCue",
-      "label": "离手焰尾",
-      "start": 20,
-      "cue": "pierce",
-      "ticks": 11,
-      "scale": 0.53,
-      "sound": false,
-      "forward": 0.47
-    },
-    "whoosh": {
-      "op": "PlaySound",
-      "label": "离手",
-      "start": 20,
-      "soundId": "projectile",
-      "gain": 0.72,
-      "minGap": 6
     },
     "heat": {
       "op": "PlayCue",

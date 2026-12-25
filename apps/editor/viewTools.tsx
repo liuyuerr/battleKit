@@ -337,7 +337,9 @@ export function RangeReadout({ d, ranges }: { d: Desk; ranges: Overlay }) {
       ? '矩形 ' + display(area.width) + ' × ' + display(area.depth) + ' m'
       : area.shape === 'sector'
         ? '扇形 ' + display(area.radius) + ' m · ' + display(area.angle) + '°'
-        : '圆形 ' + display(area.radius) + ' m'
+        : area.shape === 'segment'
+          ? '连线 · 宽 ' + display(2 * area.radius) + ' m'
+          : '圆形 ' + display(area.radius) + ' m'
     : link
       ? '连锁 ' + display(link.range) + ' m'
       : shot

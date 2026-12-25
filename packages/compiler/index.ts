@@ -120,6 +120,9 @@ export interface Program {
   duration: number
   cooldown: number
   actionType?: Skill['actionType']
+  job?: Skill['job']
+  castMode?: Skill['castMode']
+  ultimate?: boolean
   hasInput: boolean
   element: Skill['element']
   schedule: ReadonlyMap<number, Instruction[]>
@@ -188,6 +191,9 @@ export function compile(data: unknown): Program {
     id: s.id,
     name: s.name,
     ...(s.actionType ? { actionType: s.actionType } : {}),
+    ...(s.job ? { job: s.job } : {}),
+    ...(s.castMode ? { castMode: s.castMode } : {}),
+    ...(s.ultimate ? { ultimate: true } : {}),
     duration: s.duration,
     cooldown: s.cooldown ?? 0,
     element: s.element,
@@ -217,6 +223,7 @@ export function stripEditorData(s: Skill): Skill {
         return (
           x.on?.startsWith(key + '.') ||
           landingLauncher(x) === key ||
+          (x.op === 'EndProjectile' && x.launcher === key) ||
           conditions
             .get(x)!
             .some(

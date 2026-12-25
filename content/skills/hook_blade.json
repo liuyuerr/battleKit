@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "id": "hook_blade",
+  "name": "钩月牵刃",
+  "job": "assassin",
+  "icon": "hook_blade",
+  "element": "wind",
+  "description": "抛出带钩短刃，扯回敌人再横切。拉不动的目标会被倒钩割伤。",
+  "category": "双刃与追击",
+  "design": "飞刀命中后施加负击退，击退被挡时断钩。回拉的同时横切，靠近的敌人都会吃到横刀。试着改成正推力，比较回来时刀锋够不够远。",
+  "duration": 48,
+  "cooldown": 58,
+  "steps": {
+    "body": {
+      "op": "Pose",
+      "label": "抛出钩刃",
+      "start": 0,
+      "endExclusive": 22,
+      "pose": "hook_cast",
+      "accentAt": 9
+    },
+    "wind": {
+      "op": "PlayCue",
+      "label": "月刃成形",
+      "start": 6,
+      "cue": "crescent",
+      "ticks": 11,
+      "scale": 0.83,
+      "anchor": "self",
+      "sound": false
+    },
+    "fly": {
+      "op": "SpawnProjectile",
+      "label": "牵引飞刃",
+      "start": 9,
+      "projectile": "Barbed_Hook",
+      "socket": "dagger"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 9,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "reel": {
+      "op": "Pose",
+      "label": "踩地拽钩",
+      "start": 22,
+      "endExclusive": 46,
+      "pose": "hook_reel",
+      "accentAt": 8,
+      "poseHold": 1
+    },
+    "rip": {
+      "op": "PlayCue",
+      "label": "回拉横切",
+      "start": 28,
+      "cue": "knife_rake",
+      "anchor": "self",
+      "ticks": 11,
+      "scale": 0.94,
+      "sound": false
+    },
+    "snap_cut": {
+      "op": "PlaySound",
+      "label": "反手切下",
+      "start": 29,
+      "soundId": "slash",
+      "gain": 0.58,
+      "minGap": 5
+    },
+    "catch": {
+      "op": "AreaQuery",
+      "label": "钩下横扫",
+      "start": 30,
+      "shape": "sector",
+      "radius": 2.66,
+      "angle": 136
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 34,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "掠过护甲",
+      "on": "fly.hit",
+      "power": 0.86
+    },
+    "pull": {
+      "op": "Knockback",
+      "label": "拉向身前",
+      "on": "hit.applied",
+      "force": -2.5
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.65,
+      "anchor": "hit",
+      "sound": false
+    },
+    "caught": {
+      "op": "PlayCue",
+      "label": "随双方距离收紧钩索",
+      "on": "pull.applied",
+      "cue": "grapple",
+      "ticks": 16,
+      "scale": 1,
+      "anchor": "hit",
+      "sound": false
+    },
+    "blocked": {
+      "op": "PlayCue",
+      "label": "免疫牵引",
+      "on": "pull.blocked",
+      "cue": "guard",
+      "ticks": 13,
+      "scale": 0.72,
+      "anchor": "hit",
+      "sound": false
+    },
+    "snap": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "pull.applied",
+      "soundId": "hit",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "break": {
+      "op": "HitEvent",
+      "label": "免疫牵引时断钩",
+      "on": "pull.blocked",
+      "power": 1.05
+    },
+    "chip": {
+      "op": "PlayCue",
+      "label": "钩刃崩裂",
+      "on": "break.applied",
+      "cue": "shatter",
+      "anchor": "hit",
+      "ticks": 19,
+      "scale": 0.94,
+      "sound": false
+    },
+    "broken": {
+      "op": "EmitSignal",
+      "label": "断钩补刀",
+      "on": "pull.blocked",
+      "when": "!broken.start",
+      "order": 10,
+      "signal": "broken",
+      "hudText": "断钩补刀"
+    },
+    "slice": {
+      "op": "HitEvent",
+      "label": "接刀",
+      "on": "catch.hit",
+      "power": 0.95
+    }
+  },
+  "demo": {
+    "frame": 27,
+    "distance": 4.25,
+    "targets": 2
+  }
+}

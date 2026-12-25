@@ -226,7 +226,10 @@ export function fitProjection(width: number, height: number, w: World, ranges: O
   for (const a of w.actors) extend(a, a.radius)
   for (const layer of [ranges.live, ...ranges.ghost]) {
     for (const area of layer.areas) {
-      if (area.shape === 'box') extend(area, area.width / 2, area.depth / 2)
+      if (area.shape === 'segment' && area.end) {
+        extend(area, area.radius)
+        extend(area.end, area.radius)
+      } else if (area.shape === 'box') extend(area, area.width / 2, area.depth / 2)
       else if (area.shape === 'sector') {
         const half = (area.angle * Math.PI) / 360
         const min = Math.min(0, Math.cos(half)) * area.radius

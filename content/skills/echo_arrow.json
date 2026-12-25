@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "echo_arrow",
+  "name": "回声追矢",
+  "job": "archer",
+  "icon": "echo_arrow",
+  "element": "lightning",
+  "description": "羽箭飞到半途短暂停留，再追向生命比例最低的敌人。命中后炸开一圈回声。",
+  "category": "弓术与箭阵",
+  "design": "箭矢自行处理直飞、悬停和追踪。追击命中由弹体先造成直击，再向技能发送信号触发范围回声。即使已经换招，回声照常触发。",
+  "duration": 48,
+  "cooldown": 90,
+  "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝敌方送出鸣镝",
+      "start": 0,
+      "target": "nearest",
+      "order": -3
+    },
+    "pose": {
+      "op": "Pose",
+      "label": "放弦侧听",
+      "start": 0,
+      "endExclusive": 36,
+      "pose": "bow_listen",
+      "accentAt": 11
+    },
+    "flight": {
+      "op": "SpawnProjectile",
+      "label": "回声箭",
+      "start": 11,
+      "projectile": "Echo_Arrow",
+      "socket": "bow"
+    },
+    "gust": {
+      "op": "PlayCue",
+      "label": "鸣镝出弦",
+      "start": 11,
+      "cue": "sonar",
+      "ticks": 13,
+      "scale": 0.67,
+      "anchor": "self",
+      "sound": false
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 11,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 16,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "mark": {
+      "op": "PlayCue",
+      "label": "瞄准标记",
+      "on": "flight.sighted",
+      "cue": "reticle",
+      "ticks": 14,
+      "scale": 0.82,
+      "anchor": "hit",
+      "sound": false
+    },
+    "circle": {
+      "op": "AreaQuery",
+      "label": "回声波",
+      "on": "flight.resonate",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.14
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "回声伤害",
+      "on": "circle.hit",
+      "power": 0.83
+    },
+    "nova": {
+      "op": "PlayCue",
+      "label": "回音共振",
+      "on": "flight.resonate",
+      "cue": "sonar",
+      "ticks": 23,
+      "scale": 1.27,
+      "anchor": "hit",
+      "sound": false
+    },
+    "glint": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.64,
+      "anchor": "hit",
+      "sound": false
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "flight.resonate",
+      "soundId": "thunder",
+      "gain": 0.65,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 32,
+    "distance": 5.3,
+    "targets": 4
+  }
+}

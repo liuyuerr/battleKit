@@ -1,16 +1,17 @@
 import type { TimelineItem } from './layout'
 
-type Hold = { action: number; column: number; world: number; ticks: number }
+type Hold = { action: number; column: number; world: number; ticks: number; slow: boolean }
 
 /** Keep skipped branches editable. Only a repeated pose adds columns, each at its own world tick. */
 export class TimelineClock {
   readonly holds: Hold[] = []
   extra = 0
 
-  hold(action: number, world: number) {
+  hold(action: number, world: number, slow = false) {
     const current = this.holds.at(-1)
-    if (current && current.action === action) current.ticks++
-    else this.holds.push({ action, column: action + this.extra, world: world - 1, ticks: 1 })
+    // The same F can receive hit stop and later resume at a slow rate.
+    if (current && current.action === action && current.slow === slow) current.ticks++
+    else this.holds.push({ action, column: action + this.extra, world: world - 1, ticks: 1, slow })
     this.extra++
   }
 
@@ -19,8 +20,9 @@ export class TimelineClock {
     for (const hold of this.holds) {
       if (action < hold.action) break
       if (action === hold.action) {
-        if (world !== undefined) column += Math.max(0, Math.min(hold.ticks, world - hold.world))
-        break
+        if (world === undefined || world <= hold.world) break
+        column += Math.min(hold.ticks, world - hold.world)
+        continue
       }
       column += hold.ticks
     }
@@ -45,7 +47,7 @@ export class TimelineClock {
 
   /** A hold starts after the original pose. Only the repeated ticks count towards its duration. */
   holdAt(world: number) {
-    return this.holds.find((h) => world > h.world && world <= h.world + h.ticks)
+    return this.holds.find((h) => !h.slow && world > h.world && world <= h.world + h.ticks)
   }
 }
 

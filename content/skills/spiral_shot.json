@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "id": "spiral_shot",
+  "name": "悬雷遥爆",
+  "job": "archer",
+  "icon": "spiral_shot",
+  "element": "lightning",
+  "description": "雷矢穿行时再按一次，原地引爆。感电者受额外伤害，不按则到期爆炸。",
+  "category": "弓术与箭阵",
+  "design": "雷矢穿身先挂感电。二按提前结束这次施法的箭，自然到期与主动引爆共用 expire。圆心取箭的实际位置，爆炸前用目标身上的感电判断是否增伤。",
+  "duration": 108,
+  "cooldown": 121,
+  "buffRefs": [
+    "shock"
+  ],
+  "steps": {
+    "body": {
+      "op": "Pose",
+      "label": "绕弦发射",
+      "start": 0,
+      "endExclusive": 32,
+      "pose": "bow_fuse",
+      "accentAt": 14
+    },
+    "gather": {
+      "op": "PlayCue",
+      "label": "弓弦绕雷",
+      "start": 2,
+      "cue": "fuse_spark",
+      "ticks": 17,
+      "scale": 1.02,
+      "anchor": "self",
+      "sound": false
+    },
+    "fly": {
+      "op": "SpawnProjectile",
+      "label": "引雷箭",
+      "start": 14,
+      "projectile": "Thunder_Arrow",
+      "socket": "bow"
+    },
+    "sound": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 14,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "remote": {
+      "op": "InputWindow",
+      "label": "就地引爆",
+      "start": 16,
+      "endExclusive": 84,
+      "input": "attack",
+      "mode": "press",
+      "bufferTicks": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 20,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "signal": {
+      "op": "Pose",
+      "label": "掌心牵雷",
+      "start": 32,
+      "endExclusive": 84,
+      "pose": "bow_guide",
+      "accentAt": 24,
+      "poseHold": 12
+    },
+    "drop": {
+      "op": "Pose",
+      "label": "握拳断线",
+      "start": 84,
+      "endExclusive": 105,
+      "pose": "bow_snap",
+      "accentAt": 5
+    },
+    "first": {
+      "op": "HitEvent",
+      "label": "穿行擦伤",
+      "on": "fly.hit",
+      "power": 0.35
+    },
+    "zap": {
+      "op": "AddBuff",
+      "label": "穿身蓄电",
+      "on": "first.applied",
+      "buff": "shock",
+      "target": "hit"
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "蓄电",
+      "on": "zap.applied",
+      "cue": "spark",
+      "anchor": "hit",
+      "ticks": 10,
+      "scale": 0.69,
+      "sound": false
+    },
+    "detonate": {
+      "op": "EndProjectile",
+      "label": "就地引爆",
+      "on": "remote.accept",
+      "launcher": "fly"
+    },
+    "leave": {
+      "op": "Transition",
+      "label": "收弦",
+      "on": "detonate.ended",
+      "to": 84
+    },
+    "burst": {
+      "op": "AreaQuery",
+      "label": "以箭为圆心",
+      "on": "fly.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 2.46
+    },
+    "electric": {
+      "op": "HitEvent",
+      "label": "感电目标增伤",
+      "on": "burst.hit",
+      "power": 1.29,
+      "metric": "stacks",
+      "buff": "shock",
+      "source": "own",
+      "perUnit": 0.62,
+      "cap": 1
+    },
+    "flash": {
+      "op": "PlayCue",
+      "label": "雷域",
+      "on": "burst.start",
+      "cue": "pulse",
+      "anchor": "hit",
+      "ticks": 16,
+      "scale": 0.76,
+      "sound": false
+    },
+    "star": {
+      "op": "PlayCue",
+      "label": "雷针迸发",
+      "on": "burst.start",
+      "cue": "fuse_burst",
+      "anchor": "hit",
+      "ticks": 23,
+      "scale": 1.1,
+      "sound": false
+    },
+    "clap": {
+      "op": "PlaySound",
+      "label": "引爆声",
+      "on": "burst.start",
+      "soundId": "thunder",
+      "gain": 0.78,
+      "minGap": 6
+    },
+    "bolt": {
+      "op": "PlayCue",
+      "label": "导电",
+      "on": "electric.applied",
+      "cue": "lightning",
+      "anchor": "hit",
+      "ticks": 16,
+      "scale": 0.9,
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "electric.applied",
+      "strength": 0.2,
+      "axis": "both",
+      "ticks": 8,
+      "minGap": 10
+    },
+    "remote_ok": {
+      "op": "EmitSignal",
+      "label": "遥爆成功",
+      "on": "detonate.ended",
+      "when": "!remote_ok.start",
+      "order": 10,
+      "signal": "remote_ok",
+      "hudText": "遥爆成功"
+    },
+    "timeout": {
+      "op": "EmitSignal",
+      "label": "到时引爆",
+      "on": "remote.miss",
+      "when": "!timeout.start",
+      "order": 10,
+      "signal": "timeout",
+      "hudText": "到时引爆"
+    }
+  },
+  "demo": {
+    "frame": 54,
+    "distance": 4.38,
+    "targets": 5,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 48,
+        "endExclusive": 50
+      }
+    ]
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "id": "aegis_cut",
+  "name": "藏锋剑壁",
+  "job": "swordsman",
+  "castMode": "channel",
+  "icon": "aegis_cut",
+  "element": "physical",
+  "description": "按住格挡，松开回斩。挡一次得盾，再挡一次震退敌人。",
+  "category": "剑技与架势",
+  "design": "格挡窗口保留到松手或自动收势，格挡事件只转身、计数、加盾。松手才跳到横扫，按格挡次数分成普通、借力和震退三种结果。与 L 的瞬间反击可对照测试。",
+  "duration": 120,
+  "cooldown": 143,
+  "buffRefs": [
+    "shield"
+  ],
+  "steps": {
+    "sustain": {
+      "op": "InputWindow",
+      "label": "持续按住",
+      "start": 0,
+      "endExclusive": 90,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 89
+    },
+    "present": {
+      "op": "InputWindow",
+      "label": "确认起手输入",
+      "start": 0,
+      "endExclusive": 2,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 1
+    },
+    "brace": {
+      "op": "Pose",
+      "label": "以剑封门",
+      "start": 0,
+      "endExclusive": 90,
+      "pose": "sword_wall",
+      "accentAt": 14
+    },
+    "ring": {
+      "op": "PlayCue",
+      "label": "剑壁拦截",
+      "start": 0,
+      "cue": "steel_wall",
+      "anchor": "self",
+      "ticks": 27,
+      "scale": 1,
+      "sound": false,
+      "repeat": 4,
+      "every": 21,
+      "bindCast": true
+    },
+    "parry": {
+      "op": "GuardWindow",
+      "label": "持续格挡",
+      "start": 1,
+      "endExclusive": 90
+    },
+    "release": {
+      "op": "InputWindow",
+      "label": "松键收势",
+      "start": 12,
+      "endExclusive": 90,
+      "input": "attack",
+      "mode": "release",
+      "bufferTicks": 20
+    },
+    "empty": {
+      "op": "Transition",
+      "label": "无按键走点按",
+      "start": 12,
+      "to": 90,
+      "when": "!present.accept"
+    },
+    "turnback": {
+      "op": "BeginStage",
+      "label": "卸劲回斩",
+      "start": 90
+    },
+    "snap": {
+      "op": "ActionSpeed",
+      "label": "回身提速",
+      "start": 90,
+      "endExclusive": 100,
+      "rate": 1.6
+    },
+    "slash": {
+      "op": "Pose",
+      "label": "压剑回切",
+      "start": 90,
+      "endExclusive": 117,
+      "pose": "sword_riposte",
+      "accentAt": 7,
+      "poseHold": 2
+    },
+    "step": {
+      "op": "Move",
+      "label": "踏步",
+      "start": 91,
+      "endExclusive": 97,
+      "distance": 0.64,
+      "curve": "out"
+    },
+    "swing": {
+      "op": "PlayCue",
+      "label": "剑弧",
+      "start": 96,
+      "cue": "draw_line",
+      "ticks": 13,
+      "scale": 0.86,
+      "anchor": "self",
+      "sound": false
+    },
+    "edge": {
+      "op": "HitWindow",
+      "label": "回斩范围",
+      "start": 97,
+      "endExclusive": 101,
+      "shape": "sector",
+      "radius": 2.65,
+      "angle": 142,
+      "maxTargets": 5
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 105,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "exit": {
+      "op": "Transition",
+      "label": "松开跳转收势",
+      "on": "release.accept",
+      "to": 90
+    },
+    "shield": {
+      "op": "AddBuff",
+      "label": "借力成盾",
+      "on": "parry.block",
+      "buff": "shield",
+      "target": "self"
+    },
+    "turn": {
+      "op": "FaceTarget",
+      "label": "对准来袭者",
+      "on": "parry.block",
+      "target": "hit"
+    },
+    "clang": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "parry.block",
+      "soundId": "guard",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "store": {
+      "op": "SetVariable",
+      "label": "每次格挡积一层劲",
+      "on": "parry.block",
+      "variable": "blocks",
+      "change": "add",
+      "value": 1
+    },
+    "shine": {
+      "op": "PlayCue",
+      "label": "接劲",
+      "on": "parry.block",
+      "cue": "focus",
+      "anchor": "self",
+      "ticks": 12,
+      "scale": 0.88,
+      "sound": false
+    },
+    "ordinary": {
+      "op": "HitEvent",
+      "label": "空挡挥剑",
+      "on": "edge.hit",
+      "power": 1.06,
+      "when": "var:blocks<1"
+    },
+    "retort": {
+      "op": "HitEvent",
+      "label": "借力还击",
+      "on": "edge.hit",
+      "power": 2.02,
+      "when": "var:blocks>=1"
+    },
+    "repel": {
+      "op": "Knockback",
+      "on": "retort.applied",
+      "label": "再挡一次震退",
+      "force": 2.6,
+      "when": "var:blocks>=2"
+    },
+    "shock": {
+      "op": "PlayCue",
+      "label": "两次格挡震波",
+      "on": "repel.applied",
+      "cue": "shockwave",
+      "anchor": "hit",
+      "ticks": 17,
+      "scale": 1.1,
+      "sound": false
+    },
+    "light": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "edge.hit",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.72,
+      "anchor": "hit",
+      "sound": false
+    },
+    "thud": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "edge.hit",
+      "soundId": "impact",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "retort.applied",
+      "ticks": 2
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "retort.applied",
+      "strength": 0.21,
+      "axis": "both",
+      "ticks": 8,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "charged_guard": {
+      "op": "EmitSignal",
+      "label": "借力反斩",
+      "on": "parry.block",
+      "when": "var:blocks==1 && !charged_guard.start",
+      "order": 10,
+      "signal": "charged_guard",
+      "hudText": "借力反斩"
+    },
+    "repel_ready": {
+      "op": "EmitSignal",
+      "label": "震退就绪",
+      "on": "parry.block",
+      "when": "var:blocks>=2 && !repel_ready.start",
+      "order": 10,
+      "signal": "repel_ready",
+      "hudText": "震退就绪"
+    }
+  },
+  "demo": {
+    "frame": 39,
+    "distance": 1.75,
+    "targets": 3,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 27
+      }
+    ],
+    "incomingAt": 12
+  }
+}

@@ -1,30 +1,50 @@
 {
   "version": 1,
   "id": "blade_fan",
-  "name": "千刃散射",
+  "name": "七锋归一",
+  "job": "swordsman",
+  "ultimate": true,
   "icon": "blade_fan",
   "element": "wind",
-  "description": "向前方 62° 范围同时发射 7 道剑气。每道剑气可额外穿透一个目标。",
-  "category": "选敌与弹道",
-  "design": "用一条发射命令控制数量与夹角。多枚弹体独立做扫掠判定，近身可同时吃到多枚。F21 前受击会中断起手，之后剑气继续飞行。 从指尖收束到七刃展开，扇面只在放箭时出现。每柄命中有细火星，发射后只给一次短后坐。",
-  "duration": 76,
-  "cooldown": 76,
+  "description": "七道剑气折回原定落点，会齐后巨剑劈落。",
+  "category": "剑士奥义",
+  "design": "先记住起手时的敌人位置。七枚风刃可以穿透，结束地点各不相同。每枚从自己的结束位置回飞到同一记录点，用到达次数决定最后一斩。变更主剑数量时注意同步会合门槛。",
+  "duration": 79,
+  "cooldown": 280,
   "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝向七剑会合点",
+      "on": "center.captured",
+      "target": "hit",
+      "order": -3
+    },
+    "center": {
+      "op": "CapturePoint",
+      "label": "锁定会剑点",
+      "start": 0,
+      "slot": "focus",
+      "anchor": "nearest"
+    },
+    "focus": {
+      "op": "PlayCue",
+      "label": "剑阵起势",
+      "start": 0,
+      "cue": "sword_crown",
+      "anchor": "self",
+      "ticks": 25,
+      "scale": 1.15,
+      "sound": false,
+      "bindCast": true
+    },
     "prepare": {
       "op": "Pose",
-      "label": "引气",
+      "label": "并指御剑",
       "start": 0,
-      "endExclusive": 16,
-      "pose": "charge"
-    },
-    "attack": {
-      "op": "Pose",
-      "label": "发射",
-      "start": 16,
-      "endExclusive": 41,
-      "pose": "thrust",
-      "accentAt": 5,
-      "poseHold": 1
+      "endExclusive": 65,
+      "pose": "sword_command",
+      "accentAt": 21,
+      "poseHold": 5
     },
     "charge": {
       "op": "PlayCue",
@@ -34,6 +54,27 @@
       "ticks": 19,
       "scale": 0.64,
       "bindCast": true
+    },
+    "dark": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 6,
+      "ticks": 53,
+      "opacity": 0.37,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "nock": {
+      "op": "PlayCue",
+      "label": "指尖收光",
+      "start": 10,
+      "cue": "focus",
+      "ticks": 12,
+      "scale": 0.56,
+      "sound": false,
+      "bindCast": true,
+      "forward": 0.45
     },
     "fan": {
       "op": "SpawnProjectile",
@@ -54,22 +95,6 @@
       "forward": 0.5,
       "sound": false
     },
-    "cut": {
-      "op": "HitEvent",
-      "label": "剑气伤害",
-      "on": "fan.hit",
-      "power": 0.68
-    },
-    "spark": {
-      "op": "PlayCue",
-      "label": "命中火花",
-      "on": "fan.hit",
-      "cue": "spark",
-      "ticks": 9,
-      "scale": 0.51,
-      "anchor": "hit",
-      "sound": false
-    },
     "cancel": {
       "op": "AddCancelPoint",
       "label": "可移动或接招",
@@ -77,17 +102,6 @@
       "order": 10,
       "allowMove": true,
       "allowSkill": true
-    },
-    "nock": {
-      "op": "PlayCue",
-      "label": "指尖收光",
-      "start": 10,
-      "cue": "focus",
-      "ticks": 12,
-      "scale": 0.56,
-      "sound": false,
-      "bindCast": true,
-      "forward": 0.45
     },
     "loose": {
       "op": "PlaySound",
@@ -106,11 +120,154 @@
       "ticks": 7,
       "punch": 0,
       "minGap": 10
+    },
+    "cut": {
+      "op": "HitEvent",
+      "label": "剑气伤害",
+      "on": "fan.hit",
+      "power": 0.68
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "命中火花",
+      "on": "fan.hit",
+      "cue": "spark",
+      "ticks": 9,
+      "scale": 0.51,
+      "anchor": "hit",
+      "sound": false
+    },
+    "target": {
+      "op": "PlayCue",
+      "label": "剑阵中心",
+      "on": "center.captured",
+      "cue": "sword_seal",
+      "anchor": "point",
+      "ticks": 89,
+      "scale": 1.12,
+      "sound": false,
+      "point": "focus"
+    },
+    "recall": {
+      "op": "SpawnProjectile",
+      "label": "各自弧线折返",
+      "on": "fan.expire",
+      "projectile": "Folded_Blade",
+      "anchor": "hit",
+      "endAnchor": "point",
+      "endPoint": "focus",
+      "offsetY": 1.4
+    },
+    "charge_n": {
+      "op": "SetVariable",
+      "label": "回到阵眼的一剑",
+      "on": "recall.expire",
+      "variable": "blades",
+      "change": "add",
+      "value": 1
+    },
+    "gather": {
+      "op": "AreaQuery",
+      "label": "回剑擦过阵眼",
+      "on": "recall.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 1.74,
+      "order": 1
+    },
+    "graze": {
+      "op": "HitEvent",
+      "label": "折锋",
+      "on": "gather.hit",
+      "power": 0.22
+    },
+    "halo": {
+      "op": "PlayCue",
+      "label": "回锋收光",
+      "on": "recall.expire",
+      "cue": "spark",
+      "anchor": "hit",
+      "ticks": 12,
+      "scale": 0.65,
+      "sound": false
+    },
+    "finale": {
+      "op": "AreaQuery",
+      "label": "七锋会齐",
+      "on": "recall.expire",
+      "anchor": "hit",
+      "shape": "circle",
+      "radius": 3.25,
+      "order": 2,
+      "when": "var:blades>=7 && !finale.start"
+    },
+    "ultimate": {
+      "op": "PlayCue",
+      "label": "最后一剑到达时落锋",
+      "on": "recall.start",
+      "cue": "sky_sword",
+      "anchor": "point",
+      "ticks": 46,
+      "scale": 1.16,
+      "sound": false,
+      "point": "focus",
+      "when": "var:spent>=7 && !ultimate.start"
+    },
+    "blast": {
+      "op": "HitEvent",
+      "label": "巨剑斩落",
+      "on": "finale.hit",
+      "power": 2.65
+    },
+    "shock": {
+      "op": "PlayCue",
+      "label": "剑锋裂地",
+      "on": "blast.applied",
+      "cue": "fracture",
+      "anchor": "hit",
+      "ticks": 15,
+      "scale": 0.7,
+      "sound": false
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "blast.applied",
+      "strength": 0.34,
+      "axis": "vertical",
+      "ticks": 14,
+      "minGap": 10
+    },
+    "clash": {
+      "op": "PlaySound",
+      "label": "合剑鸣响",
+      "on": "finale.start",
+      "soundId": "impact",
+      "gain": 0.9,
+      "minGap": 6
+    },
+    "spent": {
+      "op": "SetVariable",
+      "label": "记录开始折返的剑",
+      "on": "recall.start",
+      "variable": "spent",
+      "change": "add",
+      "value": 1,
+      "order": -1
+    },
+    "reunited": {
+      "op": "EmitSignal",
+      "label": "七剑会齐",
+      "on": "finale.start",
+      "when": "!reunited.start",
+      "order": 10,
+      "signal": "reunited",
+      "hudText": "七剑会齐"
     }
   },
   "demo": {
     "frame": 32,
-    "distance": 4.6,
-    "targets": 5
+    "distance": 3.7,
+    "targets": 6
   }
 }

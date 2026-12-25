@@ -1,6 +1,16 @@
 import { skills } from '../../content'
+import jobKits from '../../content/jobs.json'
 import { defaultLayout, demoRoute } from './shortcuts'
-import { createOpponents, type EnemyMode, type OpponentFactory, type Opponents } from './enemy-ai'
+import { castGuide } from './cast-state'
+import { hasFollowPress } from '../skill-input'
+import {
+  createOpponents,
+  sparringRules,
+  type EnemyMode,
+  type OpponentFactory,
+  type Opponents,
+  type ProtectionMode,
+} from './enemy-ai'
 import {
   TICKS,
   World,
@@ -8,6 +18,8 @@ import {
   validate,
   type Buff,
   type InputKey,
+  JOBS,
+  type Job,
   type Program,
   type Skill,
   type Status,
@@ -34,6 +46,8 @@ function prepare(skill: Skill, slot: number) {
     slot,
     program,
     windows,
+    followPress: hasFollowPress(skill),
+    guide: castGuide(skill, windows),
     legacyCharge: windows.some((w) => w.input === 'charge'),
     finalStage: stages.length > 1 ? stages.at(-1) : undefined,
     guard: program.ops.find((op) => !op.signals && op.op === 'GuardWindow'),
@@ -160,12 +174,16 @@ export class Training {
   autoIncoming = false
   private readonly mappedKeys: InputKey[] = []
   private difficulty: EnemyMode = 'off'
+  aiProtection: ProtectionMode = 'first'
   private opponents?: Opponents
   private engaged = false
   readonly score = { hits: 0, damage: 0 }
   combo: number[] = []
   readonly counter: Entry
+  private readonly basics = new Map<Job, Entry>()
+  profile?: Job
   comboStep = -1
+  castHint = ''
   detonation?: Detonation
   world!: World
   settings?: Setup
@@ -178,17 +196,28 @@ export class Training {
 
   constructor(
     hash: string,
-    private notice: (message: string) => void,
+    private notice: (message: string, untilRelease?: boolean) => void,
     private readonly createEnemies: OpponentFactory = createOpponents,
   ) {
     this.book = book(hash)
-    // Custom books can omit the counter. J remains available as a host action like K.
+    // Exported single-skill books can omit host actions. Give fallbacks distinct input slots.
     this.counter =
       this.book.entries.find((e) => e.program.id === 'counter') ??
       prepare(
         skills.find((s) => s.id === 'counter')!,
         this.book.entries.length,
       )
+    for (const job of JOBS) {
+      const id = jobKits[job].basic
+      this.basics.set(
+        job,
+        this.book.entries.find((e) => e.program.id === id) ??
+          prepare(
+            skills.find((s) => s.id === id)!,
+            this.book.entries.length + 1 + this.basics.size,
+          ),
+      )
+    }
     this.setCombo(demoRoute(defaultLayout(this.book.entries)))
     this.reset()
     if (this.book.warning) notice(this.book.warning)
@@ -218,8 +247,18 @@ export class Training {
   get current() {
     return this.book.entries[this.book.index]
   }
+  get job() {
+    return this.profile ?? this.world.hero.job ?? this.current.skill.job ?? 'swordsman'
+  }
+  get basic() {
+    return this.basics.get(this.job)!
+  }
   get active() {
     return this.world.hero.cast?.active ? this.casting : undefined
+  }
+  /** The most recent successful cast, still available while its description is on screen. */
+  get lastCast() {
+    return this.casting
   }
   /** A short cast can release its projectile and finish between two rendered frames. */
   get followSource() {
@@ -252,7 +291,13 @@ export class Training {
       respawn: true,
       trace: false,
       enemyCasts: true,
+      rules: sparringRules(
+        () => (this.difficulty === 'off' ? 'none' : this.aiProtection),
+        (amount) =>
+          this.notice((this.aiProtection === 'practice' ? '练招保护' : '稳住招式') + '  −' + amount),
+      ),
     })
+    this.world.hero.job = this.profile ?? this.current.skill.job ?? 'swordsman'
     this.opponents = this.difficulty === 'off' ? undefined : this.createEnemies(this.world, this.difficulty)
     this.engaged = !!this.opponents
     this.score.hits = this.score.damage = 0
@@ -261,6 +306,7 @@ export class Training {
     this.hitPending = false
     this.hitAt = -Infinity
     this.casting = undefined
+    this.castHint = ''
     this.followUntil = -1
     this.incomingAt = undefined
     this.comboStep = -1
@@ -353,13 +399,16 @@ export class Training {
       this.score.hits++
       this.hitAt = t.t
       this.streak++
-    } else if (
+    } else if (player && t.kind === 'input' && this.casting?.guide?.hold?.id === t.step)
+      this.notice(this.casting.guide.mode === 'channel' ? '引导完成' : '蓄力完成', true)
+    else if (
       player &&
       t.kind === 'input' &&
-      this.casting?.windows.some((w) => w.id === t.step && w.mode === 'hold' && w.holdTicks > 1)
+      t.note === 'attack' &&
+      this.casting !== this.basic &&
+      this.casting?.windows.some((w) => w.id === t.step && w.mode === 'press')
     )
-      this.notice('蓄力完成')
-    else if (player && t.kind === 'input' && t.note === 'attack') this.notice('连段接续')
+      this.notice('已接续')
     else if (t.kind === 'blocked' && !player && t.target === this.world.hero.id && t.reason !== 'guard')
       this.notice(t.note)
     else if (t.kind === 'damage' && !player && t.target === this.world.hero.id)
@@ -372,6 +421,13 @@ export class Training {
     const c = this.world.cast(entry.program)
     if (c) {
       this.casting = entry
+      this.castHint = ''
+      // A shot or status from a previous cast can still emit a signal after a follow-up.
+      if (entry.program.ops.some((step) => !step.signals && step.op === 'EmitSignal' && step.hudText))
+        c.observeStep = (step) => {
+          if (c === this.world.hero.cast && !step.signals && step.op === 'EmitSignal' && step.hudText)
+            this.castHint = step.hudText
+        }
       const incoming = entry.skill.demo?.incomingAt
       this.incomingAt =
         this.opponents || !this.autoIncoming || incoming === undefined ? undefined : c.started + incoming
@@ -401,9 +457,17 @@ export class Training {
   tick(motion: Motion, down: InputKey[], pressed: Set<InputKey>, buttons?: SkillButtons) {
     const w = this.world
     this.opponents?.tick()
-    const slot = buttons?.pressed
+    const basic = this.basic
+    const repeat = buttons?.held.has(basic.slot) && !w.hero.cast?.active && !pressed.size && w.hero.alive
+    const slot = buttons?.pressed ?? (repeat ? basic.slot : undefined)
     const requested =
-      slot === undefined ? undefined : slot === this.counter.slot ? this.counter : this.book.entries[slot]
+      slot === undefined
+        ? undefined
+        : slot === basic.slot
+          ? basic
+          : slot === this.counter.slot
+            ? this.counter
+            : this.book.entries[slot]
     if (pressed.size || requested || !w.hero.alive) this.comboStep = -1
     const cast = w.hero.cast
     // A direct shortcut keeps the inspected skill and the current drill in place.
@@ -429,8 +493,11 @@ export class Training {
       !(same && current.finalStage) &&
       (!cast?.active || this.canChain(current.program))
     ) {
-      if (!cast?.active && motion.x) w.hero.facing = motion.x < 0 ? -1 : 1
-      consumed = !!this.cast(current)
+      const next = this.cast(current)
+      // A shortcut can cancel recovery and turn on the same tick. Never rotate
+      // the previous cast (its arrows and summons may still be active).
+      if (next && motion.x) next.facing = w.hero.facing = motion.x < 0 ? -1 : 1
+      consumed = !!next
     } else if (pressed.has('dodge')) {
       this.evade(motion)
       consumed = w.hero.cast !== cast
@@ -461,6 +528,7 @@ export class Training {
       ticks = this.mappedKeys
     }
     w.step(ticks, hit || w.time + 1 === this.incomingAt)
+    if (this.profile && !w.hero.cast?.active) w.hero.job = this.profile
     const ended = w.hero.cast
     if (active && ended?.endReason === 'finish' && ended.frame === active.program.duration - 1) {
       // Display only. Missed stages and interrupted actions never advance the guide.

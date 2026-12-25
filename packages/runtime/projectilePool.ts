@@ -60,7 +60,17 @@ export class ProjectilePool {
     }
   }
 
-  /** Called only during advance or cancel. A forced end never generates .expire. */
+  /** May run from input, contact or a nested expiry callback, even outside advance(). */
+  detonate(b: Bullet) {
+    this.depth++
+    try {
+      this.end(b, 'detonate')
+    } finally {
+      this.leave()
+    }
+  }
+
+  /** Inside a traversal only. A forced end never generates .expire. */
   end(b: Bullet, reason?: string, forced = false) {
     if (b.removed) return
     b.removed = true

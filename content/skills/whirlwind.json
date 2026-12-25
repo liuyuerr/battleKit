@@ -2,6 +2,7 @@
   "version": 1,
   "id": "whirlwind",
   "name": "疾风旋斩",
+  "job": "swordsman",
   "icon": "whirlwind",
   "element": "wind",
   "description": "挥剑向前旋转，持续牵引并每隔 12 帧再次命中。移动和换招不会提前结束旋斩。",
@@ -12,18 +13,10 @@
   "steps": {
     "prep": {
       "op": "Pose",
-      "label": "旋身",
+      "label": "反向拧腰",
       "start": 0,
       "endExclusive": 11,
-      "pose": "charge"
-    },
-    "spin": {
-      "op": "Pose",
-      "label": "旋身 · 一",
-      "start": 11,
-      "endExclusive": 23,
-      "pose": "sweep",
-      "accentAt": 6
+      "pose": "sword_gather"
     },
     "travel": {
       "op": "Move",
@@ -33,14 +26,13 @@
       "distance": 4.2,
       "curve": "linear"
     },
-    "tornado": {
-      "op": "PlayCue",
-      "label": "回旋风暴",
-      "start": 10,
-      "cue": "vortex",
-      "ticks": 74,
-      "scale": 0.94,
-      "bindCast": true
+    "spin": {
+      "op": "Pose",
+      "label": "旋身 · 一",
+      "start": 11,
+      "endExclusive": 23,
+      "pose": "sword_turn",
+      "accentAt": 6
     },
     "circle": {
       "op": "HitWindow",
@@ -50,6 +42,77 @@
       "shape": "circle",
       "radius": 2.55,
       "rehit": 12
+    },
+    "wakes": {
+      "op": "PlayCue",
+      "label": "旋身六次贴地切割",
+      "start": 12,
+      "cue": "turning_edge",
+      "ticks": 12,
+      "scale": 1.07,
+      "sound": false,
+      "repeat": 6,
+      "every": 12,
+      "bindCast": true
+    },
+    "gust": {
+      "op": "PlaySound",
+      "label": "隔圈破风",
+      "start": 16,
+      "soundId": "slash",
+      "gain": 0.48,
+      "minGap": 6,
+      "repeat": 3,
+      "every": 24
+    },
+    "turn_1": {
+      "op": "Pose",
+      "label": "旋身 · 二",
+      "start": 23,
+      "pose": "sword_turn",
+      "endExclusive": 35,
+      "accentAt": 6
+    },
+    "turn_2": {
+      "op": "Pose",
+      "label": "旋身 · 三",
+      "start": 35,
+      "pose": "sword_turn",
+      "endExclusive": 47,
+      "accentAt": 6
+    },
+    "turn_3": {
+      "op": "Pose",
+      "label": "旋身 · 四",
+      "start": 47,
+      "pose": "sword_turn",
+      "endExclusive": 59,
+      "accentAt": 6
+    },
+    "turn_4": {
+      "op": "Pose",
+      "label": "旋身 · 五",
+      "start": 59,
+      "pose": "sword_turn",
+      "endExclusive": 71,
+      "accentAt": 6
+    },
+    "turn_5": {
+      "op": "Pose",
+      "label": "旋身 · 六",
+      "start": 71,
+      "pose": "sword_turn",
+      "endExclusive": 86,
+      "accentAt": 6
+    },
+    "tail": {
+      "op": "PlayCue",
+      "label": "末圈散风",
+      "start": 79,
+      "cue": "shockwave",
+      "ticks": 15,
+      "scale": 1.02,
+      "sound": false
     },
     "slash": {
       "op": "HitEvent",
@@ -71,77 +134,6 @@
       "ticks": 8,
       "scale": 0.45,
       "anchor": "hit",
-      "sound": false
-    },
-    "turn_1": {
-      "op": "Pose",
-      "label": "旋身 · 二",
-      "start": 23,
-      "pose": "sweep",
-      "endExclusive": 35,
-      "accentAt": 6
-    },
-    "turn_2": {
-      "op": "Pose",
-      "label": "旋身 · 三",
-      "start": 35,
-      "pose": "sweep",
-      "endExclusive": 47,
-      "accentAt": 6
-    },
-    "turn_3": {
-      "op": "Pose",
-      "label": "旋身 · 四",
-      "start": 47,
-      "pose": "sweep",
-      "endExclusive": 59,
-      "accentAt": 6
-    },
-    "turn_4": {
-      "op": "Pose",
-      "label": "旋身 · 五",
-      "start": 59,
-      "pose": "sweep",
-      "endExclusive": 71,
-      "accentAt": 6
-    },
-    "turn_5": {
-      "op": "Pose",
-      "label": "旋身 · 六",
-      "start": 71,
-      "pose": "sweep",
-      "endExclusive": 86,
-      "accentAt": 6
-    },
-    "wakes": {
-      "op": "PlayCue",
-      "label": "逐圈风刃",
-      "start": 12,
-      "cue": "crescent",
-      "ticks": 12,
-      "scale": 1.07,
-      "sound": false,
-      "repeat": 6,
-      "every": 12,
-      "bindCast": true
-    },
-    "gust": {
-      "op": "PlaySound",
-      "label": "隔圈破风",
-      "start": 16,
-      "soundId": "slash",
-      "gain": 0.48,
-      "minGap": 6,
-      "repeat": 3,
-      "every": 24
-    },
-    "tail": {
-      "op": "PlayCue",
-      "label": "末圈散风",
-      "start": 79,
-      "cue": "shockwave",
-      "ticks": 15,
-      "scale": 1.02,
       "sound": false
     }
   },

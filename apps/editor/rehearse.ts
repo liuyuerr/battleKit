@@ -54,10 +54,16 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
   )
   const w = p.world,
     cast = w.hero.cast!
-  const groups = new Map<number, { sum: number; count: number; x: Trace }>()
+  const groups = new Map<string, { column: number; sum: number; count: number; x: Trace }>()
   const markers = new Map<string, { item: TimelineItem; count: number }>()
   const statuses = new Map<string, { first: Trace; start: number; targets: Set<number> }>()
-  let meaningfulLength = s.duration
+  const changesSpeed = program.ops.some((step) => step.op === 'ActionSpeed')
+  let meaningfulLength = changesSpeed ? 1 : s.duration
+  cast.observeFrame = (frame) => {
+    frames[frame] = w.time
+    // A fast final pose and finish can share the same world tick.
+    meaningfulLength = Math.max(meaningfulLength, w.time + 1)
+  }
   let finishedAt: number | undefined
   let lastEffect = -1
   function closeStatus(k: string, end: number, target?: number) {
@@ -85,11 +91,15 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
   const events: Trace[] = []
   // A log line need not exist for an executed command (notably HitStop and FaceTarget).
   // For presentation commands record only actual cues, after minGap/positiveOnly and binding checks.
-  const fired = new Map<string, number>()
+  const fired = new Map<string, { id: string; count: number; frame?: number }>()
   function record(id: string) {
     // A scheduled HitStop can also be skipped, repeated or cut short. Record its real trigger.
     if (!s.steps[id]?.on && s.steps[id]?.op !== 'HitStop') return
-    fired.set(id, (fired.get(id) ?? 0) + 1)
+    const frame = cast.active && frames[cast.frame] === w.time ? cast.frame : undefined
+    const key = id + '@' + frame
+    const point = fired.get(key)
+    if (point) point.count++
+    else fired.set(key, { id, count: 1, frame })
     if (!first.has(id)) first.set(id, w.time)
   }
   cast.observeStep = (step) => {
@@ -180,11 +190,12 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
     }
     if (t.kind === 'heal' && !t.amount) return
     if (t.kind === 'damage' || t.kind === 'heal' || t.kind === 'blocked') {
-      const rec = groups.get(column) ?? { sum: 0, count: 0, x: t }
+      const key = column + ':' + t.t
+      const rec = groups.get(key) ?? { column, sum: 0, count: 0, x: t }
       rec.count++
       rec.x = t
       rec.sum += (t.kind === 'heal' ? 1 : -1) * t.amount
-      groups.set(column, rec)
+      groups.set(key, rec)
     }
     if (t.kind === 'add') {
       const id = s.steps[t.step]?.buff
@@ -200,7 +211,10 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
   }
   let n = 0
   const start = performance.now()
-  while (n < s.duration + 3600 && w.pending) {
+  const limit = s.duration * (changesSpeed ? 10 : 1) + 3600
+  while (n < limit && w.pending) {
+    const before = cast.frame
+    const slowing = cast.rate < 1 && !cast.paused
     p.step()
     recordRanges(w, ranges, first)
     // The first actual flight can start after the spawn event (child shots),
@@ -221,13 +235,13 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
     if (cast.active) meaningfulLength = Math.max(meaningfulLength, w.time + 1)
     else finishedAt ??= w.time
     const frame = cast.frame
-    if (frame >= 0 && frames[frame] === -1) frames[frame] = w.time
-    else if (cast.active && frame >= 0) clock.hold(frame, w.time)
+    if (cast.active && frame >= 0 && frame === before)
+      clock.hold(frame, w.time, slowing && !w.locked(w.hero, 'advance'))
     const column = finishedAt === undefined ? frame : s.duration + w.time - finishedAt
-    // Use the same post-tick action / settlement column as the playhead, even for
-    // status events dispatched before motion. Group targets, not separate world ticks.
-    for (const [id, count] of fired) {
-      const point = { column: Math.max(0, column), worldFrame: w.time, count }
+    // Several action frames may fire in one tick. Keep each contact on its own F.
+    // Status ticks before motion and effects after the cast use the post-tick column.
+    for (const { id, count, frame: at } of fired.values()) {
+      const point = { column: Math.max(0, at ?? column), worldFrame: w.time, count }
       const previous = triggers.get(id)
       if (!previous) triggers.set(id, [point])
       else if (previous.length < 128 && extraPoints < 2048) {
@@ -238,7 +252,7 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
       meaningfulLength = Math.max(meaningfulLength, w.time + 1)
     }
     fired.clear()
-    for (const t of events) result(t, column)
+    for (const t of events) result(t, frames[t.frame] === w.time ? t.frame : column)
     events.length = 0
     n++
     if (n % 16 === 0 && performance.now() - start > 90) return { ...basic, results: [], incomplete: true }
@@ -256,7 +270,7 @@ export function rehearse(s: Skill, drill: DrillSetup, program: Program) {
       ? { worldStart: finishedAt, length: lastEffect - finishedAt + 1 }
       : undefined
   for (const k of statuses.keys()) closeStatus(k, s.duration + (tail?.length ?? 0))
-  for (const [column, { sum, count, x }] of groups) {
+  for (const { column, sum, count, x } of groups.values()) {
     const label =
       (sum > 0 ? '+' : '') + (sum === 0 ? '抵挡' : String(sum)) + (count > 1 ? ' · ' + count + '次' : '')
     results.push({

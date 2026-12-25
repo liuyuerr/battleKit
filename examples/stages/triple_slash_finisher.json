@@ -2,6 +2,7 @@
   "version": 1,
   "id": "triple_slash_finisher",
   "name": "破空三连 · 三式 · 裂空",
+  "job": "swordsman",
   "icon": "triple_slash",
   "element": "physical",
   "description": "从「破空三连」提取三式 · 裂空，可单独施放。",
@@ -17,12 +18,41 @@
     },
     "third": {
       "op": "Pose",
-      "label": "三式·裂空",
+      "label": "转腕撩天",
       "start": 0,
       "endExclusive": 29,
-      "pose": "slam",
+      "pose": "sword_reverse",
       "accentAt": 11,
       "poseHold": 2
+    },
+    "final_dim": {
+      "op": "SceneDim",
+      "label": "终段压暗",
+      "start": 0,
+      "ticks": 23,
+      "opacity": 0.46,
+      "fadeIn": 5,
+      "fadeOut": 10,
+      "bindCast": true
+    },
+    "blade_c": {
+      "op": "PlayCue",
+      "label": "破空上斩",
+      "start": 7,
+      "cue": "upstroke",
+      "ticks": 21,
+      "scale": 1.12,
+      "element": "wind",
+      "bindCast": true,
+      "sound": false
+    },
+    "finish_wind": {
+      "op": "PlaySound",
+      "label": "终段挥落",
+      "start": 8,
+      "soundId": "slash",
+      "gain": 1,
+      "minGap": 6
     },
     "c": {
       "op": "HitWindow",
@@ -32,17 +62,6 @@
       "shape": "sector",
       "radius": 3.55,
       "angle": 160
-    },
-    "blade_c": {
-      "op": "PlayCue",
-      "label": "裂空刀光",
-      "start": 4,
-      "cue": "cleave",
-      "ticks": 18,
-      "scale": 1.14,
-      "element": "wind",
-      "bindCast": true,
-      "sound": false
     },
     "cancel_three": {
       "op": "AddCancelPoint",
@@ -59,24 +78,6 @@
       "allowMove": true,
       "allowSkill": true,
       "order": 10
-    },
-    "final_dim": {
-      "op": "SceneDim",
-      "label": "终段压暗",
-      "start": 0,
-      "ticks": 23,
-      "opacity": 0.46,
-      "fadeIn": 5,
-      "fadeOut": 10,
-      "bindCast": true
-    },
-    "finish_wind": {
-      "op": "PlaySound",
-      "label": "终段挥落",
-      "start": 8,
-      "soundId": "slash",
-      "gain": 1,
-      "minGap": 6
     },
     "three": {
       "op": "HitEvent",
@@ -134,6 +135,5 @@
     "frame": 11,
     "distance": 3,
     "targets": 3
-  },
-  "actionType": "basic"
+  }
 }

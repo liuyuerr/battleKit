@@ -1,0 +1,138 @@
+{
+  "swordsman": {
+    "basic": "sword_basic",
+    "ids": [
+      "wind_draw",
+      "ember_dash",
+      "aegis_cut",
+      "skyfall",
+      "whirlwind",
+      "orbit_blades",
+      "triple_slash",
+      "heavy_strike",
+      "returning_sword",
+      "marked_blades",
+      "blade_fan",
+      "sword_echo"
+    ],
+    "chains": [
+      [
+        "wind_draw",
+        "orbit_blades",
+        "heavy_strike"
+      ],
+      [
+        "aegis_cut",
+        "triple_slash",
+        "sword_echo"
+      ],
+      [
+        "returning_sword",
+        "marked_blades",
+        "blade_fan"
+      ]
+    ]
+  },
+  "assassin": {
+    "basic": "knife_basic",
+    "ids": [
+      "twin_fang",
+      "shadow_pass",
+      "veil_step",
+      "hook_blade",
+      "last_light",
+      "venom_edge",
+      "poison_mist",
+      "venom_burst",
+      "shade_mark",
+      "night_rush",
+      "falling_knives",
+      "phantom_dance"
+    ],
+    "chains": [
+      [
+        "twin_fang",
+        "venom_edge",
+        "venom_burst"
+      ],
+      [
+        "shade_mark",
+        "hook_blade",
+        "night_rush"
+      ],
+      [
+        "poison_mist",
+        "falling_knives",
+        "last_light"
+      ]
+    ]
+  },
+  "archer": {
+    "basic": "bow_basic",
+    "ids": [
+      "split_shot",
+      "full_draw",
+      "vault_shot",
+      "pinning_arrow",
+      "echo_arrow",
+      "hawk_eye",
+      "firing_line",
+      "thorn_trap",
+      "gale_quiver",
+      "spiral_shot",
+      "star_rain",
+      "sun_arrow"
+    ],
+    "chains": [
+      [
+        "pinning_arrow",
+        "split_shot",
+        "star_rain"
+      ],
+      [
+        "hawk_eye",
+        "firing_line",
+        "sun_arrow"
+      ],
+      [
+        "thorn_trap",
+        "vault_shot",
+        "spiral_shot"
+      ]
+    ]
+  },
+  "mage": {
+    "basic": "staff_basic",
+    "ids": [
+      "fireball",
+      "ignition",
+      "detonate",
+      "meteor_rain",
+      "frost_nova",
+      "chain_lightning",
+      "lightning_storm",
+      "pulse_ring",
+      "sanctuary",
+      "frost_step",
+      "star_familiar",
+      "astral_gate"
+    ],
+    "chains": [
+      [
+        "fireball",
+        "detonate",
+        "ignition"
+      ],
+      [
+        "frost_nova",
+        "pulse_ring",
+        "chain_lightning"
+      ],
+      [
+        "star_familiar",
+        "lightning_storm",
+        "meteor_rain"
+      ]
+    ]
+  }
+}

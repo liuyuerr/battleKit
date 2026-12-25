@@ -3,6 +3,8 @@ import { skills, buffLibrary } from '../../content'
 import { compile, dist2, touches, World, type InputKey, type Trace } from '../../packages/runtime'
 import { Training } from './training'
 import { type EnemyMode } from './enemy-ai'
+import slash from './enemies/slash.json'
+import bolt from './enemies/bolt.json'
 
 const idle = { x: 0, z: 0 }
 const still = new Set<InputKey>()
@@ -26,6 +28,145 @@ function drill(mode: EnemyMode, distance = 4, id = 'counter', targets = 1) {
 }
 
 describe('host-controlled opponents', () => {
+  it('takes a real first cut without a flinch and loses the cast to the second attacker', () => {
+    const { hero, world, events, messages, cast, until } = drill('normal', 1.35, 'ignition', 4)
+    until(16)
+    cast()
+    const victim = hero.cast
+    until(21)
+    expect(hero.hp).toBe(939)
+    expect(hero.hurtAt).toBeLessThan(0)
+    expect(hero.flashAt).toBe(20)
+    expect(hero.cast).toBe(victim)
+    expect(victim?.active).toBe(true)
+    expect(messages.at(-1)).toContain('稳住招式')
+    until(64)
+    expect(hero.hp).toBe(878)
+    expect(hero.hurtAt).toBe(63)
+    expect(victim?.endReason).toBe('hit')
+    expect(events.filter((e) => e.kind === 'interrupt' && e.caster === world.hero.id)).toHaveLength(1)
+  })
+
+  it('offers unmodified interruptions and an uninterrupted drill with identical hit damage', () => {
+    for (const mode of ['none', 'practice'] as const) {
+      const { hero, game, messages, cast, until } = drill('normal', 1.35, 'ignition', 4)
+      game.aiProtection = mode
+      until(16)
+      cast()
+      until(21)
+      expect(hero.hp).toBe(939)
+      expect(hero.cast?.active).toBe(mode === 'practice')
+      until(64)
+      expect(hero.hp).toBe(878)
+      expect(messages.filter((m) => m.includes('练招保护'))).toHaveLength(mode === 'practice' ? 2 : 0)
+      until(120)
+      expect(hero.cast?.endReason).toBe(mode === 'practice' ? 'finish' : 'hit')
+    }
+  })
+
+  it('keeps the telegraphed bolt interruptible outside practice and lethal in every mode', () => {
+    for (const mode of ['none', 'first', 'practice'] as const) {
+      for (const lethal of [false, true]) {
+        const { hero, game, cast, until } = drill('hard', 4, 'ignition')
+        game.aiProtection = mode
+        until(71)
+        if (lethal) hero.hp = 1
+        cast()
+        until(79)
+        expect(hero.hp).toBe(lethal ? 0 : 894)
+        expect(hero.cast?.active).toBe(!lethal && mode === 'practice')
+        expect(hero.alive).toBe(!lethal)
+      }
+    }
+  })
+
+  it('does not spend light protection inside armor or refresh it by switching modes', () => {
+    const { hero, world, game, messages } = drill('normal', 1, 'ignition', 3)
+    const victim = world.cast(
+      compile({
+        version: 1,
+        id: 'armored_test',
+        name: '起手霸体',
+        element: 'physical',
+        duration: 96,
+        cooldown: 0,
+        icon: 'heavy_strike',
+        steps: { protect: { op: 'ArmorWindow', start: 0, endExclusive: 23 } },
+      }),
+    )!
+    for (const enemy of world.enemies) {
+      enemy.x = hero.x + 1
+      enemy.z = hero.z
+      enemy.facing = -1
+      world.cast(compile(slash), enemy)
+      for (let t = 0; t < 24; t++) world.step()
+      if (enemy === world.enemies[1]) {
+        expect(victim.active).toBe(true)
+        game.setEnemyMode('off')
+        game.setEnemyMode('easy')
+      }
+    }
+    expect(hero.hp).toBe(817)
+    expect(messages.filter((t) => t.includes('稳住'))).toHaveLength(1)
+    expect(victim.endReason).toBe('hit')
+  })
+
+  it('does not spend protection on a shield and gives a new cast its own allowance', () => {
+    const { hero, world, messages } = drill('normal', 1, 'ignition', 3)
+    const spell = compile({
+      version: 1,
+      id: 'protected_test',
+      name: '带盾读条',
+      element: 'ice',
+      duration: 47,
+      cooldown: 0,
+      icon: 'sanctuary',
+      buffs: { ward: { name: '测试盾', kind: 'shield', duration: 30, value: 61 } },
+      steps: { ward: { op: 'AddBuff', start: 0, buff: 'ward', target: 'self' } },
+    })
+    const first = world.cast(spell)!
+    for (const [i, enemy] of world.enemies.entries()) {
+      enemy.x = hero.x + 1
+      enemy.z = hero.z
+      enemy.facing = -1
+      if (i === 2) {
+        expect(first.endReason).toBe('finish')
+        world.cast(program('ignition'))
+      }
+      world.cast(compile(slash), enemy)
+      for (let t = 0; t < 24; t++) world.step()
+      expect(hero.hp).toBe(1000 - 61 * i)
+      expect(messages.filter((t) => t.includes('稳住'))).toHaveLength(i)
+    }
+    expect(hero.cast?.active).toBe(true)
+  })
+
+  it('keeps basic attacks, heavy hits, lethal hits and dummy drills interruptible', () => {
+    for (const mode of ['basic', 'dodge', 'heavy', 'lethal', 'dummy'] as const) {
+      const { game, hero, world, enemy, messages } = drill(mode === 'dummy' ? 'off' : 'normal', 1)
+      if (mode !== 'heavy') game.aiProtection = 'practice'
+      if (mode === 'lethal') hero.hp = 1
+      const victim = world.cast(
+        compile({
+          version: 1,
+          id: 'open_test',
+          name: '读条',
+          element: 'physical',
+          duration: 96,
+          cooldown: 0,
+          icon: 'heavy_strike',
+          actionType: mode === 'basic' || mode === 'dodge' ? mode : 'skill',
+          steps: { open: { op: 'Pose', pose: 'charge', start: 0, endExclusive: 96 } },
+        }),
+      )!
+      world.cast(compile(mode === 'heavy' ? bolt : slash), enemy)
+      for (let t = 0; t < 46; t++) world.step()
+      expect(victim.active, mode).toBe(false)
+      expect(hero.alive).toBe(mode !== 'lethal')
+      expect(messages.some((t) => /稳住|练招保护/.test(t))).toBe(false)
+    }
+  })
+
   it('preserves the default owner guard and allows only actors from this world after opt-in', () => {
     const w = new World({ enemyCasts: true }),
       other = new World()

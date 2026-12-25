@@ -42,8 +42,11 @@ try {
         : server.resolvedUrls.local[0] + 'play.html'
       await page.goto(url)
       await page.waitForFunction(() => performance.getEntriesByName('battlekit-stage').length > 0)
+      // A fresh swordsman starts in the three-target draw drill. A hotkey keeps that formation.
+      assert.equal(await page.locator('#slots button').nth(1).getAttribute('data-skill-id'), 'ember_dash')
       await page.keyboard.press('2')
-      await page.waitForFunction(() => document.getElementById('damage').textContent === '240')
+      await page.waitForFunction(() => document.getElementById('damage').textContent === '720')
+      assert.equal(await page.locator('#hits').innerText(), '3')
       const sample = await page.evaluate(() => {
         const now = () => Math.round(performance.now())
         const mark = (k) => Number(performance.getEntriesByName(k)[0]?.startTime.toFixed(1))

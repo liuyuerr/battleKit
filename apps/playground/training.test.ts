@@ -134,7 +134,7 @@ describe('independent skill shortcuts', () => {
   function tick(g: Training, pressed?: number, held: number[] = []) {
     g.tick(idle, [], new Set(), { pressed, held: new Set(held) })
   }
-  it('binds built-ins by ID, keeps J available in a partial book and uses spare keys for copies', () => {
+  it('binds built-ins by ID, keeps counter available in a partial book and uses spare keys for copies', () => {
     const original = skills.find((s) => s.id === 'fireball')!
     const extra = { ...original, id: 'fireball_copy' }
     const g = new Training(
@@ -155,7 +155,8 @@ describe('independent skill shortcuts', () => {
   it.each([
     { keys: '123', at: [0, 21, 48], distance: 4.1, damage: 591 },
     { keys: 'QEEEF', at: [0, 15, 30, 56, 84], distance: 2.5, damage: 676 },
-    { keys: 'QEF', swords: true, at: [0, 11, 28], distance: 4.1, damage: 504 },
+    // At this range three outgoing blades connect, all seven converge and the final sword lands.
+    { keys: 'QEF', swords: true, at: [0, 11, 28], distance: 4.1, damage: 180 + 120 + 3 * 68 + 7 * 22 + 265 },
     { keys: '4~V', at: [0, 20, 44], distance: 3.1, damage: 630 },
     { keys: 'ZXC', at: [0, 13, 29], distance: 3.1, damage: 691 },
   ])('lands the grouped $keys sequence in one encounter', ({ keys, at, distance, damage, swords }) => {
@@ -195,6 +196,30 @@ describe('independent skill shortcuts', () => {
     expect(w.stats.casts).toBe(2)
     expect(w.time).toBe(44)
   })
+  it.each(['move', 'skill'])(
+    'keeps all seven returning blades and the finisher after a %s cancel',
+    (reason) => {
+      const g = play('blade_fan')
+      g.profile = 'swordsman'
+      g.settings = { targets: 1, distance: 4.1, targetHp: 10000, defense: 0 }
+      g.reset()
+      const kit = defaultLayout(g.book.entries, 'swordsman')
+      const bar = shortcuts(g.book.entries, kit)
+      const impacts: string[] = []
+      g.world.onTrace((t) => {
+        if (t.kind === 'damage' && t.skill === 'blade_fan') impacts.push(t.step)
+      })
+      tick(g, bar.byCode.get('KeyC') as number)
+      const launched = g.world.hero.cast!
+      while (!g.cancelMove && launched.active) tick(g)
+      if (reason === 'move') g.tick({ x: -1, z: 0 }, [], new Set())
+      else tick(g, g.counter.slot)
+      expect(launched.endReason).toBe(reason)
+      while (g.world.time < 200) tick(g)
+      expect(impacts.filter((id) => id === 'graze')).toHaveLength(7)
+      expect(impacts.at(-1)).toBe('blast')
+    },
+  )
   it.each([10, 14])('does not feed a different shortcut into an open combo window at F%i', (frame) => {
     const g = play('counter')
     const moves: string[] = []

@@ -2,20 +2,28 @@
   "version": 1,
   "id": "marked_blades",
   "name": "锁敌剑雨",
+  "job": "swordsman",
   "icon": "marked_blades",
   "element": "ice",
-  "description": "从 6.6 米内选取最远的三个敌人。第 16 帧读取他们的新位置，各落下一把飞剑。出剑后可移动或接招，目标离开落点就能躲开。",
+  "description": "锁定最远三人，稍后按新位置落剑。飞剑离手后，敌人走开就能躲过。",
   "category": "选敌与弹道",
   "design": "起手只锁目标身份，F16 遍历仍有效的目标，按当时位置分别生成飞剑。记录身份和记录坐标会产生不同的躲避时机。主动收招留剑，施法仍在进行时受击会销毁在途飞剑。 选中时逐个亮起准星，复核后才引剑下坠。预警保持落点可读，霜剑到地溅冰，实际命中只产生一次纵向回弹。",
   "duration": 46,
   "cooldown": 78,
   "steps": {
+    "turn": {
+      "op": "FaceTarget",
+      "label": "朝向首个剑雨目标",
+      "on": "find.found",
+      "target": "hit",
+      "order": -3
+    },
     "cast": {
       "op": "Pose",
-      "label": "引剑",
+      "label": "擎剑敕落",
       "start": 0,
-      "endExclusive": 27,
-      "pose": "cast",
+      "endExclusive": 39,
+      "pose": "sword_decree",
       "accentAt": 16,
       "poseHold": 1
     },
@@ -30,14 +38,28 @@
       "sort": "farthest",
       "maxTargets": 3
     },
+    "release": {
+      "op": "TargetOperation",
+      "label": "逐人落剑",
+      "start": 16,
+      "list": "marks"
+    },
+    "cancel": {
+      "op": "AddCancelPoint",
+      "label": "出剑可取消",
+      "start": 16,
+      "order": 1,
+      "allowMove": true,
+      "allowSkill": true
+    },
     "mark": {
       "op": "PlayCue",
-      "label": "锁敌准星",
+      "label": "剑印锁敌",
       "on": "find.each",
       "anchor": "hit",
-      "cue": "reticle",
+      "cue": "sword_oath",
       "ticks": 16,
-      "scale": 0.68,
+      "scale": 1,
       "sound": false,
       "bindCast": true
     },
@@ -46,12 +68,6 @@
       "on": "find.empty",
       "label": "未找到目标",
       "signal": "out_of_range"
-    },
-    "release": {
-      "op": "TargetOperation",
-      "label": "逐人落剑",
-      "start": 16,
-      "list": "marks"
     },
     "warn": {
       "op": "PlayCue",
@@ -77,14 +93,6 @@
       "offsetY": 4.25,
       "projectile": "ice_rain"
     },
-    "cancel": {
-      "op": "AddCancelPoint",
-      "label": "出剑可取消",
-      "start": 16,
-      "order": 1,
-      "allowMove": true,
-      "allowSkill": true
-    },
     "flash": {
       "op": "PlayCue",
       "label": "冰霜冲击",
@@ -92,7 +100,7 @@
       "anchor": "hit",
       "cue": "shatter",
       "ticks": 17,
-      "scale": 0.74,
+      "scale": 0.72,
       "sound": false
     },
     "cut": {

@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "id": "sword_echo",
+  "name": "一线霜天",
+  "job": "swordsman",
+  "castMode": "channel",
+  "ultimate": true,
+  "icon": "sword_echo",
+  "element": "ice",
+  "description": "按住挥剑，松开突刺。累计五次伤害后改为穿阵冰脊。",
+  "category": "剑士奥义",
+  "design": "持续按住后剑速逐段加快。五次扣血可以来自同一敌人或多人，格挡与空挥不计。提前松手与自动收剑共用收招段。剑势已满就记住原位，瞬间穿阵，沿途冰脊留在出发点，到身后依然能判定。",
+  "duration": 153,
+  "cooldown": 322,
+  "buffRefs": [
+    "weakness"
+  ],
+  "steps": {
+    "start": {
+      "op": "PlayCue",
+      "label": "剑身结霜",
+      "start": 0,
+      "cue": "focus",
+      "ticks": 8,
+      "scale": 0.86,
+      "anchor": "self",
+      "sound": false
+    },
+    "sustain": {
+      "op": "InputWindow",
+      "label": "持续按住",
+      "start": 0,
+      "endExclusive": 105,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 104
+    },
+    "present": {
+      "op": "InputWindow",
+      "label": "确认起手输入",
+      "start": 0,
+      "endExclusive": 2,
+      "input": "attack",
+      "mode": "hold",
+      "holdTicks": 1
+    },
+    "wave_1": {
+      "op": "Pose",
+      "label": "起浪",
+      "start": 0,
+      "endExclusive": 21,
+      "pose": "sweep",
+      "accentAt": 8
+    },
+    "walk": {
+      "op": "Move",
+      "label": "追浪",
+      "start": 1,
+      "endExclusive": 100,
+      "distance": 1.42,
+      "curve": "linear"
+    },
+    "arc": {
+      "op": "PlayCue",
+      "label": "层叠剑浪",
+      "start": 7,
+      "cue": "crescent",
+      "ticks": 12,
+      "scale": 0.96,
+      "anchor": "self",
+      "sound": false,
+      "repeat": 5,
+      "every": 21
+    },
+    "wave": {
+      "op": "AreaQuery",
+      "label": "逐浪命中",
+      "start": 8,
+      "shape": "sector",
+      "angle": 96,
+      "radius": 3.25,
+      "repeat": 5,
+      "every": 21
+    },
+    "release": {
+      "op": "InputWindow",
+      "label": "松键收势",
+      "start": 11,
+      "endExclusive": 105,
+      "input": "attack",
+      "mode": "release",
+      "bufferTicks": 19
+    },
+    "empty": {
+      "op": "Transition",
+      "label": "无按键走点按",
+      "start": 11,
+      "to": 105,
+      "when": "!present.accept"
+    },
+    "wave_2": {
+      "op": "Pose",
+      "label": "回锋",
+      "start": 21,
+      "endExclusive": 42,
+      "pose": "draw_sword",
+      "accentAt": 8
+    },
+    "wave_3": {
+      "op": "Pose",
+      "label": "追浪",
+      "start": 42,
+      "endExclusive": 63,
+      "pose": "sweep",
+      "accentAt": 8
+    },
+    "pace": {
+      "op": "ActionSpeed",
+      "label": "第三浪开始加速",
+      "start": 42,
+      "endExclusive": 105,
+      "rate": 1.35
+    },
+    "wave_4": {
+      "op": "Pose",
+      "label": "折锋",
+      "start": 63,
+      "endExclusive": 84,
+      "pose": "draw_sword",
+      "accentAt": 8
+    },
+    "wave_5": {
+      "op": "Pose",
+      "label": "破浪",
+      "start": 84,
+      "endExclusive": 105,
+      "pose": "sweep",
+      "accentAt": 8
+    },
+    "thrust": {
+      "op": "BeginStage",
+      "label": "合浪穿刺",
+      "start": 105
+    },
+    "gather": {
+      "op": "ActionSpeed",
+      "label": "转腕凝冰",
+      "start": 105,
+      "endExclusive": 111,
+      "rate": 0.56
+    },
+    "aura": {
+      "op": "PlayCue",
+      "label": "凝结",
+      "start": 105,
+      "cue": "focus",
+      "ticks": 17,
+      "scale": 0.89,
+      "anchor": "self",
+      "sound": false
+    },
+    "finish": {
+      "op": "Pose",
+      "label": "剑气未满时突刺",
+      "start": 105,
+      "endExclusive": 139,
+      "pose": "thrust",
+      "accentAt": 10,
+      "poseHold": 2,
+      "when": "var:hits<5"
+    },
+    "dim": {
+      "op": "SceneDim",
+      "label": "压暗背景",
+      "start": 105,
+      "opacity": 0.26,
+      "ticks": 25,
+      "fadeIn": 3,
+      "fadeOut": 5,
+      "bindCast": true,
+      "when": "var:hits>=5"
+    },
+    "arm": {
+      "op": "ArmorWindow",
+      "label": "拔剑霸体",
+      "start": 105,
+      "endExclusive": 122,
+      "when": "var:hits>=5"
+    },
+    "ice": {
+      "op": "Pose",
+      "label": "压肩穿阵",
+      "start": 105,
+      "endExclusive": 148,
+      "pose": "sword_rift",
+      "accentAt": 10,
+      "poseHold": 4,
+      "when": "var:hits>=5"
+    },
+    "base": {
+      "op": "CapturePoint",
+      "label": "留下发力原点",
+      "start": 112,
+      "slot": "origin",
+      "anchor": "self",
+      "when": "var:hits>=5"
+    },
+    "fast": {
+      "op": "ActionSpeed",
+      "label": "一线疾斩",
+      "start": 113,
+      "endExclusive": 124,
+      "rate": 2.3,
+      "when": "var:hits>=5"
+    },
+    "beam": {
+      "op": "PlayCue",
+      "label": "霜线",
+      "start": 114,
+      "cue": "pierce",
+      "ticks": 18,
+      "scale": 1.67,
+      "anchor": "self",
+      "sound": false,
+      "when": "var:hits<5"
+    },
+    "trace": {
+      "op": "PlayCue",
+      "label": "残影",
+      "start": 114,
+      "cue": "afterimage",
+      "anchor": "self",
+      "ticks": 19,
+      "scale": 0.98,
+      "sound": false,
+      "when": "var:hits>=5",
+      "repeat": 4,
+      "every": 2
+    },
+    "step": {
+      "op": "Move",
+      "label": "穿身而过",
+      "start": 114,
+      "endExclusive": 122,
+      "distance": 4.84,
+      "curve": "out",
+      "when": "var:hits>=5"
+    },
+    "line": {
+      "op": "HitWindow",
+      "label": "寒锋路径",
+      "start": 115,
+      "endExclusive": 120,
+      "shape": "box",
+      "width": 5.6,
+      "depth": 2.15,
+      "forward": 2.65,
+      "when": "var:hits<5"
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 115,
+      "soundId": "ice",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "frost": {
+      "op": "PlayCue",
+      "label": "冰脊裂开",
+      "start": 115,
+      "cue": "ice_ridge",
+      "anchor": "point",
+      "ticks": 34,
+      "scale": 1.17,
+      "sound": false,
+      "point": "origin",
+      "when": "var:hits>=5",
+      "endPoint": "tip"
+    },
+    "ridge": {
+      "op": "HitWindow",
+      "label": "冰脊留在身后",
+      "start": 115,
+      "endExclusive": 124,
+      "shape": "segment",
+      "anchor": "point",
+      "point": "origin",
+      "when": "var:hits>=5",
+      "radius": 1.44,
+      "endPoint": "tip"
+    },
+    "turn": {
+      "op": "FaceTarget",
+      "label": "收刃回身",
+      "start": 125,
+      "target": "nearest",
+      "when": "var:hits>=5"
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 130,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "exit": {
+      "op": "Transition",
+      "label": "松开跳转收势",
+      "on": "release.accept",
+      "to": 105
+    },
+    "note": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "arc.start",
+      "soundId": "slash",
+      "gain": 0.62,
+      "minGap": 5
+    },
+    "small": {
+      "op": "HitEvent",
+      "label": "剑浪",
+      "on": "wave.hit",
+      "power": 0.37
+    },
+    "count": {
+      "op": "SetVariable",
+      "label": "累计命中",
+      "on": "small.applied",
+      "variable": "hits",
+      "change": "add",
+      "value": 1
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "small.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.55,
+      "anchor": "hit",
+      "sound": false
+    },
+    "full": {
+      "op": "HitEvent",
+      "label": "满浪碎冰",
+      "on": "ridge.hit",
+      "power": 3.56,
+      "when": "var:hits>=5"
+    },
+    "normal": {
+      "op": "HitEvent",
+      "label": "剑气",
+      "on": "line.hit",
+      "power": 1.84,
+      "when": "var:hits<5"
+    },
+    "break": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "full.applied",
+      "cue": "shatter",
+      "ticks": 10,
+      "scale": 1,
+      "anchor": "hit",
+      "sound": false
+    },
+    "debuff": {
+      "op": "AddBuff",
+      "label": "寒气削弱",
+      "on": "full.applied",
+      "buff": "weakness",
+      "target": "hit"
+    },
+    "shake": {
+      "op": "CameraShake",
+      "label": "命中震屏",
+      "on": "line.hit",
+      "strength": 0.26,
+      "axis": "horizontal",
+      "ticks": 10,
+      "punch": 0.01,
+      "minGap": 10
+    },
+    "stop": {
+      "op": "HitStop",
+      "label": "命中顿帧",
+      "on": "normal.applied",
+      "ticks": 2
+    },
+    "ready": {
+      "op": "PlayCue",
+      "label": "剑势已满",
+      "on": "small.applied",
+      "cue": "focus",
+      "anchor": "self",
+      "ticks": 18,
+      "scale": 0.92,
+      "sound": false,
+      "order": 9,
+      "when": "var:hits>=5 && !ready.start"
+    },
+    "quake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "full.applied",
+      "strength": 0.31,
+      "axis": "horizontal",
+      "ticks": 12,
+      "minGap": 10
+    },
+    "tip": {
+      "op": "CapturePoint",
+      "label": "冰脊末端",
+      "start": 112,
+      "anchor": "self",
+      "slot": "tip",
+      "forward": 7.78,
+      "when": "var:hits>=5"
+    },
+    "frost_ready": {
+      "op": "EmitSignal",
+      "label": "冰脊就绪",
+      "on": "ready.start",
+      "when": "!frost_ready.start",
+      "order": 10,
+      "signal": "frost_ready",
+      "hudText": "冰脊就绪"
+    },
+    "frost_sweep": {
+      "op": "EmitSignal",
+      "label": "冰脊破阵",
+      "on": "ridge.start",
+      "when": "!frost_sweep.start",
+      "order": 10,
+      "signal": "frost_sweep",
+      "hudText": "冰脊破阵"
+    },
+    "quick_stab": {
+      "op": "EmitSignal",
+      "label": "短突刺",
+      "on": "line.start",
+      "when": "!quick_stab.start",
+      "order": 10,
+      "signal": "quick_stab",
+      "hudText": "短突刺"
+    }
+  },
+  "demo": {
+    "frame": 80,
+    "distance": 2.25,
+    "targets": 4,
+    "inputs": [
+      {
+        "key": "attack",
+        "start": 0,
+        "endExclusive": 53
+      }
+    ]
+  }
+}

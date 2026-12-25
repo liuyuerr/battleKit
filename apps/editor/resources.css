@@ -269,6 +269,63 @@
   margin: 13px 0 7px;
   font-weight: 600;
 }
+.assembly h4 span {
+  margin-left: 6px;
+  color: var(--amber);
+  font-weight: 500;
+}
+.assembly .design-links button {
+  flex-wrap: wrap;
+  text-align: left;
+  max-width: 100%;
+  padding: 4px 8px;
+}
+.assembly-trial {
+  margin: 10px 0;
+  padding: 9px 12px;
+  background: #1a222c;
+  border: 1px solid #354253;
+  border-radius: 6px;
+}
+.trial-heading,
+.trial-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+}
+.trial-heading {
+  justify-content: space-between;
+}
+.trial-heading .text-link {
+  white-space: normal;
+  text-align: left;
+}
+.trial-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #496459;
+  border-radius: 5px;
+  color: var(--green);
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.trial-copy:hover {
+  background: #264039;
+}
+.assembly-trial p {
+  margin: 5px 0;
+}
+.trial-results {
+  color: #a3b1c5;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.trial-results b {
+  color: var(--green);
+  font-weight: 500;
+}
 .parts,
 .design-links,
 .design-hint,

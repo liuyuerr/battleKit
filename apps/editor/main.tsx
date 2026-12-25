@@ -28,8 +28,10 @@ import {
   Upload,
   X,
 } from 'lucide-react'
-import { type Skill } from '../../packages/schema/model'
-import { ELEMENT_COLORS, ELEMENT_LABELS } from '../../packages/schema/catalog'
+import { JOBS, JOB_NAMES, type Skill } from '../../packages/schema/model'
+import { lessons } from './lessons'
+import { hasFollowPress } from '../skill-input'
+import { CATALOG, ELEMENT_COLORS, ELEMENT_LABELS } from '../../packages/schema/catalog'
 import { asset } from '../../packages/renderer/assets'
 import { iconUrl } from '../../packages/renderer/sprites'
 import { buildVersion, reloadProgram } from '../reload'
@@ -207,12 +209,38 @@ function Library({ d }: { d: Desk }) {
   const popup = useRef<HTMLDivElement>(null),
     sort = useRef<HTMLDivElement>(null)
   const current = d.list.find((k) => k.id === menu?.id)
+  const group = (doc: Skill) => (doc.job ? JOB_NAMES[doc.job] : doc.category || '通用')
+  const needle = query.toLowerCase().trim()
   const filtered = d.list.filter(
     (doc) =>
-      [skillSearchName(doc), doc.id, doc.category, doc.description, doc.design]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()) &&
+      (!needle ||
+        [
+          skillSearchName(doc),
+          doc.id,
+          doc.category,
+          doc.description,
+          doc.design,
+          isBuiltin(doc.id) ? lessons[doc.id]?.topic : '',
+          doc.job,
+          doc.ultimate ? '奥义 大招 终结技' : '',
+          hasFollowPress(doc) ? '连段 连招 再按' : '',
+          doc.castMode === 'charge' ? '蓄力' : doc.castMode === 'channel' ? '持续施法 引导' : '',
+          group(doc),
+          ...Object.values(doc.steps).flatMap((step) => [
+            step.op,
+            CATALOG[step.op]?.name,
+            step.label,
+            step.pose,
+            step.cue,
+            step.buff,
+            step.projectile,
+          ]),
+          ...Object.values(doc.buffs ?? {}).map((b) => b.name),
+          ...Object.values(doc.projectiles ?? {}).map((p) => p.name),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(needle)) &&
       (!filter || doc.element === filter),
   )
   const [collapsed, setCollapsed] = useState(false)
@@ -222,9 +250,9 @@ function Library({ d }: { d: Desk }) {
   const expanded = !collapsed || filtering
   const custom = filtered.filter((doc) => !isBuiltin(doc.id)).reverse()
   const examples = filtered.filter((doc) => isBuiltin(doc.id))
-  const groups = new Map<string, Skill[]>()
+  const groups = new Map<string, Skill[]>(JOBS.map((job) => [JOB_NAMES[job], []]))
   for (const doc of examples) {
-    const key = doc.category || '其他'
+    const key = group(doc)
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(doc)
   }
@@ -239,8 +267,7 @@ function Library({ d }: { d: Desk }) {
     }
     if (d.builtin && !filtering) {
       setCollapsed(false)
-      if (folded.includes(d.skill.category || '其他'))
-        fold((prev) => prev.filter((s) => s !== (d.skill.category || '其他')))
+      if (folded.includes(group(d.skill))) fold((prev) => prev.filter((s) => s !== group(d.skill)))
     }
     const panel = libraryList.current
     const handle = requestAnimationFrame(() => {
@@ -284,7 +311,10 @@ function Library({ d }: { d: Desk }) {
           {variant ? (
             <span className="variant-tag">变体</span>
           ) : (
-            <img src={iconUrl(doc.icon)} alt="" draggable="false" />
+            <span className="library-icon">
+              <img src={iconUrl(doc.icon)} alt="" draggable="false" />
+              {hasFollowPress(doc) && <b title="按提示再按同一技能键接段">连</b>}
+            </span>
           )}
           <div>
             <strong>
@@ -298,7 +328,7 @@ function Library({ d }: { d: Desk }) {
             </strong>
             <small>
               <span>{ELEMENT_LABELS.find((l) => l[0] === doc.element)?.[1]}</span>
-              <i /> {doc.duration} 帧
+              <i /> {doc.duration} 帧{doc.ultimate && <span className="ultimate-tag">奥义</span>}
             </small>
           </div>
         </button>
@@ -325,7 +355,7 @@ function Library({ d }: { d: Desk }) {
           <input
             type="search"
             aria-label="搜索技能"
-            placeholder="搜索技能…"
+            placeholder="搜索技能、职业或模块"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -372,6 +402,7 @@ function Library({ d }: { d: Desk }) {
             </button>
             {expanded &&
               [...groups].map(([category, docs]) => {
+                if (!docs.length) return null
                 const closed = folded.includes(category) && !filtering
                 const variants = docs.filter(
                   (x) => x.variantOf && docs.some((t) => !t.variantOf && t.id === x.variantOf),

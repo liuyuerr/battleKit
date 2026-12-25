@@ -28,6 +28,93 @@ const previewColors: Record<string, Element> = {
   fan: 'wind',
   pierce: 'physical',
   afterimage: 'shadow',
+  sword_crown: 'wind',
+  sword_seal: 'wind',
+  sky_sword: 'wind',
+  ice_ridge: 'ice',
+  cross_scar: 'shadow',
+  thread: 'ice',
+  grapple: 'wind',
+  sonar: 'lightning',
+  frost_shackle: 'ice',
+  ice_pin: 'ice',
+  feather_wake: 'wind',
+  wing_mark: 'wind',
+  feather_fall: 'wind',
+  sun_dial: 'fire',
+  sun_aperture: 'fire',
+  sun_trail: 'fire',
+  prism_burst: 'lightning',
+  implosion: 'shadow',
+  snare: 'poison',
+  fuse_arrow: 'lightning',
+  solar_arrow: 'fire',
+  dark_star: 'shadow',
+  sky_arrow: 'wind',
+  wind_plume: 'wind',
+  prism_guard: 'lightning',
+  prism_star: 'lightning',
+  muzzle: 'wind',
+  corona_halo: 'fire',
+  corona_sight: 'fire',
+  corona_ray: 'fire',
+  corona_flare: 'fire',
+  corona_break: 'fire',
+  corona_shard: 'fire',
+  corona_lens: 'fire',
+  corona_core: 'fire',
+  void_gate: 'shadow',
+  knife_rake: 'shadow',
+  knife_lift: 'shadow',
+  smoke_bomb: 'shadow',
+  knife_spiral: 'shadow',
+  twin_drop: 'shadow',
+  shadow_fan: 'shadow',
+  shadow_knives: 'shadow',
+  reaper_feather: 'shadow',
+  toxin_edge: 'poison',
+  harvest_blades: 'poison',
+  thorn_jaws: 'poison',
+  briar_seed: 'poison',
+  glass_spill: 'poison',
+  poison_vial: 'poison',
+  frost_door: 'ice',
+  frost_cage: 'ice',
+  frost_fan: 'ice',
+  ice_bloom: 'ice',
+  orbit_saber: 'ice',
+  fall_saber: 'ice',
+  sword_oath: 'ice',
+  crystal_arrow: 'ice',
+  draw_line: 'wind',
+  turning_edge: 'wind',
+  fork_feathers: 'wind',
+  gale_bolt: 'wind',
+  bolt_rack: 'wind',
+  barbed_hook: 'wind',
+  life_tree: 'wind',
+  steel_wall: 'physical',
+  sword_plunge: 'physical',
+  sword_wedge: 'physical',
+  upstroke: 'physical',
+  bow_sight: 'physical',
+  punch_wake: 'physical',
+  armor_break: 'physical',
+  steel_arrow: 'physical',
+  hawk_arrow: 'physical',
+  fire_coil: 'fire',
+  brand_one: 'fire',
+  brand_two: 'fire',
+  brand_three: 'fire',
+  cinder_pinch: 'fire',
+  comet_sky: 'fire',
+  magma_rock: 'fire',
+  ember_arc: 'fire',
+  echo_arrow: 'lightning',
+  fuse_spark: 'lightning',
+  fuse_burst: 'lightning',
+  cloud_spiral: 'lightning',
+  chime: 'lightning',
 }
 type Props = {
   id: string
@@ -61,7 +148,7 @@ export function AssetPreview({ id, appearance, def, element, thumb, frame }: Pro
       sound: false,
       source: 1,
     }
-    const radius = id === 'mist' || id === 'sanctuary' ? 2.25 : 0.42
+    const radius = ['mist', 'sanctuary', 'snare', 'void_gate'].includes(id) ? 2.25 : 0.42
     const projectile = {
       ...defaults(PROJECTILE_FIELDS),
       lifetime: 96,
@@ -72,7 +159,7 @@ export function AssetPreview({ id, appearance, def, element, thumb, frame }: Pro
       ...def,
     } as ProjectilePlan
     const wave = projectile.motion === 'wave'
-    const field = id === 'mist' || id === 'sanctuary' || wave
+    const field = ['mist', 'sanctuary', 'snare', 'void_gate'].includes(id) || wave
     function paint(age: number) {
       const ctx = g!
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
@@ -105,8 +192,28 @@ export function AssetPreview({ id, appearance, def, element, thumb, frame }: Pro
           0,
         )
       } else {
-        const tall = id === 'meteor' || id === 'lightning'
-        effect(ctx, e, age % 56, 0, tall ? 52 : 24, tall ? 43 : 66, 60, 0)
+        const tall = ['meteor', 'lightning', 'sky_sword', 'ice_pin', 'prism_burst', 'sword_crown'].includes(
+          id,
+        )
+        const link = [
+          'thread',
+          'sun_trail',
+          'ice_ridge',
+          'grapple',
+          'corona_sight',
+          'corona_ray',
+          'corona_break',
+        ].includes(id)
+        effect(
+          ctx,
+          e,
+          age % 56,
+          link ? -82 : 0,
+          tall ? 52 : 24,
+          link ? 44 : tall ? 43 : 66,
+          link ? 164 : 60,
+          0,
+        )
       }
       ctx.restore()
     }

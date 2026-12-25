@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "id": "gale_quiver",
+  "name": "追风箭匣",
+  "job": "archer",
+  "icon": "gale_quiver",
+  "element": "wind",
+  "description": "先射双箭，再俯身架起连弩。弩台留在原地，分四次放出追踪箭，自己可以离开。",
+  "category": "弓术与箭阵",
+  "design": "弩台驻留 91 个世界帧，每隔 20 帧从弩架重新索敌。起点取脉冲位置，起射方向瞄准事件目标，射手背对敌人或离开也不影响追击。拉长间隔可减少补射次数。",
+  "duration": 46,
+  "cooldown": 132,
+  "steps": {
+    "body": {
+      "op": "Pose",
+      "label": "放箭架弩",
+      "start": 0,
+      "endExclusive": 30,
+      "pose": "bow_rack",
+      "accentAt": 9
+    },
+    "loose": {
+      "op": "SpawnProjectile",
+      "label": "分离双箭",
+      "start": 9,
+      "projectile": "Reed_Arrow",
+      "socket": "bow",
+      "count": 2,
+      "spread": 10
+    },
+    "sfx": {
+      "op": "PlaySound",
+      "label": "音效",
+      "start": 9,
+      "soundId": "projectile",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "summon": {
+      "op": "Summon",
+      "label": "架设箭台",
+      "start": 15,
+      "summonKind": "ballista",
+      "target": "nearest",
+      "ticks": 91,
+      "interval": 20,
+      "offset": 1.18
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 20,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "hit": {
+      "op": "HitEvent",
+      "label": "首轮命中",
+      "on": "loose.hit",
+      "power": 0.5
+    },
+    "spark": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "hit.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.6,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:loose"
+    },
+    "rise": {
+      "op": "PlayCue",
+      "label": "展翼装填",
+      "on": "summon.spawned",
+      "cue": "bolt_rack",
+      "ticks": 16,
+      "scale": 0.86,
+      "anchor": "self",
+      "sound": false,
+      "forward": 1.18
+    },
+    "note": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "summon.spawned",
+      "soundId": "buff",
+      "gain": 0.65,
+      "minGap": 5
+    },
+    "echo": {
+      "op": "SpawnProjectile",
+      "label": "箭台追射",
+      "on": "summon.pulse",
+      "projectile": "Gale_Arrow",
+      "aim": "event",
+      "anchor": "hit",
+      "offsetY": 0.87
+    },
+    "follow": {
+      "op": "HitEvent",
+      "label": "补射伤害",
+      "on": "echo.hit",
+      "power": 0.53
+    },
+    "glow": {
+      "op": "PlayCue",
+      "label": "触点反馈",
+      "on": "follow.applied",
+      "cue": "spark",
+      "ticks": 10,
+      "scale": 0.63,
+      "anchor": "object",
+      "sound": false,
+      "object": "shot:echo"
+    },
+    "chime": {
+      "op": "PlaySound",
+      "label": "音效",
+      "on": "echo.start",
+      "soundId": "projectile",
+      "gain": 0.48,
+      "minGap": 5
+    }
+  },
+  "demo": {
+    "frame": 35,
+    "distance": 4.6,
+    "targets": 4
+  }
+}

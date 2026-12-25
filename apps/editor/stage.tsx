@@ -525,8 +525,14 @@ export function Stage({ d }: { d: Desk }) {
             <small className="pose-hold" title="世界帧继续，施法者仍停在同一动作帧">
               动作 F{hold.action} · 停留 {d.frame - hold.world}/{hold.ticks}
             </small>
+          ) : d.world.hero.cast?.active && d.world.hero.cast.rate !== 1 ? (
+            <small title="当前施法的动作倍率，世界时间正常推进">
+              动作 F{local} · {d.world.hero.cast.rate}×
+            </small>
           ) : local !== d.frame && d.world.hero.cast?.active ? (
-            <small title="命中停顿或切换阶段会产生两个不同的时间">动作 {asFrames(local)} F</small>
+            <small title="变速、命中停顿或切换阶段会改变动作帧与世界帧的对应关系">
+              动作 {asFrames(local)} F
+            </small>
           ) : null}
           {d.drill.positions?.length ? (
             <button

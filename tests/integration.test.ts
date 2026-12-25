@@ -1,4 +1,5 @@
 import { PROJECTILE_OPS } from '../packages/schema/model'
+import { commandHandler } from '../packages/runtime/commands'
 import { describe, expect, it } from 'vitest'
 import { skills, buffLibrary } from '../content'
 import thrust from '../examples/scorch_thrust.json'
@@ -240,6 +241,8 @@ describe('standalone scheduler and build artifacts', () => {
           ...p.ops.map((o) => o.op),
           ...PROJECTILE_OPS,
         ])
+      // Standalone plans omit callbacks. A host must supply its trusted project handlers.
+      for (const op of copy.ops) if (op.signals) op.handler = commandHandler(op.op)
       const a = new Preview(s).seek(245).world,
         b = new Preview(s, {}, copy).seek(245).world
       expect(b.traces).toEqual(a.traces)

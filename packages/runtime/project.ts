@@ -29,6 +29,7 @@ registerCommand<Required<Pick<StepFields, 'summonKind' | 'ticks' | 'interval' | 
       options: [
         ['wisp', '灵火'],
         ['totem', '图腾'],
+        ['ballista', '连弩台'],
       ],
     },
     {

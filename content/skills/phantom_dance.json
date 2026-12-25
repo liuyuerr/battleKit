@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "id": "phantom_dance",
+  "name": "百影归鞘",
+  "job": "assassin",
+  "ultimate": true,
+  "icon": "phantom_dance",
+  "element": "shadow",
+  "description": "逐人刻印，归位斩。单体重创，命中三人以上狂暴。",
+  "category": "刺客奥义",
+  "design": "记录原位，按距离排队。每次从同一名单取走一人，瞬移后再复核自己与此人的距离。穿行结束回到原位，重新扫描并只引爆刚才刻下的印。名单提前用完就提早归位，落单的敌人承受更强的收刀。",
+  "duration": 125,
+  "cooldown": 341,
+  "buffRefs": [
+    "rage"
+  ],
+  "steps": {
+    "base": {
+      "op": "CapturePoint",
+      "label": "入影前的位置",
+      "start": 0,
+      "slot": "home",
+      "anchor": "self"
+    },
+    "take": {
+      "op": "FindTarget",
+      "label": "选择最近四人",
+      "start": 0,
+      "list": "route",
+      "shape": "circle",
+      "radius": 7.35,
+      "maxTargets": 4,
+      "sort": "nearest"
+    },
+    "coil": {
+      "op": "Pose",
+      "label": "压低身体",
+      "start": 0,
+      "endExclusive": 12,
+      "pose": "fade_step"
+    },
+    "focus": {
+      "op": "PlayCue",
+      "label": "影刃汇聚",
+      "start": 0,
+      "cue": "focus",
+      "ticks": 13,
+      "scale": 0.7,
+      "anchor": "self",
+      "sound": false
+    },
+    "shade": {
+      "op": "SceneDim",
+      "label": "掩光",
+      "start": 8,
+      "ticks": 96,
+      "opacity": 0.5,
+      "fadeIn": 5,
+      "fadeOut": 9,
+      "bindCast": true
+    },
+    "arm": {
+      "op": "ArmorWindow",
+      "label": "穿行霸体",
+      "start": 10,
+      "endExclusive": 83
+    },
+    "travel": {
+      "op": "ActionSpeed",
+      "label": "连续换位",
+      "start": 12,
+      "endExclusive": 76,
+      "rate": 1.3
+    },
+    "stab_1": {
+      "op": "Pose",
+      "label": "切入第1人",
+      "start": 12,
+      "endExclusive": 28,
+      "pose": "cross_cut",
+      "accentAt": 4,
+      "poseHold": 2
+    },
+    "next": {
+      "op": "TargetOperation",
+      "label": "每次取走一人",
+      "start": 16,
+      "list": "route",
+      "maxTargets": 1,
+      "consumeTargets": true,
+      "repeat": 4,
+      "every": 16
+    },
+    "stab_2": {
+      "op": "Pose",
+      "label": "切入第2人",
+      "start": 28,
+      "endExclusive": 44,
+      "pose": "reverse_cut",
+      "accentAt": 4,
+      "poseHold": 2
+    },
+    "stab_3": {
+      "op": "Pose",
+      "label": "切入第3人",
+      "start": 44,
+      "endExclusive": 60,
+      "pose": "cross_cut",
+      "accentAt": 4,
+      "poseHold": 2
+    },
+    "stab_4": {
+      "op": "Pose",
+      "label": "切入第4人",
+      "start": 60,
+      "endExclusive": 76,
+      "pose": "reverse_cut",
+      "accentAt": 4,
+      "poseHold": 2
+    },
+    "back": {
+      "op": "BeginStage",
+      "label": "归位收刀",
+      "start": 78
+    },
+    "trail": {
+      "op": "PlayCue",
+      "label": "离身残影",
+      "start": 78,
+      "cue": "afterimage",
+      "anchor": "self",
+      "ticks": 17,
+      "scale": 0.91,
+      "sound": false,
+      "order": -3
+    },
+    "return": {
+      "op": "Teleport",
+      "label": "回到原位",
+      "start": 78,
+      "anchor": "point",
+      "distance": 0,
+      "point": "home",
+      "order": -2
+    },
+    "end": {
+      "op": "Pose",
+      "label": "双刃归鞘",
+      "start": 78,
+      "endExclusive": 122,
+      "pose": "knife_sheathe",
+      "accentAt": 18,
+      "poseHold": 5
+    },
+    "turn": {
+      "op": "FaceTarget",
+      "label": "归位转身",
+      "start": 79,
+      "target": "nearest"
+    },
+    "slow": {
+      "op": "ActionSpeed",
+      "label": "收刀前留白",
+      "start": 86,
+      "endExclusive": 94,
+      "rate": 0.6
+    },
+    "strike": {
+      "op": "FindTarget",
+      "label": "寻找影契",
+      "start": 96,
+      "list": "seals",
+      "shape": "circle",
+      "radius": 16,
+      "maxTargets": 40,
+      "sort": "nearest"
+    },
+    "noise": {
+      "op": "PlaySound",
+      "label": "归鞘",
+      "start": 96,
+      "soundId": "impact",
+      "gain": 0.88,
+      "minGap": 6
+    },
+    "bonus": {
+      "op": "AddBuff",
+      "label": "三人激活狂暴",
+      "start": 96,
+      "buff": "rage",
+      "target": "self",
+      "when": "var:cuts>=3",
+      "order": 3
+    },
+    "free": {
+      "op": "AddCancelPoint",
+      "label": "移动或接招",
+      "start": 105,
+      "allowMove": true,
+      "allowSkill": true
+    },
+    "look": {
+      "op": "PlayCue",
+      "label": "记下猎物",
+      "on": "take.each",
+      "cue": "reticle",
+      "anchor": "hit",
+      "ticks": 16,
+      "scale": 0.57,
+      "sound": false
+    },
+    "early": {
+      "op": "Transition",
+      "label": "无人可追则归位",
+      "on": "next.empty",
+      "to": 78
+    },
+    "echo": {
+      "op": "PlayCue",
+      "label": "留在原处的影子",
+      "on": "next.each",
+      "cue": "afterimage",
+      "anchor": "self",
+      "ticks": 22,
+      "scale": 1,
+      "sound": false,
+      "order": -4
+    },
+    "leap": {
+      "op": "Teleport",
+      "label": "贴近目标",
+      "on": "next.each",
+      "anchor": "hit",
+      "distance": -0.84,
+      "order": -3
+    },
+    "face": {
+      "op": "FaceTarget",
+      "label": "看向猎物",
+      "on": "next.each",
+      "target": "hit",
+      "order": -2
+    },
+    "ring": {
+      "op": "AreaQuery",
+      "label": "贴身才命中本人",
+      "on": "next.each",
+      "anchor": "self",
+      "shape": "circle",
+      "radius": 1.24,
+      "onlyEventTarget": true
+    },
+    "cuts": {
+      "op": "HitEvent",
+      "label": "影匕擦过",
+      "on": "ring.hit",
+      "power": 0.83
+    },
+    "count": {
+      "op": "SetVariable",
+      "label": "首次刻印才计入人数",
+      "on": "cuts.applied",
+      "when": "!target:echo",
+      "order": -1,
+      "variable": "cuts",
+      "change": "add",
+      "value": 1
+    },
+    "imprint": {
+      "op": "AddBuff",
+      "label": "刻下影契",
+      "on": "cuts.applied",
+      "buff": "echo",
+      "target": "hit"
+    },
+    "specks": {
+      "op": "PlayCue",
+      "label": "双刃剪影",
+      "on": "cuts.applied",
+      "cue": "cross_scar",
+      "anchor": "hit",
+      "ticks": 16,
+      "scale": 0.76,
+      "sound": false
+    },
+    "loop": {
+      "op": "PlaySound",
+      "label": "影袭",
+      "on": "cuts.applied",
+      "soundId": "hit",
+      "gain": 0.63,
+      "minGap": 6
+    },
+    "glint": {
+      "op": "PlayCue",
+      "label": "标记",
+      "on": "imprint.applied",
+      "cue": "sigil",
+      "anchor": "hit",
+      "ticks": 26,
+      "scale": 0.61,
+      "sound": false
+    },
+    "cross": {
+      "op": "PlayCue",
+      "label": "影契断裂",
+      "on": "strike.each",
+      "cue": "cross_scar",
+      "anchor": "hit",
+      "ticks": 24,
+      "scale": 1.38,
+      "sound": false,
+      "when": "target:echo"
+    },
+    "finish": {
+      "op": "HitEvent",
+      "label": "影契齐爆",
+      "on": "strike.each",
+      "power": 2.74,
+      "when": "target:echo && var:cuts>=2"
+    },
+    "duel": {
+      "op": "HitEvent",
+      "label": "孤身收割",
+      "on": "strike.each",
+      "power": 4.48,
+      "when": "target:echo && var:cuts<2"
+    },
+    "consume": {
+      "op": "RemoveBuff",
+      "label": "清除影契",
+      "on": "strike.each",
+      "buff": "echo",
+      "target": "hit",
+      "order": 5,
+      "when": "target:echo"
+    },
+    "quake": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "finish.applied",
+      "strength": 0.29,
+      "axis": "both",
+      "ticks": 10,
+      "minGap": 10
+    },
+    "shock": {
+      "op": "CameraShake",
+      "label": "冲击震屏",
+      "on": "duel.applied",
+      "strength": 0.3,
+      "axis": "horizontal",
+      "ticks": 11,
+      "minGap": 10
+    },
+    "duel_mode": {
+      "op": "EmitSignal",
+      "label": "孤身重创",
+      "on": "duel.applied",
+      "when": "!duel_mode.start",
+      "order": 10,
+      "signal": "duel_mode",
+      "hudText": "孤身重创"
+    },
+    "rage_mode": {
+      "op": "EmitSignal",
+      "label": "狂暴",
+      "on": "bonus.applied",
+      "when": "!rage_mode.start",
+      "order": 10,
+      "signal": "rage_mode",
+      "hudText": "狂暴"
+    }
+  },
+  "demo": {
+    "frame": 81,
+    "distance": 2.36,
+    "targets": 5
+  },
+  "buffs": {
+    "echo": {
+      "name": "影契",
+      "kind": "mark",
+      "duration": 142,
+      "maxStacks": 1,
+      "scope": "skill"
+    }
+  }
+}

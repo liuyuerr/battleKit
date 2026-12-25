@@ -1,7 +1,10 @@
 import { drawSprite } from './sprites'
+import { mountScale } from './presentation'
 import { waveRadius, waveInbound } from '../runtime/wave'
 import type { Bullet, Effect } from '../runtime/model'
 import { accent } from './accents'
+import { techniqueEffect } from './techniqueFx'
+import { techniqueField, techniqueShot } from './techniqueProjectiles'
 import { burst, glow, line, oval, palettes, rand, sat, spark, tau, type Palette } from './paint'
 export { glow, palettes, rand, type Palette } from './paint'
 import { clamp } from '../runtime/geometry'
@@ -9,7 +12,7 @@ import { clamp } from '../runtime/geometry'
 type C = CanvasRenderingContext2D
 export type ProjectilePaint = Pick<
   Bullet,
-  'id' | 'age' | 'dx' | 'dz' | 'dy' | 'y' | 'path' | 'def' | 'action'
+  'id' | 'age' | 'dx' | 'dz' | 'dy' | 'y' | 'path' | 'def' | 'action' | 'launchFacing' | 'mount'
 > & { angle?: number }
 const sin = Math.sin,
   cos = Math.cos
@@ -192,10 +195,27 @@ export function effect(
       glow(g, 0.45, -0.34, 0.59, p[0], 0.48)
       break
     }
+    case 'muzzle': {
+      // A single release at the launch point. The moving shaft / comet owns its own wake.
+      const r = 0.07 + u * 0.2
+      const bow = e.element === 'wind'
+      glow(g, 0, 0, 0.32 * (1 - t) + 0.035, p[1], 0.75)
+      oval(g, 0, 0, r * (bow ? 0.27 : 0.69), r, 0.019 * (1 - t), p[2])
+      if (bow) {
+        for (const d of [-1, 1]) spark(g, 0, d * 0.038, -0.11 * u, d * r * 1.35, 0.024 * (1 - t), p[1])
+      } else {
+        g.rotate(0.78 + t * 0.36)
+        for (let i = 0; i < 4; i++) {
+          g.rotate(tau / 4)
+          spark(g, r * 0.8, 0, 0.15 * (1 - t), 0, 0.024, p[2])
+        }
+      }
+      break
+    }
     case 'burst':
     case 'spark':
     case 'death': {
-      g.translate(0, -0.48 / e.scale)
+      if (e.y === undefined) g.translate(0, -0.48 / e.scale)
       const sparkOnly = e.cue === 'spark'
       if (!sparkOnly) {
         glow(g, 0, 0, 0.61 + u * 0.18, p[0], 0.73)
@@ -305,7 +325,8 @@ export function effect(
       oval(g, 0, 0, 0.36 + t * 0.3, 0.5 + t * 0.23, 0.006, p[2])
       break
     default:
-      if (accent(g, e, p, t, key)) break
+      if (techniqueEffect(g, e, p, t, key, (dx * e.facing) / size, dy / size) || accent(g, e, p, t, key))
+        break
       // Projects may supply an ID before the artist has imported its sprite.
       glow(g, 0, -0.45, 0.32, p[1], 0.75)
       spark(g, 0, -0.45, 0.18, -0.21, 0.025, p[3])
@@ -503,7 +524,7 @@ function jadeSword(g: C, b: ProjectilePaint, h: number, low: boolean, p: Palette
   const t = b.age,
     hover = !!b.action && !b.dx && !b.dz,
     home = b.action?.move?.mode === 'return'
-  const s = Math.max(0.28, Math.min(1.35, h / 120))
+  const s = Math.max(0.3, Math.min(1.65, h / 98))
   g.scale(s, s)
   if (hover) g.translate(0, sin(t * 0.18) * 2.5)
   if (!low) {
@@ -583,7 +604,7 @@ function jadeSword(g: C, b: ProjectilePaint, h: number, low: boolean, p: Palette
 // Sweep back along the projected orbit, anchored to the actual sword tip.
 function orbitTrail(g: C, b: ProjectilePaint, scale: number, zScale: number, p: Palette) {
   if (b.angle === undefined || !b.def.degreesPerSecond) return
-  const a = b.angle,
+  const a = b.launchFacing === -1 ? Math.PI - b.angle : b.angle,
     speed = (b.def.degreesPerSecond * Math.PI) / (180 * 60)
   const span = Math.min(1.15, Math.min(b.age, 14) * Math.abs(speed)) * Math.sign(speed)
   const rx = b.def.orbitRadius * scale,
@@ -623,6 +644,10 @@ export function drawBullet(
     r = Math.max(4, b.def.radius * scale * 0.85)
   g.save()
   g.translate(x, y)
+  // Work in the launcher's frame, including the first sample of a pinned flight.
+  // Rotating the artwork by PI alone also turns feathers and orbit wakes upside down.
+  const facing = b.launchFacing ?? 1
+  if (facing < 0) g.scale(-1, 1)
   if (b.def.motion === 'wave' || b.def.appearance === 'arc_ring') {
     drawWave(g, b, scale, zScale, !!debugZScale, low, p)
     g.restore()
@@ -636,6 +661,10 @@ export function drawBullet(
     b.def.motion !== 'fall'
   )
     oval(g, 0, 0, b.def.radius * scale, b.def.radius * debugZScale, 1, '#ffe39a', '#ffac2828')
+  if (techniqueField(g, b, h, scale, zScale, p, low)) {
+    g.restore()
+    return
+  }
   if (b.def.appearance === 'mist') {
     const t = b.age
     g.scale(scale * b.def.radius, zScale * b.def.radius)
@@ -673,26 +702,40 @@ export function drawBullet(
     !b.path && b.def.motion === 'arc'
       ? 4 * (b.age / b.def.lifetime) * (1 - b.age / b.def.lifetime) * b.def.height * scale
       : 0
+  if (b.mount) {
+    const delta = mountScale(h, b.mount.depth) - scale
+    // Blend the horizontal offset away during release. Preserve the landing
+    // point, including the final sample of a one-frame pinned flight.
+    const stage = b.path ? (b.def.lifetime === 1 ? 1 : sat((b.age - 1) / (b.def.lifetime - 1))) : 0
+    const height = b.path ? b.path.from.y * (1 - stage) : (b.y ?? 0)
+    g.translate(facing * b.mount.offsetX * delta * (1 - Math.max(stage, sat(b.age / 4))), -height * delta)
+  }
   g.translate(0, -(b.y === undefined ? h * 0.48 : b.y * scale) - arc)
   if (b.def.appearance === 'storm') {
     stormCloud(g, b, h, p, low)
     g.restore()
     return
   }
-  if (!low && b.def.appearance === 'blade' && b.def.motion === 'orbit') orbitTrail(g, b, scale, zScale, p)
+  if (
+    !low &&
+    (b.def.appearance === 'blade' || b.def.appearance === 'orbit_saber') &&
+    b.def.motion === 'orbit'
+  )
+    orbitTrail(g, b, scale, zScale, p)
   if (b.path && b.age === 1) {
     const { from, to } = b.path
     const slope = from.y - (b.def.motion === 'arc' ? 4 * b.def.height : 0)
-    g.rotate(Math.atan2((to.z - from.z) * zScale + slope * scale, (to.x - from.x) * scale))
+    g.rotate(Math.atan2((to.z - from.z) * zScale + slope * scale, (to.x - from.x) * scale * facing))
   } else if (b.action && !b.dx && !b.dz && b.angle !== undefined)
-    g.rotate(Math.atan2(sin(b.angle) * zScale, cos(b.angle) * scale))
-  else g.rotate(Math.atan2(b.dz * zScale - (b.dy ?? 0) * scale, b.dx * scale))
+    g.rotate(Math.atan2(sin(b.angle) * zScale, cos(b.angle) * scale * facing))
+  else if (b.dx || b.dz || b.dy)
+    g.rotate(Math.atan2(b.dz * zScale - (b.dy ?? 0) * scale, b.dx * scale * facing))
   if (b.def.appearance === 'jade_sword') {
     jadeSword(g, b, h, low, p)
     g.restore()
     return
   }
-  if (drawSprite(g, b.def.appearance, b.age - 1, h)) {
+  if (drawSprite(g, b.def.appearance, b.age - 1, h) || techniqueShot(g, b, h, p, low, scale)) {
     g.restore()
     return
   }
@@ -711,7 +754,39 @@ export function drawBullet(
   }
   g.globalCompositeOperation = 'lighter'
   if (!low) glow(g, 0, 0, r * 2.4, p[0], 0.68)
-  if (b.def.appearance === 'orb') {
+  if (b.def.appearance === 'arrow' || b.def.appearance === 'dagger') {
+    const shaft = b.def.appearance === 'arrow'
+    const length = h * (shaft ? 0.47 : 0.32)
+    const width = Math.max(1.2, h * 0.016)
+    const wake = Math.min(length * 1.4, b.age * h * 0.14)
+    spark(g, -length * 0.65, 0, -wake, 0, width * 1.4, p[0] + 'aa')
+    spark(g, -length * 0.62, 0, -wake * 0.76, 0, width * 0.64, p[2] + '99')
+    g.globalCompositeOperation = 'source-over'
+    line(g, -length, 0, 0, 0, width * 1.9, '#171831')
+    line(g, -length, 0, 0, 0, width, shaft ? '#ffdc8f' : '#c57993')
+    if (shaft) {
+      for (const d of [-1, 1])
+        spark(g, -0.83 * length, 0, -0.24 * length, d * width * 2.6, width * 0.87, p[1])
+    } else {
+      line(g, -0.67 * length, -width * 3.4, -0.67 * length, width * 3.4, width * 1.23, '#ffce89')
+      oval(g, -0.67 * length, 0, width * 1.8, width * 1.8, 0.6, '#371b40', p[1])
+    }
+    const tip = shaft ? 0.23 : 0.64
+    spark(g, -length * tip * 0.78, 0, length * tip * 1.22, 0, width * 3.4, '#172035')
+    spark(g, -length * tip * 0.75, 0, length * tip * 1.15, 0, width * 2.8, p[1])
+    spark(g, -length * tip * 0.72, -width * 0.45, length * tip * 1.11, width * 0.48, width * 1.25, p[3])
+  } else if (b.def.appearance === 'comet') {
+    const radius = Math.max(r, h * 0.063)
+    spark(g, 0, 0, -radius * 4.1, 0, radius * 0.6, p[0] + 'a1')
+    spark(g, 0, 0, -radius * 2.9, 0, radius * 0.26, p[2] + 'ca')
+    g.rotate(b.age * 0.16)
+    for (let i = 0; i < 4; i++) {
+      g.rotate(Math.PI * 0.5)
+      spark(g, 0, 0, radius * 1.32, 0, radius * 0.53, p[1])
+      spark(g, 0, 0, radius * 0.85, 0, radius * 0.26, p[3])
+    }
+    oval(g, 0, 0, radius, radius * 0.61, 1, p[2] + 'be')
+  } else if (b.def.appearance === 'orb') {
     if (b.def.motion === 'fall') {
       spark(g, 0, 0, -r * 5.4, 0, r * 0.83, p[0] + 'aa')
       spark(g, -r * 0.25, -r * 0.24, -r * 3.1, -r * 0.24, r * 0.33, p[2] + 'ac')
@@ -776,6 +851,9 @@ export class BattleLabels {
     this.width = width
     this.panel = panel
     this.top = width < height ? Math.min(166, height * 0.26) : Math.min(76, height * 0.15)
+  }
+  reserve(x: number, top: number, bottom: number, half: number) {
+    this.boxes.push({ x, top, bottom, half })
   }
   place(
     x: number,

@@ -214,6 +214,7 @@ for (const root of ['apps', 'packages', 'content', 'public', 'scripts', 'tests',
 for (const path of sharedFiles) complete['BattleKit/' + path] = runtime[path]
 for (const path of [
   'docs/art.md',
+  'docs/images/jobs.webp',
   'docs/opponents.md',
   'docs/performance.md',
   ...reportFiles,

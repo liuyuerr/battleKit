@@ -287,7 +287,13 @@ describe('stable editing and AI regression workflow', () => {
     for (const row of testCases) {
       const p = new Preview(source(row.skill), row.options as Drill | undefined).seek(row.frames - 1)
       const w = p.world
-      expect({ ...p.summary(), heroHp: w.hero.hp, firstHp: w.enemies[0].hp }).toMatchObject(row.expect)
+      expect({
+        ...p.summary(),
+        heroHp: w.hero.hp,
+        firstHp: w.enemies[0].hp,
+        remainingProjectiles: w.activeProjectiles,
+        remainingEntities: w.entities.length,
+      }).toMatchObject(row.expect)
     }
   })
   it('supports patch and diff in the CLI with no need to overwrite a source', () => {

@@ -29,7 +29,7 @@ export type {
   Op,
   Demo,
 } from '../schema/model'
-export { TICKS } from '../schema/model'
+export { TICKS, JOBS, JOB_NAMES, type Job } from '../schema/model'
 export * from './rules'
 export type { TargetOptions, TargetQuery, TargetPurpose } from './targeting'
 export type { TargetSide, TargetSort } from '../schema/model'
